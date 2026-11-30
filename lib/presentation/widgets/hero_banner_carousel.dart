@@ -145,25 +145,15 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 650;
         final isTablet = constraints.maxWidth < 950;
-        final horizontalPad = isMobile ? 0.0 : 24.0;
-        final stageWidth = (constraints.maxWidth - (horizontalPad * 2)).clamp(320.0, 1440.0);
         final bannerHeight = isMobile
-            ? (stageWidth * 0.48).clamp(185.0, 280.0)
-            : (stageWidth / 3.0).clamp(240.0, 480.0);
+            ? (constraints.maxWidth * 0.48).clamp(185.0, 280.0)
+            : (constraints.maxWidth / 3.0).clamp(240.0, 640.0);
 
-        return Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPad,
-              vertical: isMobile ? 0.0 : 10.0,
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(isMobile ? 0.0 : 18.0),
-              child: SizedBox(
-                width: stageWidth,
-                height: bannerHeight,
-                child: Stack(
-                  children: [
+        return SizedBox(
+          width: double.infinity,
+          height: bannerHeight,
+          child: Stack(
+            children: [
               // Full-width edge-to-edge PageView with continuous infinite looping
               PageView.builder(
                 controller: _pageController,
@@ -292,9 +282,6 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
             ),
           ],
         ),
-              ),
-            ),
-          ),
         );
       },
     );
@@ -330,7 +317,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                   imageUrl: banner.imageUrl,
                   width: double.infinity,
                   height: double.infinity,
-                  fit: BoxFit.contain,
+                  fit: BoxFit.cover,
                   fallbackIcon: banner.icon,
                 ),
               ),
