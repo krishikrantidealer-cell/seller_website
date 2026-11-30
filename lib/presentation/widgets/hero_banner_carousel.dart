@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -145,7 +146,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 650;
         final isTablet = constraints.maxWidth < 950;
-        final bannerHeight = (constraints.maxWidth * 0.34).clamp(190.0, 580.0);
+        final bannerHeight = (constraints.maxWidth * 0.34).clamp(190.0, 500.0);
 
         return SizedBox(
           width: double.infinity,
@@ -309,16 +310,41 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         ),
         child: Stack(
           children: [
-            if (hasImage)
+            if (hasImage) ...[
+              // Layer 1: Ambient blurred backdrop so wide viewports never show harsh bars
+              Positioned.fill(
+                child: ClipRect(
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                    child: Transform.scale(
+                      scale: 1.08,
+                      child: AppProductImage(
+                        imageUrl: banner.imageUrl,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                        fallbackIcon: banner.icon,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: ColoredBox(
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+              // Layer 2: Crisp un-cropped, un-stretched banner foreground
               Positioned.fill(
                 child: AppProductImage(
                   imageUrl: banner.imageUrl,
                   width: double.infinity,
                   height: double.infinity,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   fallbackIcon: banner.icon,
                 ),
               ),
+            ],
             if (hasImage && hasTextContent)
               Positioned.fill(
                 child: DecoratedBox(
