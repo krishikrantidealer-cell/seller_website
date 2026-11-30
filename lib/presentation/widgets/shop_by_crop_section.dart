@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../data/services/collection_api_service.dart';
@@ -23,7 +24,7 @@ class ShopByCropSection extends StatefulWidget {
 }
 
 class _ShopByCropSectionState extends State<ShopByCropSection>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   static const Color _brandRed = Color(0xFFC81E1E);
   static const Color _leafGreen = Color(0xFF3F6212);
   static const Color _accentGreen = Color(0xFF65A30D);
@@ -32,25 +33,19 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
   static const String _farmHorizonUrl = '$_gcsBase/farm-horizon.jpg';
 
   late final AnimationController _entranceController;
-  late final AnimationController _breezeController;
 
   @override
   void initState() {
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 800),
     )..forward();
-    _breezeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3200),
-    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     _entranceController.dispose();
-    _breezeController.dispose();
     super.dispose();
   }
 
@@ -266,16 +261,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                       top: -12,
                       width: 32,
                       height: 26,
-                      child: AnimatedBuilder(
-                        animation: _breezeController,
-                        builder: (_, child) {
-                          final angle = (_breezeController.value - 0.5) * 0.08;
-                          return Transform.rotate(
-                            angle: angle,
-                            alignment: Alignment.bottomLeft,
-                            child: child,
-                          );
-                        },
+                      child: RepaintBoundary(
                         child: CustomPaint(
                           painter: _HeaderLeavesPainter(color: _accentGreen),
                         ),
@@ -321,6 +307,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                         label: item.label,
                         imageUrl: item.imageUrl,
                         circleSize: circleSize,
+                        enableHover: false,
                         onTap: () => widget.onSelectCrop(item.sub),
                       ),
                     );
@@ -341,18 +328,16 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // Connecting green vine & leaves behind circles (with gentle breeze)
+                      // Connecting green vine & leaves behind circles (cached with RepaintBoundary)
                       Positioned.fill(
-                        child: AnimatedBuilder(
-                          animation: _breezeController,
-                          builder: (_, _) => CustomPaint(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
                             painter: _CropVinePainter(
                               count: crops.length,
                               circleSize: circleSize,
                               offsets: offsets,
                               stemColor: _leafGreen,
                               leafColor: _accentGreen,
-                              sway: (_breezeController.value - 0.5) * 0.06,
                             ),
                           ),
                         ),
@@ -481,12 +466,14 @@ class _AnimatedCropCircleCard extends StatefulWidget {
   final String label;
   final String imageUrl;
   final double circleSize;
+  final bool enableHover;
   final VoidCallback onTap;
 
   const _AnimatedCropCircleCard({
     required this.label,
     required this.imageUrl,
     required this.circleSize,
+    this.enableHover = true,
     required this.onTap,
   });
 
@@ -502,15 +489,25 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
   @override
   Widget build(BuildContext context) {
     final hasImage = widget.imageUrl.trim().isNotEmpty;
+    final activeHover = widget.enableHover && _isHovered;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
+      onEnter: (event) {
+        if (widget.enableHover && event.kind == PointerDeviceKind.mouse) {
+          setState(() => _isHovered = true);
+        }
+      },
+      onExit: (_) {
+        if (_isHovered) setState(() => _isHovered = false);
+      },
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap: () {
+          if (_isHovered) setState(() => _isHovered = false);
+          widget.onTap();
+        },
         child: AnimatedScale(
-          scale: _isHovered ? 1.05 : 1.0,
+          scale: activeHover ? 1.05 : 1.0,
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           child: SizedBox(
@@ -522,7 +519,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
               children: [
                 // Hover Red Top Arc (matches Figma hover state)
                 TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: _isHovered ? 1.0 : 0.0),
+                  tween: Tween(begin: 0.0, end: activeHover ? 1.0 : 0.0),
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
                   builder: (_, t, _) {
@@ -559,9 +556,9 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black
-                            .withValues(alpha: _isHovered ? 0.14 : 0.08),
-                        blurRadius: _isHovered ? 20 : 12,
-                        offset: Offset(0, _isHovered ? 8 : 4),
+                            .withValues(alpha: activeHover ? 0.14 : 0.08),
+                        blurRadius: activeHover ? 20 : 12,
+                        offset: Offset(0, activeHover ? 8 : 4),
                       ),
                     ],
                   ),
@@ -605,15 +602,15 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: _isHovered
+                        color: activeHover
                             ? _brandRed.withValues(alpha: 0.25)
                             : const Color(0xFFF1ECE3),
                       ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black
-                              .withValues(alpha: _isHovered ? 0.12 : 0.07),
-                          blurRadius: _isHovered ? 12 : 8,
+                              .withValues(alpha: activeHover ? 0.12 : 0.07),
+                          blurRadius: activeHover ? 12 : 8,
                           offset: const Offset(0, 3),
                         ),
                       ],
@@ -642,7 +639,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeOutCubic,
                           offset:
-                              _isHovered ? const Offset(0.15, 0) : Offset.zero,
+                              activeHover ? const Offset(0.15, 0) : Offset.zero,
                           child: Container(
                             width: 22,
                             height: 22,
@@ -755,8 +752,11 @@ void _drawBotanicalLeaf(
       0,
     );
 
-  // Soft shadow
-  canvas.drawShadow(leafPath, Colors.black.withValues(alpha: 0.25), 2.5, false);
+  // Lightweight soft shadow without expensive per-frame blur allocation
+  canvas.drawPath(
+    leafPath.shift(const Offset(0.8, 1.5)),
+    Paint()..color = Colors.black.withValues(alpha: 0.12),
+  );
 
   // Rich two-tone botanical gradient fill
   final fill = Paint()
@@ -828,7 +828,6 @@ class _CropVinePainter extends CustomPainter {
   final List<double> offsets;
   final Color stemColor;
   final Color leafColor;
-  final double sway;
 
   const _CropVinePainter({
     required this.count,
@@ -836,7 +835,6 @@ class _CropVinePainter extends CustomPainter {
     required this.offsets,
     required this.stemColor,
     required this.leafColor,
-    this.sway = 0.0,
   });
 
   void _drawLeafCluster(Canvas canvas, Offset pos, double tilt, {bool mirror = false}) {
@@ -844,14 +842,14 @@ class _CropVinePainter extends CustomPainter {
     _drawBotanicalLeaf(
       canvas,
       base: pos,
-      angle: tilt - 0.85 * dir + sway,
+      angle: tilt - 0.85 * dir,
       length: 23,
       width: 12.5,
     );
     _drawBotanicalLeaf(
       canvas,
       base: pos,
-      angle: tilt + 0.32 * dir - sway * 0.8,
+      angle: tilt + 0.32 * dir,
       length: 18,
       width: 10,
     );
@@ -950,5 +948,5 @@ class _CropVinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CropVinePainter old) =>
-      old.count != count || old.circleSize != circleSize || old.sway != sway;
+      old.count != count || old.circleSize != circleSize;
 }

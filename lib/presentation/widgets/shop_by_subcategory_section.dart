@@ -38,7 +38,7 @@ class ShopBySubcategorySection extends StatefulWidget {
 }
 
 class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   static const Color _brandRed = Color(0xFFC81E1E);
 
   static const List<List<Color>> _cardGradients = [
@@ -50,7 +50,6 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
   ];
 
   late final AnimationController _entranceController;
-  late final AnimationController _pulseController;
   bool _isViewAllHovered = false;
 
   @override
@@ -60,16 +59,11 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..forward();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     _entranceController.dispose();
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -452,32 +446,13 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (_, _) {
-                        final t = _pulseController.value;
-                        return Container(
-                          width: 8,
-                          height: 8,
-                          alignment: Alignment.center,
-                          child: Container(
-                            width: 6 + (t * 2),
-                            height: 6 + (t * 2),
-                            decoration: BoxDecoration(
-                              color: _brandRed.withValues(
-                                alpha: 0.65 + (t * 0.35),
-                              ),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _brandRed.withValues(alpha: t * 0.4),
-                                  blurRadius: 4 * t,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: _brandRed,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Text(
