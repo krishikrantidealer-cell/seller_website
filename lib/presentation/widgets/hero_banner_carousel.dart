@@ -146,10 +146,10 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         final isMobile = constraints.maxWidth < 650;
         final isTablet = constraints.maxWidth < 950;
         final horizontalPad = isMobile ? 0.0 : 24.0;
-        final stageWidth = (constraints.maxWidth - (horizontalPad * 2)).clamp(320.0, 1380.0);
+        final stageWidth = (constraints.maxWidth - (horizontalPad * 2)).clamp(320.0, 1440.0);
         final bannerHeight = isMobile
-            ? (stageWidth * 0.50).clamp(190.0, 300.0)
-            : (stageWidth * 0.39).clamp(280.0, 540.0);
+            ? (stageWidth * 0.48).clamp(185.0, 280.0)
+            : (stageWidth / 3.0).clamp(240.0, 480.0);
 
         return Center(
           child: Padding(
