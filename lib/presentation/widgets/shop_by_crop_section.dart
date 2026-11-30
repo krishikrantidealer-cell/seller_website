@@ -936,18 +936,19 @@ class _CropVinePainter extends CustomPainter {
       final midX = (p1.dx + p2.dx) / 2;
       final dipY = math.max(p1.dy, p2.dy) + 26;
       path.quadraticBezierTo(midX, dipY, p2.dx, p2.dy);
-      leafSpots.add((Offset(midX, dipY - 12), i.isEven ? -0.35 : 0.25, i.isOdd));
+      final curveMidY = 0.25 * p1.dy + 0.5 * dipY + 0.25 * p2.dy;
+      leafSpots.add((Offset(midX, curveMidY), i.isEven ? -0.35 : 0.25, i.isOdd));
 
       // Delicate curly tendril accent on alternating dips
       final tendril = Path()
-        ..moveTo(midX, dipY - 10)
+        ..moveTo(midX, curveMidY)
         ..cubicTo(
           midX - 6,
-          dipY + 6,
+          curveMidY + 12,
           midX + 10,
-          dipY + 12,
+          curveMidY + 18,
           midX + 4,
-          dipY + 2,
+          curveMidY + 8,
         );
       canvas.drawPath(tendril, tendrilPaint);
     }
