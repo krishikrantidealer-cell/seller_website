@@ -26,6 +26,7 @@ import '../widgets/product_card.dart';
 import '../widgets/recently_viewed_section.dart';
 import '../widgets/farmer_favourites_section.dart';
 import '../widgets/shop_by_subcategory_section.dart';
+import '../widgets/shop_by_crop_section.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/web_footer.dart';
@@ -1317,6 +1318,32 @@ class _HomeViewState extends State<HomeView> {
     final List<Widget> widgets = [];
 
     for (final col in collections) {
+      final isCropCollection = col.slug.toLowerCase().contains('crop') ||
+          col.name.toLowerCase().contains('crop');
+      if (isCropCollection && col.subCollections.isNotEmpty) {
+        widgets.add(
+          Padding(
+            padding: EdgeInsets.only(bottom: isMobile ? 22 : 34),
+            child: ShopByCropSection(
+              collection: col,
+              isMobile: isMobile,
+              onSelectCrop: (sub) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SubCollectionDetailView(
+                      collection: col,
+                      subCollection: sub,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        continue;
+      }
+
       final colProducts = availableProducts.where(col.matchesProduct).toList();
       final totalCount = colProducts.isNotEmpty ? colProducts.length : col.productCount;
       final visibleSubs = col.subCollections.take(6).toList();
