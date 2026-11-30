@@ -97,11 +97,10 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
       }
       if (match != null) {
         usedIds.add(match.id);
-        final explicit = match.image?.trim() ?? '';
         result.add((
           sub: match,
           label: slot.label,
-          imageUrl: explicit.isNotEmpty ? explicit : slot.imageUrl,
+          imageUrl: slot.imageUrl,
         ));
       }
     }
@@ -188,7 +187,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                   'Find the Right Products for ',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
-                    fontSize: widget.isMobile ? 22 : 30,
+                    fontSize: widget.isMobile ? 22 : 34,
                     fontWeight: FontWeight.w800,
                     color: const Color(0xFF111827),
                     height: 1.15,
@@ -202,7 +201,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                       child: Text(
                         'Your Crop',
                         style: GoogleFonts.mukta(
-                          fontSize: widget.isMobile ? 22 : 30,
+                          fontSize: widget.isMobile ? 22 : 34,
                           fontWeight: FontWeight.w800,
                           color: _brandRed,
                           height: 1.15,
@@ -275,51 +274,54 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
               }
 
               // Desktop: 6 staggered circles with organic vine & leaves behind them
-              final double availableW = constraints.maxWidth;
+              final double stageW = constraints.maxWidth.clamp(860.0, 1140.0);
               final double circleSize =
-                  ((availableW - 140) / 6).clamp(112.0, 144.0);
-              const offsets = <double>[0.0, 26.0, 0.0, 26.0, 6.0, 10.0];
+                  ((stageW - 90) / 6).clamp(124.0, 162.0);
+              const offsets = <double>[0.0, 28.0, 0.0, 28.0, 4.0, 12.0];
 
-              return SizedBox(
-                height: circleSize + 64,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Connecting green vine & leaves behind circles
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _CropVinePainter(
-                          count: crops.length,
-                          circleSize: circleSize,
-                          offsets: offsets,
-                          stemColor: _leafGreen,
-                          leafColor: _accentGreen,
+              return Center(
+                child: SizedBox(
+                  width: stageW,
+                  height: circleSize + 62,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Connecting green vine & leaves behind circles
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _CropVinePainter(
+                            count: crops.length,
+                            circleSize: circleSize,
+                            offsets: offsets,
+                            stemColor: _leafGreen,
+                            leafColor: _accentGreen,
+                          ),
                         ),
                       ),
-                    ),
-                    // Foreground 6 staggered circles
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: crops.asMap().entries.map((entry) {
-                        final idx = entry.key;
-                        final item = entry.value;
-                        final topOffset = offsets[idx % offsets.length];
-                        return Padding(
-                          padding: EdgeInsets.only(top: topOffset),
-                          child: _staggeredReveal(
-                            index: idx + 1,
-                            child: _AnimatedCropCircleCard(
-                              label: item.label,
-                              imageUrl: item.imageUrl,
-                              circleSize: circleSize,
-                              onTap: () => widget.onSelectCrop(item.sub),
+                      // Foreground 6 staggered circles
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: crops.asMap().entries.map((entry) {
+                          final idx = entry.key;
+                          final item = entry.value;
+                          final topOffset = offsets[idx % offsets.length];
+                          return Padding(
+                            padding: EdgeInsets.only(top: topOffset),
+                            child: _staggeredReveal(
+                              index: idx + 1,
+                              child: _AnimatedCropCircleCard(
+                                label: item.label,
+                                imageUrl: item.imageUrl,
+                                circleSize: circleSize,
+                                onTap: () => widget.onSelectCrop(item.sub),
+                              ),
                             ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -350,14 +352,16 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: widget.isMobile ? 48 : 90,
+                    height: widget.isMobile ? 64 : 120,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
                             const Color(0xFFF6E7D3),
+                            const Color(0xFFF6E7D3).withValues(alpha: 0.72),
                             const Color(0xFFF6E7D3).withValues(alpha: 0.0),
                           ],
+                          stops: const [0.0, 0.45, 1.0],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
