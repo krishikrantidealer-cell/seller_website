@@ -136,13 +136,12 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        vertical: widget.isMobile ? 16 : 38,
-        horizontal: widget.isMobile ? 10 : 20,
+        vertical: widget.isMobile ? 16 : 34,
+        horizontal: widget.isMobile ? 8 : 20,
       ),
-      color: const Color(0xFFFDF8F2),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1320),
+          constraints: const BoxConstraints(maxWidth: 1680),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
