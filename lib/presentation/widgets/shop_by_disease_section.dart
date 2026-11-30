@@ -27,7 +27,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   static const Color _brandRed = Color(0xFFC81E1E);
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-disease';
-  static const String _expertCardBgUrl = '$_gcsBase/expert-card-v2.jpg';
+  static const String _expertCardBgUrl = '$_gcsBase/expert-card-v3.jpg';
 
   bool _isViewAllHovered = false;
 
@@ -346,7 +346,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
               child: Image.network(
                 _expertCardBgUrl,
                 fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
+                alignment: Alignment.topRight,
                 filterQuality: FilterQuality.high,
                 webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
                 errorBuilder: (_, _, _) => Container(

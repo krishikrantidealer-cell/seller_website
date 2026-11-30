@@ -815,8 +815,11 @@ class _HomeViewState extends State<HomeView> {
                 final isMobile = constraints.maxWidth < 600;
                 return Container(
                   width: double.infinity,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 8 : 20,
+                  padding: EdgeInsets.fromLTRB(
+                    isMobile ? 8 : 20,
+                    0,
+                    isMobile ? 8 : 20,
+                    isMobile ? 24 : 44,
                   ),
                   child: Center(
                     child: ConstrainedBox(
