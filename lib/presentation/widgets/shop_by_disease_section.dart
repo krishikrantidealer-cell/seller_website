@@ -29,25 +29,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-disease';
   static const String _expertCardBgUrl = '$_gcsBase/expert-card.jpg';
 
-  final TextEditingController _searchController = TextEditingController();
-  String _selectedFilter = 'all';
-  String _query = '';
   bool _isViewAllHovered = false;
-
-  static const _filters = <({String id, String label, IconData? icon})>[
-    (id: 'all', label: 'All Problems', icon: null),
-    (id: 'insect', label: 'Insect Pests', icon: Icons.bug_report_rounded),
-    (id: 'fungal', label: 'Fungal Diseases', icon: Icons.eco_rounded),
-    (id: 'bacterial', label: 'Bacterial Diseases', icon: Icons.coronavirus_rounded),
-    (id: 'weed', label: 'Weeds', icon: Icons.grass_rounded),
-    (id: 'nutrient', label: 'Nutrient Deficiency', icon: Icons.spa_rounded),
-  ];
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   ({String categoryId, String tagLabel, IconData icon, Color color})
       _classifyProblem(StoreSubCollection sub) {
@@ -149,20 +131,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
         : widget.collection.subCollections;
     if (pool.isEmpty) return const SizedBox.shrink();
 
-    final filtered = pool.where((sub) {
-      final meta = _classifyProblem(sub);
-      if (_selectedFilter != 'all' && meta.categoryId != _selectedFilter) {
-        return false;
-      }
-      if (_query.isNotEmpty) {
-        final q = _query.toLowerCase();
-        if (!sub.name.toLowerCase().contains(q) &&
-            !meta.tagLabel.toLowerCase().contains(q)) {
-          return false;
-        }
-      }
-      return true;
-    }).take(6).toList();
+    final filtered = pool.take(6).toList();
 
     return Container(
       width: double.infinity,
@@ -286,124 +255,6 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       ),
                     ),
                   ),
-                ],
-              ),
-              SizedBox(height: widget.isMobile ? 16 : 22),
-
-              // Search & Category Filter Pills Row
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SizedBox(
-                    width: widget.isMobile ? double.infinity : 270,
-                    height: 38,
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (val) => setState(() => _query = val.trim()),
-                      style: GoogleFonts.mukta(
-                        fontSize: 13,
-                        color: const Color(0xFF111827),
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Search disease, pest or crop problem..',
-                        hintStyle: GoogleFonts.mukta(
-                          fontSize: 12.5,
-                          color: const Color(0xFF94A3B8),
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.search_rounded,
-                          size: 17,
-                          color: Color(0xFF64748B),
-                        ),
-                        suffixIcon: _query.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.close_rounded, size: 15),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  setState(() => _query = '');
-                                },
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 0,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: _brandRed),
-                        ),
-                      ),
-                    ),
-                  ),
-                  ..._filters.map((f) {
-                    final active = _selectedFilter == f.id;
-                    return InkWell(
-                      onTap: () => setState(() => _selectedFilter = f.id),
-                      borderRadius: BorderRadius.circular(24),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: active ? _brandRed : Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: active
-                                ? _brandRed
-                                : const Color(0xFFE5E7EB),
-                          ),
-                          boxShadow: active
-                              ? [
-                                  BoxShadow(
-                                    color: _brandRed.withValues(alpha: 0.2),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (f.icon != null) ...[
-                              Icon(
-                                f.icon,
-                                size: 14,
-                                color: active
-                                    ? Colors.white
-                                    : const Color(0xFF15803D),
-                              ),
-                              const SizedBox(width: 6),
-                            ],
-                            Text(
-                              f.label,
-                              style: GoogleFonts.mukta(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: active
-                                    ? Colors.white
-                                    : const Color(0xFF334155),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
                 ],
               ),
               SizedBox(height: widget.isMobile ? 16 : 22),
