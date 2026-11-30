@@ -436,19 +436,46 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
         WidgetsBinding.instance.addPostFrameCallback((_) => _checkScroll());
 
         final isHomeActive = widget.selectedCategoryId == 'all';
-        // Brands = actual sellers on the marketplace (grouped by sellerId / seller name).
-        // Our own brand (EBS) is shown separately in the featured card, so it's excluded here.
+        // Group all brands cleanly from product brandName (falling back to vendor),
+        // normalizing whitespace/casing so variants like "Bayer CropScience Ltd" /
+        // "Bayer crop science LTD" or "EBS ..." merge into one clean brand entry.
         final brandCounts = <String, int>{};
         final brandImages = <String, List<String>>{};
-        final sellerDisplayName = <String, String>{};
+        final canonicalDisplayName = <String, String>{};
+
+        String normalizeBrandKey(String raw) {
+          final compact = raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+          if (compact == 'essential bio crop science' ||
+              compact == 'ebs essential bio crop science') {
+            return 'ebs essential bio crop science';
+          }
+          if (compact == 'bayer cropscience ltd' ||
+              compact == 'bayer crop science ltd') {
+            return 'bayer cropscience ltd';
+          }
+          return compact;
+        }
+
+        String preferredBrandLabel(String raw, String key) {
+          if (key == 'ebs essential bio crop science') {
+            return 'EBS Essential Bio Crop Science';
+          }
+          if (key == 'bayer cropscience ltd') {
+            return 'Bayer CropScience Ltd';
+          }
+          return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+        }
+
         for (final p in ProductController.instance.products) {
-          final name = p.vendor.trim();
-          if (name.isEmpty) continue;
-          final key = (p.sellerId != null && p.sellerId!.trim().isNotEmpty)
-              ? p.sellerId!.trim()
-              : name.toLowerCase();
-          final display = sellerDisplayName.putIfAbsent(key, () => name);
-          if (display.toLowerCase().contains('ebs')) continue;
+          final rawBrand = p.brandName.trim().isNotEmpty
+              ? p.brandName.trim()
+              : p.vendor.trim();
+          if (rawBrand.isEmpty) continue;
+          final key = normalizeBrandKey(rawBrand);
+          final display = canonicalDisplayName.putIfAbsent(
+            key,
+            () => preferredBrandLabel(rawBrand, key),
+          );
           brandCounts[display] = (brandCounts[display] ?? 0) + 1;
           if (p.imageUrl.trim().isNotEmpty) {
             brandImages.putIfAbsent(display, () => []).add(p.imageUrl.trim());
@@ -1630,10 +1657,10 @@ class _MegaMenuPopup extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.mukta(
-                                          color: const Color(0xFF78716C),
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.8,
+                                          color: const Color(0xFFC81E1E),
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.7,
                                         ),
                                       ),
                                     ),
