@@ -27,7 +27,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   static const Color _brandRed = Color(0xFFC81E1E);
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-disease';
-  static const String _expertCardBgUrl = '$_gcsBase/expert-card-v7.png';
+  static const String _expertCardBgUrl = '$_gcsBase/expert-card-v8.png';
 
   bool _isViewAllHovered = false;
 
@@ -323,47 +323,31 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   }
 
   Widget _buildExpertCard({required double height}) {
-    return Container(
+    return SizedBox(
       height: height,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFDEFF5), Color(0xFFFADAE9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Expert Guidance Background Artwork (full image, no wash overlay)
-            Positioned.fill(
-              child: Image.network(
-                _expertCardBgUrl,
-                fit: BoxFit.cover,
-                alignment: Alignment.topRight,
-                filterQuality: FilterQuality.high,
-                webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-                errorBuilder: (_, _, _) => Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFFFFF5F5), Color(0xFFFEE2E2)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Expert Guidance Background Artwork (transparent PNG, no box/shadow behind)
+          Positioned.fill(
+            child: Image.network(
+              _expertCardBgUrl,
+              fit: BoxFit.cover,
+              alignment: Alignment.topRight,
+              filterQuality: FilterQuality.high,
+              webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+              errorBuilder: (_, _, _) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFFF5F5), Color(0xFFFEE2E2)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
               ),
             ),
+          ),
 
             // Card Content
             Padding(
@@ -484,8 +468,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildExpertBullet(IconData icon, String text) {
