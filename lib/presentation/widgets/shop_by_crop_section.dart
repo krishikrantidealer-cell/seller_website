@@ -331,24 +331,26 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
             // Bottom Sunny Farm Horizon Landscape (blended smoothly into the cream card)
             SizedBox(
               width: double.infinity,
-              height: widget.isMobile ? 74 : 128,
+              height: widget.isMobile ? 110 : 210,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   Positioned.fill(
-                    child: AppProductImage(
-                      imageUrl: _farmHorizonUrl,
+                    child: Image.network(
+                      _farmHorizonUrl,
                       width: double.infinity,
                       height: double.infinity,
                       fit: BoxFit.cover,
-                      fallbackIcon: Icons.landscape_rounded,
+                      alignment: Alignment.bottomCenter,
+                      webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   ),
                   Positioned(
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: widget.isMobile ? 34 : 56,
+                    height: widget.isMobile ? 48 : 90,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
