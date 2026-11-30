@@ -23,28 +23,34 @@ class ShopByCropSection extends StatefulWidget {
 }
 
 class _ShopByCropSectionState extends State<ShopByCropSection>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const Color _brandRed = Color(0xFFC81E1E);
-  static const Color _leafGreen = Color(0xFF4D7C0F);
+  static const Color _leafGreen = Color(0xFF3F6212);
   static const Color _accentGreen = Color(0xFF65A30D);
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-crop';
   static const String _farmHorizonUrl = '$_gcsBase/farm-horizon.jpg';
 
   late final AnimationController _entranceController;
+  late final AnimationController _breezeController;
 
   @override
   void initState() {
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 850),
+      duration: const Duration(milliseconds: 900),
     )..forward();
+    _breezeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3200),
+    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     _entranceController.dispose();
+    _breezeController.dispose();
     super.dispose();
   }
 
@@ -141,6 +147,24 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
       ),
       child: Stack(
         children: [
+          // Warm Sunlit Radial Glow uniting the sunrise horizon with the crop arc
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0.0, 0.38),
+                    radius: 0.78,
+                    colors: [
+                      const Color(0xFFFFF3C4).withValues(alpha: 0.55),
+                      const Color(0xFFFAF1E4).withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
           // Background Layer: Sunny Farm Horizon anchored to bottom, fading up into cream
           Positioned(
             left: 0,
@@ -264,12 +288,23 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                       ),
                     ),
                     Positioned(
-                      right: -24,
-                      top: -10,
-                      width: 26,
-                      height: 22,
-                      child: CustomPaint(
-                        painter: _HeaderLeavesPainter(color: _accentGreen),
+                      right: -30,
+                      top: -12,
+                      width: 32,
+                      height: 26,
+                      child: AnimatedBuilder(
+                        animation: _breezeController,
+                        builder: (_, child) {
+                          final angle = (_breezeController.value - 0.5) * 0.08;
+                          return Transform.rotate(
+                            angle: angle,
+                            alignment: Alignment.bottomLeft,
+                            child: child,
+                          );
+                        },
+                        child: CustomPaint(
+                          painter: _HeaderLeavesPainter(color: _accentGreen),
+                        ),
                       ),
                     ),
                   ],
@@ -332,15 +367,19 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // Connecting green vine & leaves behind circles
+                      // Connecting green vine & leaves behind circles (with gentle breeze)
                       Positioned.fill(
-                        child: CustomPaint(
-                          painter: _CropVinePainter(
-                            count: crops.length,
-                            circleSize: circleSize,
-                            offsets: offsets,
-                            stemColor: _leafGreen,
-                            leafColor: _accentGreen,
+                        child: AnimatedBuilder(
+                          animation: _breezeController,
+                          builder: (_, _) => CustomPaint(
+                            painter: _CropVinePainter(
+                              count: crops.length,
+                              circleSize: circleSize,
+                              offsets: offsets,
+                              stemColor: _leafGreen,
+                              leafColor: _accentGreen,
+                              sway: (_breezeController.value - 0.5) * 0.06,
+                            ),
                           ),
                         ),
                       ),
@@ -690,18 +729,20 @@ class _GreenUnderlinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
+      ..shader = const LinearGradient(
+        colors: [Color(0xFF84CC16), Color(0xFF16A34A)],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
+      ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round;
 
     final path = Path()
-      ..moveTo(0, size.height * 0.72)
+      ..moveTo(0, size.height * 0.78)
       ..quadraticBezierTo(
-        size.width * 0.52,
-        size.height * 0.15,
+        size.width * 0.48,
+        size.height * 0.08,
         size.width,
-        size.height * 0.45,
+        size.height * 0.48,
       );
     canvas.drawPath(path, paint);
   }
@@ -710,35 +751,97 @@ class _GreenUnderlinePainter extends CustomPainter {
   bool shouldRepaint(covariant _GreenUnderlinePainter old) => old.color != color;
 }
 
+void _drawBotanicalLeaf(
+  Canvas canvas, {
+  required Offset base,
+  required double angle,
+  required double length,
+  required double width,
+}) {
+  canvas.save();
+  canvas.translate(base.dx, base.dy);
+  canvas.rotate(angle);
+
+  final leafPath = Path()
+    ..moveTo(0, 0)
+    ..cubicTo(
+      length * 0.25,
+      -width * 0.72,
+      length * 0.72,
+      -width * 0.55,
+      length,
+      0,
+    )
+    ..cubicTo(
+      length * 0.72,
+      width * 0.55,
+      length * 0.25,
+      width * 0.72,
+      0,
+      0,
+    );
+
+  // Soft shadow
+  canvas.drawShadow(leafPath, Colors.black.withValues(alpha: 0.25), 2.5, false);
+
+  // Rich two-tone botanical gradient fill
+  final fill = Paint()
+    ..shader = const LinearGradient(
+      colors: [Color(0xFF84CC16), Color(0xFF4D7C0F), Color(0xFF15803D)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ).createShader(Rect.fromLTWH(0, -width * 0.6, length, width * 1.2));
+  canvas.drawPath(leafPath, fill);
+
+  // Crisp organic edge
+  final edge = Paint()
+    ..color = const Color(0xFF1E4620).withValues(alpha: 0.7)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.0
+    ..strokeJoin = StrokeJoin.round;
+  canvas.drawPath(leafPath, edge);
+
+  // Midrib + delicate side veins
+  final vein = Paint()
+    ..color = const Color(0xFFECFCCB).withValues(alpha: 0.78)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.0
+    ..strokeCap = StrokeCap.round;
+  canvas.drawLine(Offset(length * 0.06, 0), Offset(length * 0.88, 0), vein);
+  canvas.drawLine(
+    Offset(length * 0.34, 0),
+    Offset(length * 0.52, -width * 0.26),
+    vein..strokeWidth = 0.75,
+  );
+  canvas.drawLine(
+    Offset(length * 0.48, 0),
+    Offset(length * 0.65, width * 0.24),
+    vein,
+  );
+
+  canvas.restore();
+}
+
 class _HeaderLeavesPainter extends CustomPainter {
   final Color color;
   const _HeaderLeavesPainter({required this.color});
 
-  void _drawLeaf(Canvas canvas, Offset base, double angle, double len, Paint fill, Paint stroke) {
-    canvas.save();
-    canvas.translate(base.dx, base.dy);
-    canvas.rotate(angle);
-    final path = Path()
-      ..moveTo(0, 0)
-      ..quadraticBezierTo(len * 0.45, -len * 0.45, len, 0)
-      ..quadraticBezierTo(len * 0.45, len * 0.45, 0, 0);
-    canvas.drawPath(path, fill);
-    canvas.drawPath(path, stroke);
-    canvas.drawLine(Offset.zero, Offset(len * 0.85, 0), stroke);
-    canvas.restore();
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
-    final fill = Paint()..color = color.withValues(alpha: 0.75);
-    final stroke = Paint()
-      ..color = const Color(0xFF1E293B)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..strokeCap = StrokeCap.round;
-
-    _drawLeaf(canvas, Offset(2, size.height - 2), -0.65, 16, fill, stroke);
-    _drawLeaf(canvas, Offset(4, size.height - 2), -0.15, 19, fill, stroke);
+    _drawBotanicalLeaf(
+      canvas,
+      base: Offset(2, size.height - 2),
+      angle: -0.78,
+      length: 20,
+      width: 11,
+    );
+    _drawBotanicalLeaf(
+      canvas,
+      base: Offset(5, size.height - 1),
+      angle: -0.22,
+      length: 24,
+      width: 13,
+    );
   }
 
   @override
@@ -751,6 +854,7 @@ class _CropVinePainter extends CustomPainter {
   final List<double> offsets;
   final Color stemColor;
   final Color leafColor;
+  final double sway;
 
   const _CropVinePainter({
     required this.count,
@@ -758,43 +862,49 @@ class _CropVinePainter extends CustomPainter {
     required this.offsets,
     required this.stemColor,
     required this.leafColor,
+    this.sway = 0.0,
   });
 
-  void _drawLeafPair(Canvas canvas, Offset pos, double tilt) {
-    final fill = Paint()..color = leafColor.withValues(alpha: 0.85);
-    final outline = Paint()
-      ..color = const Color(0xFF365314)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-
-    void leaf(double angle, double len) {
-      canvas.save();
-      canvas.translate(pos.dx, pos.dy);
-      canvas.rotate(angle);
-      final p = Path()
-        ..moveTo(0, 0)
-        ..quadraticBezierTo(len * 0.45, -len * 0.42, len, 0)
-        ..quadraticBezierTo(len * 0.45, len * 0.42, 0, 0);
-      canvas.drawPath(p, fill);
-      canvas.drawPath(p, outline);
-      canvas.drawLine(Offset.zero, Offset(len * 0.8, 0), outline);
-      canvas.restore();
-    }
-
-    leaf(tilt - 0.85, 15);
-    leaf(tilt + 0.35, 13);
+  void _drawLeafCluster(Canvas canvas, Offset pos, double tilt, {bool mirror = false}) {
+    final dir = mirror ? -1.0 : 1.0;
+    _drawBotanicalLeaf(
+      canvas,
+      base: pos,
+      angle: tilt - 0.85 * dir + sway,
+      length: 23,
+      width: 12.5,
+    );
+    _drawBotanicalLeaf(
+      canvas,
+      base: pos,
+      angle: tilt + 0.32 * dir - sway * 0.8,
+      length: 18,
+      width: 10,
+    );
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (count < 2) return;
     final stemPaint = Paint()
-      ..color = stemColor.withValues(alpha: 0.75)
+      ..shader = LinearGradient(
+        colors: [
+          stemColor.withValues(alpha: 0.75),
+          const Color(0xFF65A30D),
+          stemColor.withValues(alpha: 0.75),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
+      ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round;
 
-    final step = size.width / (count + 0.4);
+    final tendrilPaint = Paint()
+      ..color = leafColor.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.round;
+
+    final step = size.width / (count + 0.35);
     final startX = (size.width - step * (count - 1)) / 2;
 
     final points = <Offset>[];
@@ -805,41 +915,63 @@ class _CropVinePainter extends CustomPainter {
     }
 
     final path = Path();
-    final leftTail = Offset((points.first.dx - circleSize * 0.72).clamp(6.0, size.width), points.first.dy + 12);
+    final leftTail = Offset(
+      (points.first.dx - circleSize * 0.74).clamp(4.0, size.width),
+      points.first.dy + 14,
+    );
     path.moveTo(leftTail.dx, leftTail.dy);
     path.quadraticBezierTo(
       (leftTail.dx + points.first.dx) / 2,
-      leftTail.dy + 18,
+      leftTail.dy + 20,
       points.first.dx,
       points.first.dy,
     );
 
+    final leafSpots = <(Offset, double, bool)>[];
     for (int i = 0; i < points.length - 1; i++) {
       final p1 = points[i];
       final p2 = points[i + 1];
       final midX = (p1.dx + p2.dx) / 2;
-      final dipY = math.max(p1.dy, p2.dy) + 18;
+      final dipY = math.max(p1.dy, p2.dy) + 22;
       path.quadraticBezierTo(midX, dipY, p2.dx, p2.dy);
-      _drawLeafPair(canvas, Offset(midX, dipY - 8), i.isEven ? -0.3 : 0.2);
+      leafSpots.add((Offset(midX, dipY - 9), i.isEven ? -0.35 : 0.25, i.isOdd));
+
+      // Delicate curly tendril accent on alternating dips
+      final tendril = Path()
+        ..moveTo(midX, dipY - 8)
+        ..cubicTo(
+          midX - 6,
+          dipY + 6,
+          midX + 10,
+          dipY + 12,
+          midX + 4,
+          dipY + 2,
+        );
+      canvas.drawPath(tendril, tendrilPaint);
     }
 
     final rightTail = Offset(
-      (points.last.dx + circleSize * 0.72).clamp(0.0, size.width - 6),
-      points.last.dy + 10,
+      (points.last.dx + circleSize * 0.74).clamp(0.0, size.width - 4),
+      points.last.dy + 12,
     );
     path.quadraticBezierTo(
       (points.last.dx + rightTail.dx) / 2,
-      rightTail.dy + 16,
+      rightTail.dy + 18,
       rightTail.dx,
       rightTail.dy,
     );
 
     canvas.drawPath(path, stemPaint);
-    _drawLeafPair(canvas, Offset(leftTail.dx + 6, leftTail.dy - 2), -2.4);
-    _drawLeafPair(canvas, Offset(rightTail.dx - 6, rightTail.dy - 2), -0.5);
+
+    // Draw lush leaf clusters on top of stem
+    _drawLeafCluster(canvas, Offset(leftTail.dx + 4, leftTail.dy - 1), -2.45);
+    for (final (pos, tilt, mirror) in leafSpots) {
+      _drawLeafCluster(canvas, pos, tilt, mirror: mirror);
+    }
+    _drawLeafCluster(canvas, Offset(rightTail.dx - 4, rightTail.dy - 1), -0.45);
   }
 
   @override
   bool shouldRepaint(covariant _CropVinePainter old) =>
-      old.count != count || old.circleSize != circleSize;
+      old.count != count || old.circleSize != circleSize || old.sway != sway;
 }
