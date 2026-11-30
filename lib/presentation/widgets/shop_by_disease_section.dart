@@ -136,7 +136,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        vertical: widget.isMobile ? 24 : 38,
+        vertical: widget.isMobile ? 16 : 38,
         horizontal: widget.isMobile ? 10 : 20,
       ),
       color: const Color(0xFFFDF8F2),
@@ -257,7 +257,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                   ),
                 ],
               ),
-              SizedBox(height: widget.isMobile ? 16 : 22),
+              SizedBox(height: widget.isMobile ? 10 : 22),
 
               // Main Content: Left Expert Guidance Card + Right 3x2 Problem Cards Grid
               LayoutBuilder(
@@ -284,15 +284,15 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       : _buildProblemsGrid(
                           filtered,
                           crossAxisCount: isWide ? 3 : 2,
-                          cardHeight: widget.isMobile ? 168.0 : 201.0,
-                          spacing: widget.isMobile ? 10.0 : 14.0,
+                          cardHeight: widget.isMobile ? 148.0 : 201.0,
+                          spacing: widget.isMobile ? 8.0 : 14.0,
                         );
 
                   if (!isWide) {
                     return Column(
                       children: [
-                        _buildExpertCard(height: widget.isMobile ? 295 : 350),
-                        const SizedBox(height: 16),
+                        _buildExpertCard(height: widget.isMobile ? 220 : 340),
+                        const SizedBox(height: 12),
                         problemGrid,
                       ],
                     );
@@ -456,18 +456,20 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
-                  _buildExpertBullet(Icons.eco_outlined, 'Crop Problem Guidance'),
-                  const SizedBox(height: 8),
-                  _buildExpertBullet(
-                    Icons.inventory_2_outlined,
-                    'Product Selection Help',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildExpertBullet(
-                    Icons.science_outlined,
-                    'Usage & Application Support',
-                  ),
+                  if (!widget.isMobile) ...[
+                    const SizedBox(height: 18),
+                    _buildExpertBullet(Icons.eco_outlined, 'Crop Problem Guidance'),
+                    const SizedBox(height: 8),
+                    _buildExpertBullet(
+                      Icons.inventory_2_outlined,
+                      'Product Selection Help',
+                    ),
+                    const SizedBox(height: 8),
+                    _buildExpertBullet(
+                      Icons.science_outlined,
+                      'Usage & Application Support',
+                    ),
+                  ],
                   const Spacer(),
                   Row(
                     children: [
