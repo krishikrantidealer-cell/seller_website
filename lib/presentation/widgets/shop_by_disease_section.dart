@@ -176,9 +176,11 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: 'Protect Your Crops\nfrom ',
+                                text: widget.isMobile
+                                    ? 'Protect Crops from '
+                                    : 'Protect Your Crops\nfrom ',
                                 style: GoogleFonts.mukta(
-                                  fontSize: widget.isMobile ? 22 : 30,
+                                  fontSize: widget.isMobile ? 17.5 : 30,
                                   fontWeight: FontWeight.w800,
                                   color: const Color(0xFF111827),
                                   height: 1.15,
@@ -187,7 +189,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                               TextSpan(
                                 text: 'Common Problems',
                                 style: GoogleFonts.mukta(
-                                  fontSize: widget.isMobile ? 22 : 30,
+                                  fontSize: widget.isMobile ? 17.5 : 30,
                                   fontWeight: FontWeight.w800,
                                   color: _brandRed,
                                   height: 1.15,
@@ -218,8 +220,8 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         padding: EdgeInsets.symmetric(
-                          horizontal: widget.isMobile ? 12 : 16,
-                          vertical: widget.isMobile ? 7 : 9,
+                          horizontal: widget.isMobile ? 10 : 16,
+                          vertical: widget.isMobile ? 5 : 9,
                         ),
                         decoration: BoxDecoration(
                           color: _isViewAllHovered ? _brandRed : Colors.white,
@@ -234,9 +236,9 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'View All Problems',
+                              widget.isMobile ? 'View All' : 'View All Problems',
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 12 : 13.5,
+                                fontSize: widget.isMobile ? 11.5 : 13.5,
                                 fontWeight: FontWeight.w700,
                                 color: _isViewAllHovered
                                     ? Colors.white
