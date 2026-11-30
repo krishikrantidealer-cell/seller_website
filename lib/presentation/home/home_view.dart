@@ -27,6 +27,7 @@ import '../widgets/recently_viewed_section.dart';
 import '../widgets/farmer_favourites_section.dart';
 import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
+import '../widgets/shop_by_disease_section.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/web_footer.dart';
@@ -757,6 +758,58 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
+            // Full-Bleed Shop by Disease Section (under Shop by Crop)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final diseaseCol =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('disease') ||
+                            c.name.toLowerCase().contains('disease')) &&
+                        c.subCollections.isNotEmpty,
+                    orElse: () => null,
+                  );
+                  if (diseaseCol == null) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: ShopByDiseaseSection(
+                      collection: diseaseCol,
+                      isMobile: isMob,
+                      onSelectProblem: (sub) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SubCollectionDetailView(
+                              collection: diseaseCol,
+                              subCollection: sub,
+                            ),
+                          ),
+                        );
+                      },
+                      onViewAllProblems: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: diseaseCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
             LayoutBuilder(
               builder: (context, constraints) {
                 final isMobile = constraints.maxWidth < 600;
@@ -1392,7 +1445,9 @@ class _HomeViewState extends State<HomeView> {
     for (final col in collections) {
       final isCropCollection = col.slug.toLowerCase().contains('crop') ||
           col.name.toLowerCase().contains('crop');
-      if (isCropCollection) {
+      final isDiseaseCollection = col.slug.toLowerCase().contains('disease') ||
+          col.name.toLowerCase().contains('disease');
+      if (isCropCollection || isDiseaseCollection) {
         continue;
       }
 
