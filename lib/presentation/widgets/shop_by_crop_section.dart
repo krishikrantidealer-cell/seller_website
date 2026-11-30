@@ -147,65 +147,39 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
       ),
       child: Stack(
         children: [
-          // Warm Sunlit Radial Glow uniting the sunrise horizon with the crop arc
+          // Background Layer: Full-section Sunny Farm Horizon artwork (no hazy wash over horizon)
           Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0.0, 0.38),
-                    radius: 0.78,
-                    colors: [
-                      const Color(0xFFFFF3C4).withValues(alpha: 0.55),
-                      const Color(0xFFFAF1E4).withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-              ),
+            child: Image.network(
+              _farmHorizonUrl,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              alignment: Alignment.bottomCenter,
+              filterQuality: FilterQuality.high,
+              webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
 
-          // Background Layer: Sunny Farm Horizon anchored to bottom, fading up into cream
+          // Subtle top-edge cream blend so the section transitions seamlessly
           Positioned(
+            top: 0,
             left: 0,
             right: 0,
-            bottom: 0,
-            height: widget.isMobile ? 165 : 290,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: Image.network(
-                    _farmHorizonUrl,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.bottomCenter,
-                    webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            height: 36,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFFBF9F5),
+                      const Color(0xFFFBF9F5).withValues(alpha: 0.0),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: widget.isMobile ? 95 : 165,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFFFAF1E4),
-                          const Color(0xFFFAF1E4).withValues(alpha: 0.78),
-                          const Color(0xFFFAF1E4).withValues(alpha: 0.0),
-                        ],
-                        stops: const [0.0, 0.42, 1.0],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
 
