@@ -8,12 +8,14 @@ class ShopByCropSection extends StatefulWidget {
   final StoreCollection collection;
   final bool isMobile;
   final void Function(StoreSubCollection sub) onSelectCrop;
+  final VoidCallback? onViewAllCrops;
 
   const ShopByCropSection({
     super.key,
     required this.collection,
     required this.isMobile,
     required this.onSelectCrop,
+    this.onViewAllCrops,
   });
 
   @override
@@ -192,7 +194,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                   widget.isMobile ? 14 : 24,
                   widget.isMobile ? 28 : 44,
                   widget.isMobile ? 14 : 24,
-                  widget.isMobile ? 105 : 165,
+                  widget.isMobile ? 84 : 132,
                 ),
                 child: Column(
                   children: [
@@ -370,6 +372,16 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
               );
             },
           ),
+                    if (widget.onViewAllCrops != null) ...[
+                      SizedBox(height: widget.isMobile ? 24 : 32),
+                      _staggeredReveal(
+                        index: 7,
+                        child: _ViewAllCropsButton(
+                          isMobile: widget.isMobile,
+                          onTap: widget.onViewAllCrops!,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -378,6 +390,77 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
           ],
         ),
       );
+  }
+}
+
+class _ViewAllCropsButton extends StatefulWidget {
+  final bool isMobile;
+  final VoidCallback onTap;
+
+  const _ViewAllCropsButton({required this.isMobile, required this.onTap});
+
+  @override
+  State<_ViewAllCropsButton> createState() => _ViewAllCropsButtonState();
+}
+
+class _ViewAllCropsButtonState extends State<_ViewAllCropsButton> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _isHovered ? -2 : 0, 0),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.isMobile ? 22 : 28,
+            vertical: widget.isMobile ? 11 : 13,
+          ),
+          decoration: BoxDecoration(
+            color: _isHovered ? const Color(0xFFB91C1C) : _brandRed,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: _brandRed.withValues(alpha: _isHovered ? 0.36 : 0.24),
+                blurRadius: _isHovered ? 16 : 10,
+                offset: Offset(0, _isHovered ? 6 : 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'View All Crops',
+                style: GoogleFonts.mukta(
+                  color: Colors.white,
+                  fontSize: widget.isMobile ? 13.5 : 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              AnimatedSlide(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                offset: _isHovered ? const Offset(0.18, 0) : Offset.zero,
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

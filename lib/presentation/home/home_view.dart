@@ -742,6 +742,16 @@ class _HomeViewState extends State<HomeView> {
                           ),
                         );
                       },
+                      onViewAllCrops: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: cropCol,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   );
                 },
