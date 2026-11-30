@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -146,13 +145,25 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 650;
         final isTablet = constraints.maxWidth < 950;
-        final bannerHeight = (constraints.maxWidth * 0.34).clamp(190.0, 500.0);
+        final horizontalPad = isMobile ? 0.0 : 24.0;
+        final stageWidth = (constraints.maxWidth - (horizontalPad * 2)).clamp(320.0, 1380.0);
+        final bannerHeight = isMobile
+            ? (stageWidth * 0.50).clamp(190.0, 300.0)
+            : (stageWidth * 0.39).clamp(280.0, 540.0);
 
-        return SizedBox(
-          width: double.infinity,
-          height: bannerHeight,
-          child: Stack(
-            children: [
+        return Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPad,
+              vertical: isMobile ? 0.0 : 10.0,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(isMobile ? 0.0 : 18.0),
+              child: SizedBox(
+                width: stageWidth,
+                height: bannerHeight,
+                child: Stack(
+                  children: [
               // Full-width edge-to-edge PageView with continuous infinite looping
               PageView.builder(
                 controller: _pageController,
@@ -278,10 +289,13 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                 ),
               ),
             ),
+            ),
+          ],
+        ),
+              ),
+            ),
           ),
-        ],
-      ),
-    );
+        );
       },
     );
   }
@@ -299,7 +313,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         width: double.infinity,
         height: double.infinity,
         decoration: BoxDecoration(
-          color: hasImage ? const Color(0xFFF6F7F5) : null,
+          color: hasImage ? const Color(0xFFFBF9F5) : null,
           gradient: hasImage
               ? null
               : LinearGradient(
@@ -310,31 +324,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         ),
         child: Stack(
           children: [
-            if (hasImage) ...[
-              // Layer 1: Ambient blurred backdrop so wide viewports never show harsh bars
-              Positioned.fill(
-                child: ClipRect(
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                    child: Transform.scale(
-                      scale: 1.08,
-                      child: AppProductImage(
-                        imageUrl: banner.imageUrl,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                        fallbackIcon: banner.icon,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: ColoredBox(
-                  color: Colors.white.withValues(alpha: 0.08),
-                ),
-              ),
-              // Layer 2: Crisp un-cropped, un-stretched banner foreground
+            if (hasImage)
               Positioned.fill(
                 child: AppProductImage(
                   imageUrl: banner.imageUrl,
@@ -344,7 +334,6 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                   fallbackIcon: banner.icon,
                 ),
               ),
-            ],
             if (hasImage && hasTextContent)
               Positioned.fill(
                 child: DecoratedBox(
