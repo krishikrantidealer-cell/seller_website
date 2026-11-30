@@ -124,34 +124,78 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
     final crops = _selectShowcaseCrops();
     if (crops.isEmpty) return const SizedBox.shrink();
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(widget.isMobile ? 16 : 22),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFFFDFBF7),
-              Color(0xFFFAF1E4),
-              Color(0xFFF6E7D3),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-          border: Border.all(color: const Color(0xFFEDE2D1)),
-          borderRadius: BorderRadius.circular(widget.isMobile ? 16 : 22),
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFFFDFBF7),
+            Color(0xFFFAF1E4),
+            Color(0xFFF6E7D3),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                widget.isMobile ? 14 : 32,
-                widget.isMobile ? 24 : 38,
-                widget.isMobile ? 14 : 32,
-                widget.isMobile ? 12 : 18,
-              ),
-              child: Column(
-                children: [
+      ),
+      child: Stack(
+        children: [
+          // Background Layer: Sunny Farm Horizon anchored to bottom, fading up into cream
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: widget.isMobile ? 165 : 290,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: Image.network(
+                    _farmHorizonUrl,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.bottomCenter,
+                    webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: widget.isMobile ? 95 : 165,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFFFAF1E4),
+                          const Color(0xFFFAF1E4).withValues(alpha: 0.78),
+                          const Color(0xFFFAF1E4).withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.0, 0.42, 1.0],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Foreground Content: Centered maxWidth 1180 over the background
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1180),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  widget.isMobile ? 14 : 24,
+                  widget.isMobile ? 28 : 44,
+                  widget.isMobile ? 14 : 24,
+                  widget.isMobile ? 105 : 165,
+                ),
+                child: Column(
+                  children: [
           // Eyebrow: — SHOP BY CROP —
           _staggeredReveal(
             index: 0,
@@ -326,55 +370,14 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
               );
             },
           ),
-                ],
+                  ],
+                ),
               ),
             ),
-
-            // Bottom Sunny Farm Horizon Landscape (blended smoothly into the cream card)
-            SizedBox(
-              width: double.infinity,
-              height: widget.isMobile ? 110 : 210,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Positioned.fill(
-                    child: Image.network(
-                      _farmHorizonUrl,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.bottomCenter,
-                      webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: widget.isMobile ? 64 : 120,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            const Color(0xFFF6E7D3),
-                            const Color(0xFFF6E7D3).withValues(alpha: 0.72),
-                            const Color(0xFFF6E7D3).withValues(alpha: 0.0),
-                          ],
-                          stops: const [0.0, 0.45, 1.0],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 

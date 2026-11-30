@@ -698,7 +698,69 @@ class _HomeViewState extends State<HomeView> {
                               },
                             ),
                           ],
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
 
+            // Full-Bleed Shop by Crop Section (edge-to-edge across entire screen)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final cropCol = collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('crop') ||
+                            c.name.toLowerCase().contains('crop')) &&
+                        c.subCollections.isNotEmpty,
+                    orElse: () => null,
+                  );
+                  if (cropCol == null) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: ShopByCropSection(
+                      collection: cropCol,
+                      isMobile: isMob,
+                      onSelectCrop: (sub) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SubCollectionDetailView(
+                              collection: cropCol,
+                              subCollection: sub,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isMobile = constraints.maxWidth < 600;
+                return Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 8 : 20,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1680),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           // Shop Products by Sub-Category Bento Section
                           if (!isCatalogLoading &&
                               !isCatalogError &&
@@ -1320,27 +1382,7 @@ class _HomeViewState extends State<HomeView> {
     for (final col in collections) {
       final isCropCollection = col.slug.toLowerCase().contains('crop') ||
           col.name.toLowerCase().contains('crop');
-      if (isCropCollection && col.subCollections.isNotEmpty) {
-        widgets.add(
-          Padding(
-            padding: EdgeInsets.only(bottom: isMobile ? 22 : 34),
-            child: ShopByCropSection(
-              collection: col,
-              isMobile: isMobile,
-              onSelectCrop: (sub) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => SubCollectionDetailView(
-                      collection: col,
-                      subCollection: sub,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
+      if (isCropCollection) {
         continue;
       }
 
