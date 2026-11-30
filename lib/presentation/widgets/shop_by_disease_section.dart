@@ -27,7 +27,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   static const Color _brandRed = Color(0xFFC81E1E);
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-disease';
-  static const String _expertCardBgUrl = '$_gcsBase/expert-card.jpg';
+  static const String _expertCardBgUrl = '$_gcsBase/expert-card-v2.jpg';
 
   bool _isViewAllHovered = false;
 
@@ -283,15 +283,15 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                         )
                       : _buildProblemsGrid(
                           filtered,
-                          crossAxisCount: isWide
-                              ? 3
-                              : (constraints.maxWidth >= 540 ? 2 : 1),
+                          crossAxisCount: isWide ? 3 : 2,
+                          cardHeight: widget.isMobile ? 168.0 : 201.0,
+                          spacing: widget.isMobile ? 10.0 : 14.0,
                         );
 
                   if (!isWide) {
                     return Column(
                       children: [
-                        _buildExpertCard(height: 360),
+                        _buildExpertCard(height: widget.isMobile ? 295 : 350),
                         const SizedBox(height: 16),
                         problemGrid,
                       ],
@@ -382,19 +382,24 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
 
             // Card Content
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 20, 18),
+              padding: EdgeInsets.fromLTRB(
+                widget.isMobile ? 16 : 22,
+                widget.isMobile ? 16 : 22,
+                widget.isMobile ? 14 : 20,
+                widget.isMobile ? 14 : 18,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 225,
+                    width: widget.isMobile ? 185 : 225,
                     child: RichText(
                       text: TextSpan(
                         children: [
                           TextSpan(
                             text: "Not sure what's\n",
                             style: GoogleFonts.mukta(
-                              fontSize: 21,
+                              fontSize: widget.isMobile ? 18 : 21,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF111827),
                               height: 1.15,
@@ -403,7 +408,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                           TextSpan(
                             text: 'affecting your crop?',
                             style: GoogleFonts.mukta(
-                              fontSize: 21,
+                              fontSize: widget.isMobile ? 18 : 21,
                               fontWeight: FontWeight.w800,
                               color: _brandRed,
                               height: 1.15,
@@ -413,7 +418,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: widget.isMobile ? 8 : 12),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -517,6 +522,8 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   Widget _buildProblemsGrid(
     List<StoreSubCollection> items, {
     required int crossAxisCount,
+    double cardHeight = 201.0,
+    double spacing = 14.0,
   }) {
     final rows = <Widget>[];
     for (int i = 0; i < items.length; i += crossAxisCount) {
@@ -525,7 +532,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
         Row(
           children: [
             for (int j = 0; j < crossAxisCount; j++) ...[
-              if (j > 0) const SizedBox(width: 14),
+              if (j > 0) SizedBox(width: spacing),
               Expanded(
                 child: j < slice.length
                     ? _DiseaseProblemCard(
@@ -534,6 +541,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                         imageUrl: (slice[j].image?.trim().isNotEmpty ?? false)
                             ? slice[j].image!.trim()
                             : _fallbackImageFor(slice[j]),
+                        cardHeight: cardHeight,
                         enableHover: !widget.isMobile,
                         onTap: () => widget.onSelectProblem(slice[j]),
                       )
@@ -544,7 +552,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
         ),
       );
       if (i + crossAxisCount < items.length) {
-        rows.add(const SizedBox(height: 14));
+        rows.add(SizedBox(height: spacing));
       }
     }
     return Column(children: rows);
@@ -610,6 +618,7 @@ class _DiseaseProblemCard extends StatefulWidget {
   final StoreSubCollection sub;
   final ({String categoryId, String tagLabel, IconData icon, Color color}) meta;
   final String imageUrl;
+  final double cardHeight;
   final bool enableHover;
   final VoidCallback onTap;
 
@@ -617,6 +626,7 @@ class _DiseaseProblemCard extends StatefulWidget {
     required this.sub,
     required this.meta,
     required this.imageUrl,
+    this.cardHeight = 201.0,
     required this.enableHover,
     required this.onTap,
   });
@@ -651,7 +661,7 @@ class _DiseaseProblemCardState extends State<_DiseaseProblemCard> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          height: 201,
+          height: widget.cardHeight,
           transform: Matrix4.translationValues(0, activeHover ? -3 : 0, 0),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
