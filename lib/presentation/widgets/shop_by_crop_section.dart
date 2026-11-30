@@ -209,10 +209,10 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
             ),
           ),
 
-          // Foreground Content: Centered maxWidth 1180 over the background
+          // Foreground Content: Centered maxWidth 1340 over the background
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1180),
+              constraints: const BoxConstraints(maxWidth: 1340),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   widget.isMobile ? 14 : 24,
@@ -354,10 +354,10 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                 );
               }
 
-              // Desktop: 6 staggered circles with organic vine & leaves behind them
-              final double stageW = constraints.maxWidth.clamp(860.0, 1140.0);
+              // Desktop: 6 staggered circles with generous gaps for organic vine & leaves
+              final double stageW = constraints.maxWidth.clamp(860.0, 1300.0);
               final double circleSize =
-                  ((stageW - 90) / 6).clamp(124.0, 162.0);
+                  ((stageW - 240) / 6).clamp(116.0, 150.0);
               const offsets = <double>[0.0, 28.0, 0.0, 28.0, 4.0, 12.0];
 
               return Center(
@@ -540,7 +540,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           child: SizedBox(
-            width: widget.circleSize + 24,
+            width: widget.circleSize + 12,
             height: widget.circleSize + 26,
             child: Stack(
               alignment: Alignment.topCenter,
@@ -904,19 +904,21 @@ class _CropVinePainter extends CustomPainter {
       ..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round;
 
-    final step = size.width / (count + 0.35);
-    final startX = (size.width - step * (count - 1)) / 2;
+    final cardW = circleSize + 12;
+    final usableSpan = (size.width - cardW).clamp(1.0, size.width);
+    final step = usableSpan / (count - 1);
+    final startX = cardW / 2;
 
     final points = <Offset>[];
     for (int i = 0; i < count; i++) {
       final cx = startX + i * step;
-      final cy = offsets[i % offsets.length] + circleSize * 0.62;
+      final cy = offsets[i % offsets.length] + circleSize * 0.64;
       points.add(Offset(cx, cy));
     }
 
     final path = Path();
     final leftTail = Offset(
-      (points.first.dx - circleSize * 0.74).clamp(4.0, size.width),
+      (points.first.dx - circleSize * 0.72).clamp(4.0, size.width),
       points.first.dy + 14,
     );
     path.moveTo(leftTail.dx, leftTail.dy);
@@ -932,13 +934,13 @@ class _CropVinePainter extends CustomPainter {
       final p1 = points[i];
       final p2 = points[i + 1];
       final midX = (p1.dx + p2.dx) / 2;
-      final dipY = math.max(p1.dy, p2.dy) + 22;
+      final dipY = math.max(p1.dy, p2.dy) + 26;
       path.quadraticBezierTo(midX, dipY, p2.dx, p2.dy);
-      leafSpots.add((Offset(midX, dipY - 9), i.isEven ? -0.35 : 0.25, i.isOdd));
+      leafSpots.add((Offset(midX, dipY - 12), i.isEven ? -0.35 : 0.25, i.isOdd));
 
       // Delicate curly tendril accent on alternating dips
       final tendril = Path()
-        ..moveTo(midX, dipY - 8)
+        ..moveTo(midX, dipY - 10)
         ..cubicTo(
           midX - 6,
           dipY + 6,
@@ -951,7 +953,7 @@ class _CropVinePainter extends CustomPainter {
     }
 
     final rightTail = Offset(
-      (points.last.dx + circleSize * 0.74).clamp(0.0, size.width - 4),
+      (points.last.dx + circleSize * 0.72).clamp(0.0, size.width - 4),
       points.last.dy + 12,
     );
     path.quadraticBezierTo(
