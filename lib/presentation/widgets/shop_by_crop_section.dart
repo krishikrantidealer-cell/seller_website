@@ -25,6 +25,9 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
   static const Color _brandRed = Color(0xFFC81E1E);
   static const Color _leafGreen = Color(0xFF4D7C0F);
   static const Color _accentGreen = Color(0xFF65A30D);
+  static const String _gcsBase =
+      'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-crop';
+  static const String _farmHorizonUrl = '$_gcsBase/farm-horizon.jpg';
 
   late final AnimationController _entranceController;
 
@@ -62,42 +65,94 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final activeSubs = widget.collection.subCollections
+  List<({StoreSubCollection sub, String label, String imageUrl})> _selectShowcaseCrops() {
+    final source = widget.collection.subCollections
         .where((s) => s.isActive)
         .toList();
-    final crops = (activeSubs.isNotEmpty
-            ? activeSubs
-            : widget.collection.subCollections)
-        .take(6)
-        .toList();
+    final pool = source.isNotEmpty ? source : widget.collection.subCollections;
+    if (pool.isEmpty) return const [];
 
+    final slots = <({List<String> keywords, String label, String imageUrl})>[
+      (keywords: ['paddy', 'rice'], label: 'Paddy', imageUrl: '$_gcsBase/paddy.jpg'),
+      (keywords: ['cotton'], label: 'Cotton', imageUrl: '$_gcsBase/cotton.jpg'),
+      (keywords: ['wheat'], label: 'Wheat', imageUrl: '$_gcsBase/wheat.jpg'),
+      (keywords: ['chilli (red)', 'chilli'], label: 'Chilli', imageUrl: '$_gcsBase/chilli.jpg'),
+      (keywords: ['vegetable', 'tomato', 'brinjal', 'okra'], label: 'Vegetables', imageUrl: '$_gcsBase/vegetables.jpg'),
+      (keywords: ['sugarcane'], label: 'Sugarcane', imageUrl: '$_gcsBase/sugarcane.jpg'),
+    ];
+
+    final usedIds = <String>{};
+    final result = <({StoreSubCollection sub, String label, String imageUrl})>[];
+
+    for (final slot in slots) {
+      StoreSubCollection? match;
+      for (final kw in slot.keywords) {
+        final idx = pool.indexWhere(
+          (s) => !usedIds.contains(s.id) && s.name.toLowerCase().contains(kw),
+        );
+        if (idx >= 0) {
+          match = pool[idx];
+          break;
+        }
+      }
+      if (match != null) {
+        usedIds.add(match.id);
+        final explicit = match.image?.trim() ?? '';
+        result.add((
+          sub: match,
+          label: slot.label,
+          imageUrl: explicit.isNotEmpty ? explicit : slot.imageUrl,
+        ));
+      }
+    }
+
+    for (final s in pool) {
+      if (result.length >= 6) break;
+      if (usedIds.contains(s.id)) continue;
+      usedIds.add(s.id);
+      result.add((
+        sub: s,
+        label: s.name,
+        imageUrl: s.image?.trim() ?? '',
+      ));
+    }
+
+    return result.take(6).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final crops = _selectShowcaseCrops();
     if (crops.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        widget.isMobile ? 14 : 32,
-        widget.isMobile ? 24 : 38,
-        widget.isMobile ? 14 : 32,
-        widget.isMobile ? 28 : 42,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(widget.isMobile ? 16 : 22),
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFFFDFBF7),
-            Color(0xFFFAF1E4),
-            Color(0xFFF6E7D3),
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.isMobile ? 16 : 22),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color(0xFFFDFBF7),
+              Color(0xFFFAF1E4),
+              Color(0xFFF6E7D3),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          border: Border.all(color: const Color(0xFFEDE2D1)),
+          borderRadius: BorderRadius.circular(widget.isMobile ? 16 : 22),
         ),
-        border: Border.all(color: const Color(0xFFEDE2D1)),
-      ),
-      child: Column(
-        children: [
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                widget.isMobile ? 14 : 32,
+                widget.isMobile ? 24 : 38,
+                widget.isMobile ? 14 : 32,
+                widget.isMobile ? 12 : 18,
+              ),
+              child: Column(
+                children: [
           // Eyebrow: — SHOP BY CROP —
           _staggeredReveal(
             index: 0,
@@ -205,12 +260,14 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                   spacing: 18,
                   runSpacing: 26,
                   children: crops.asMap().entries.map((entry) {
+                    final item = entry.value;
                     return _staggeredReveal(
                       index: entry.key + 1,
                       child: _AnimatedCropCircleCard(
-                        crop: entry.value,
+                        label: item.label,
+                        imageUrl: item.imageUrl,
                         circleSize: circleSize,
-                        onTap: () => widget.onSelectCrop(entry.value),
+                        onTap: () => widget.onSelectCrop(item.sub),
                       ),
                     );
                   }).toList(),
@@ -246,15 +303,17 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: crops.asMap().entries.map((entry) {
                         final idx = entry.key;
+                        final item = entry.value;
                         final topOffset = offsets[idx % offsets.length];
                         return Padding(
                           padding: EdgeInsets.only(top: topOffset),
                           child: _staggeredReveal(
                             index: idx + 1,
                             child: _AnimatedCropCircleCard(
-                              crop: entry.value,
+                              label: item.label,
+                              imageUrl: item.imageUrl,
                               circleSize: circleSize,
-                              onTap: () => widget.onSelectCrop(entry.value),
+                              onTap: () => widget.onSelectCrop(item.sub),
                             ),
                           ),
                         );
@@ -265,19 +324,63 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
               );
             },
           ),
-        ],
+                ],
+              ),
+            ),
+
+            // Bottom Sunny Farm Horizon Landscape (blended smoothly into the cream card)
+            SizedBox(
+              width: double.infinity,
+              height: widget.isMobile ? 74 : 128,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(
+                    child: AppProductImage(
+                      imageUrl: _farmHorizonUrl,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      fallbackIcon: Icons.landscape_rounded,
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: widget.isMobile ? 34 : 56,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFFF6E7D3),
+                            const Color(0xFFF6E7D3).withValues(alpha: 0.0),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _AnimatedCropCircleCard extends StatefulWidget {
-  final StoreSubCollection crop;
+  final String label;
+  final String imageUrl;
   final double circleSize;
   final VoidCallback onTap;
 
   const _AnimatedCropCircleCard({
-    required this.crop,
+    required this.label,
+    required this.imageUrl,
     required this.circleSize,
     required this.onTap,
   });
@@ -293,8 +396,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage =
-        widget.crop.image != null && widget.crop.image!.trim().isNotEmpty;
+    final hasImage = widget.imageUrl.trim().isNotEmpty;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -361,7 +463,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
                   child: ClipOval(
                     child: hasImage
                         ? AppProductImage(
-                            imageUrl: widget.crop.image!,
+                            imageUrl: widget.imageUrl,
                             width: widget.circleSize,
                             height: widget.circleSize,
                             fit: BoxFit.cover,
@@ -419,7 +521,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
                             maxWidth: widget.circleSize - 16,
                           ),
                           child: Text(
-                            widget.crop.name,
+                            widget.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.mukta(
