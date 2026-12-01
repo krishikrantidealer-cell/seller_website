@@ -29,6 +29,7 @@ import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
 import '../widgets/shop_by_pest_section.dart';
+import '../widgets/seasonal_offers_section.dart';
 import '../widgets/buy_one_get_one_section.dart';
 import '../widgets/partner_brands_section.dart';
 import '../widgets/shimmer_skeleton.dart';
@@ -809,6 +810,56 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
+            // Full-Bleed Seasonal Offers Section (dynamic from `seasonal-offers` collection)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final seasonalCol =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('seasonal') ||
+                            c.name.toLowerCase().contains('seasonal')),
+                    orElse: () => null,
+                  );
+                  if (seasonalCol == null) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: SeasonalOffersSection(
+                      collection: seasonalCol,
+                      isMobile: isMob,
+                      onExploreDeals: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: seasonalCol,
+                            ),
+                          ),
+                        );
+                      },
+                      onViewAllOffers: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: seasonalCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
             // Full-Bleed Exclusive B1G1 Offers Section (dynamic from `buy-1-get-1` collection)
             if (!isCatalogLoading &&
                 !isCatalogError &&
@@ -1542,10 +1593,13 @@ class _HomeViewState extends State<HomeView> {
       final isB1g1Collection = slugLower.contains('buy-1-get-1') ||
           slugLower.contains('b1g1') ||
           nameLower.contains('buy 1');
+      final isSeasonalCollection =
+          slugLower.contains('seasonal') || nameLower.contains('seasonal');
       if (isCropCollection ||
           isDiseaseCollection ||
           isPestCollection ||
-          isB1g1Collection) {
+          isB1g1Collection ||
+          isSeasonalCollection) {
         continue;
       }
 
