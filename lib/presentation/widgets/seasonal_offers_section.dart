@@ -249,84 +249,57 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                   ),
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 12 : 18),
+              if (!widget.isMobile) ...[
+                const SizedBox(height: 18),
 
-              // Bottom 3-Feature Trust Strip
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  horizontal: widget.isMobile ? 14 : 28,
-                  vertical: widget.isMobile ? 12 : 16,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(widget.isMobile ? 14 : 18),
-                  border: Border.all(color: const Color(0xFFEDE7DE)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.035),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWide = constraints.maxWidth >= 660;
-                    if (isWide) {
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: _buildTrustItem(
-                              icon: Icons.inventory_2_outlined,
-                              title: 'Selected products',
-                              subtitle: 'Campaign eligible items only',
-                            ),
-                          ),
-                          _buildVerticalDivider(),
-                          Expanded(
-                            child: _buildTrustItem(
-                              icon: Icons.event_note_outlined,
-                              title: 'Offer validity',
-                              subtitle: 'Check campaign start and end dates',
-                            ),
-                          ),
-                          _buildVerticalDivider(),
-                          Expanded(
-                            child: _buildTrustItem(
-                              icon: Icons.support_agent_rounded,
-                              title: 'Expert support',
-                              subtitle: 'Call or WhatsApp for guidance',
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-                    return Column(
-                      children: [
-                        _buildTrustItem(
+                // Bottom 3-Feature Trust Strip (desktop/tablet only)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFFEDE7DE)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.035),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildTrustItem(
                           icon: Icons.inventory_2_outlined,
                           title: 'Selected products',
                           subtitle: 'Campaign eligible items only',
                         ),
-                        const Divider(height: 18, color: Color(0xFFF1ECE4)),
-                        _buildTrustItem(
+                      ),
+                      _buildVerticalDivider(),
+                      Expanded(
+                        child: _buildTrustItem(
                           icon: Icons.event_note_outlined,
                           title: 'Offer validity',
                           subtitle: 'Check campaign start and end dates',
                         ),
-                        const Divider(height: 18, color: Color(0xFFF1ECE4)),
-                        _buildTrustItem(
+                      ),
+                      _buildVerticalDivider(),
+                      Expanded(
+                        child: _buildTrustItem(
                           icon: Icons.support_agent_rounded,
                           title: 'Expert support',
                           subtitle: 'Call or WhatsApp for guidance',
                         ),
-                      ],
-                    );
-                  },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
