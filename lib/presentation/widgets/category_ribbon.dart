@@ -1847,13 +1847,14 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 1680),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final topBrands = brands;
+                  final topBrands = brands.take(6).toList();
                   const featuredBrand = 'EBS Essential Bio Crop Science';
                   final featuredProducts = ProductController.instance.products
                       .where(
                         (p) =>
-                            p.vendor.toLowerCase().contains('ebs') ||
-                            p.brandName.toLowerCase().contains('ebs'),
+                            p.brandName.toLowerCase().contains('ebs') ||
+                            p.brandName.toLowerCase().contains('essential bio') ||
+                            p.vendor.toLowerCase().contains('ebs'),
                       )
                       .toList();
                   final featuredNames = featuredProducts
@@ -1975,7 +1976,11 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                   imageUrls: brandImages[brand] ?? const [],
                                   subtitle:
                                       '$count ${count == 1 ? 'product' : 'products'}',
-                                  onTap: () => onSelectBrand(brand),
+                                  onTap: () => onSelectBrand(
+                                    brand.toLowerCase().contains('ebs')
+                                        ? 'EBS'
+                                        : brand,
+                                  ),
                                 );
                               }).toList(),
                             );
@@ -2058,7 +2063,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                               ],
                               const SizedBox(height: 18),
                               ElevatedButton(
-                                onPressed: () => onSelectBrand(featuredBrand),
+                                onPressed: () => onSelectBrand('EBS'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFFC81E1E),
                                   foregroundColor: Colors.white,
