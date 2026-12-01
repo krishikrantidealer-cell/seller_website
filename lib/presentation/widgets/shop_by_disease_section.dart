@@ -680,30 +680,7 @@ class _DiseaseProblemCardState extends State<_DiseaseProblemCard> {
                   ),
                 ),
               ),
-              const SizedBox(height: 9),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF1F2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(widget.meta.icon, size: 11, color: widget.meta.color),
-                    const SizedBox(width: 4),
-                    Text(
-                      widget.meta.tagLabel,
-                      style: GoogleFonts.mukta(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: widget.meta.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

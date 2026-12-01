@@ -240,19 +240,20 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
               ),
             ),
           ),
-          // Properly Proportioned Product Bottle Standing Above Podium
-          Center(
+          // Properly Proportioned Product Bottle Standing Directly on Podium
+          Align(
+            alignment: Alignment.bottomCenter,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                isMobile ? 36 : 46,
-                isMobile ? 28 : 54,
-                isMobile ? 36 : 46,
-                isMobile ? 28 : 66,
+                isMobile ? 32 : 40,
+                isMobile ? 48 : 64,
+                isMobile ? 32 : 40,
+                isMobile ? 22 : 52,
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: isMobile ? 170 : 290,
-                  maxWidth: isMobile ? 180 : 250,
+                  maxHeight: isMobile ? 175 : 325,
+                  maxWidth: isMobile ? 190 : 275,
                 ),
                 child: AppProductImage(
                   imageUrl: activeUrl,
