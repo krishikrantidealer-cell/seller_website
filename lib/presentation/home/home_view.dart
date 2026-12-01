@@ -29,6 +29,7 @@ import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
 import '../widgets/shop_by_pest_section.dart';
+import '../widgets/buy_one_get_one_section.dart';
 import '../widgets/partner_brands_section.dart';
 import '../widgets/shimmer_skeleton.dart';
 import '../widgets/cart_drawer.dart';
@@ -799,6 +800,60 @@ class _HomeViewState extends State<HomeView> {
                           MaterialPageRoute(
                             builder: (_) => CollectionDetailView(
                               collection: pestCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+            // Full-Bleed Exclusive B1G1 Offers Section (dynamic from `buy-1-get-1` collection)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final b1g1Col =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('buy-1-get-1') ||
+                            c.slug.toLowerCase().contains('b1g1') ||
+                            c.name.toLowerCase().contains('buy 1')) &&
+                        c.subCollections.isNotEmpty,
+                    orElse: () => null,
+                  );
+                  if (b1g1Col == null) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: BuyOneGetOneSection(
+                      collection: b1g1Col,
+                      allProducts: allProducts,
+                      isMobile: isMob,
+                      onSelectDeal: (sub) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SubCollectionDetailView(
+                              collection: b1g1Col,
+                              subCollection: sub,
+                            ),
+                          ),
+                        );
+                      },
+                      onViewAllOffers: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: b1g1Col,
                             ),
                           ),
                         );
