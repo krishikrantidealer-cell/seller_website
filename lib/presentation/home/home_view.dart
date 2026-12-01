@@ -825,25 +825,37 @@ class _HomeViewState extends State<HomeView> {
                         c != null &&
                         (c.slug.toLowerCase().contains('buy-1-get-1') ||
                             c.slug.toLowerCase().contains('b1g1') ||
-                            c.name.toLowerCase().contains('buy 1')) &&
-                        c.subCollections.isNotEmpty,
+                            c.name.toLowerCase().contains('buy 1')),
                     orElse: () => null,
                   );
                   if (b1g1Col == null) return const SizedBox.shrink();
+                  final b1g1Products = ProductItem.sortInStockFirst(
+                    allProducts
+                        .where(
+                            (p) => p.isInStock && b1g1Col.matchesProduct(p))
+                        .toList()
+                      ..sort((a, b) {
+                        final ao = a.collectionSortOrders[b1g1Col.id] ??
+                            a.displayOrder;
+                        final bo = b.collectionSortOrders[b1g1Col.id] ??
+                            b.displayOrder;
+                        return ao.compareTo(bo);
+                      }),
+                  );
+                  if (b1g1Products.isEmpty) return const SizedBox.shrink();
                   final isMob = MediaQuery.of(context).size.width < 600;
                   return Padding(
                     padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
                     child: BuyOneGetOneSection(
                       collection: b1g1Col,
-                      allProducts: allProducts,
+                      products: b1g1Products,
                       isMobile: isMob,
-                      onSelectDeal: (sub) {
+                      onSelectProduct: (product) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => SubCollectionDetailView(
-                              collection: b1g1Col,
-                              subCollection: sub,
+                            builder: (_) => ProductDetailView(
+                              product: product,
                             ),
                           ),
                         );

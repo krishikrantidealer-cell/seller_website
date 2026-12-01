@@ -5,21 +5,21 @@ import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
 
-/// Dynamic "Buy 1. Get 1. On Us." section powered by the `Buy 1 Get 1`
-/// collection (`slug: buy-1-get-1`) in MongoDB.
+/// Dynamic "Buy 1. Get 1. On Us." section powered by products assigned to the
+/// `Buy 1 Get 1` collection (`slug: buy-1-get-1`) in MongoDB.
 class BuyOneGetOneSection extends StatefulWidget {
   final StoreCollection collection;
-  final List<ProductItem> allProducts;
+  final List<ProductItem> products;
   final bool isMobile;
-  final ValueChanged<StoreSubCollection> onSelectDeal;
+  final ValueChanged<ProductItem> onSelectProduct;
   final VoidCallback onViewAllOffers;
 
   const BuyOneGetOneSection({
     super.key,
     required this.collection,
-    required this.allProducts,
+    required this.products,
     required this.isMobile,
-    required this.onSelectDeal,
+    required this.onSelectProduct,
     required this.onViewAllOffers,
   });
 
@@ -32,6 +32,9 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
   static const Color _sectionBg = Color(0xFFFDFBF7);
   bool _isViewAllHovered = false;
 
+  static const String _b1g1Bucket =
+      'https://storage.googleapis.com/sellerhub-prod-media-us/buy-1-get-1';
+
   static const List<Color> _cardTints = [
     Color(0xFFF7EFFA), // soft lilac
     Color(0xFFEAF6FE), // soft sky
@@ -41,60 +44,17 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
     Color(0xFFFAF6EE), // warm sand
   ];
 
-  static const Map<String, ({String category, int price})> _fallbackMeta = {
-    'azolex': (category: 'FUNGICIDE', price: 1299),
-    'car-man': (category: 'FUNGICIDE', price: 999),
-    'grow-homo': (category: 'PLANT GROWTH REGULATOR', price: 749),
-    'packlor': (category: 'PLANT GROWTH REGULATOR', price: 899),
-    'vbm': (category: 'BIO-PESTICIDE', price: 699),
-    'suclaim': (category: 'INSECTICIDE', price: 1149),
-  };
-
-  ({String category, int price, int mrp}) _resolveMeta(
-    StoreSubCollection sub,
-  ) {
-    // 1. Prefer live product explicitly assigned to this sub-collection
-    ProductItem? matched;
-    for (final p in widget.allProducts) {
-      if (p.assignedCollections.contains(sub.id)) {
-        matched = p;
-        break;
-      }
+  String _resolveImageUrl(ProductItem product) {
+    final t = product.title.toLowerCase();
+    if (t.contains('azolex')) return '$_b1g1Bucket/azolex.jpg';
+    if (t.contains('car-man') || t.contains('carman')) {
+      return '$_b1g1Bucket/car-man.jpg';
     }
-    // 2. Otherwise match by product title containing the sub-collection name
-    if (matched == null) {
-      final needle = sub.name.toLowerCase().trim();
-      if (needle.length >= 3) {
-        for (final p in widget.allProducts) {
-          if (p.title.toLowerCase().contains(needle)) {
-            matched = p;
-            break;
-          }
-        }
-      }
-    }
-
-    final slugKey = sub.slug.toLowerCase().trim();
-    final fb = _fallbackMeta[slugKey];
-
-    if (matched != null) {
-      final v = matched.defaultVariant;
-      final price = v.displayRate.round();
-      final mrp = v.printedMrp > v.displayRate
-          ? v.printedMrp.round()
-          : price * 2;
-      final cat = matched.category.trim().isNotEmpty
-          ? matched.category.trim().toUpperCase()
-          : (fb?.category ?? 'CROP CARE');
-      return (category: cat, price: price, mrp: mrp);
-    }
-
-    final fallbackPrice = fb?.price ?? 999;
-    return (
-      category: fb?.category ?? 'CROP CARE',
-      price: fallbackPrice,
-      mrp: fallbackPrice * 2,
-    );
+    if (t.contains('homo')) return '$_b1g1Bucket/grow-homo.jpg';
+    if (t.contains('packlor')) return '$_b1g1Bucket/packlor.jpg';
+    if (t.contains('vbm')) return '$_b1g1Bucket/vbm.jpg';
+    if (t.contains('suclaim')) return '$_b1g1Bucket/suclaim.jpg';
+    return product.imageUrls.isNotEmpty ? product.imageUrls.first.trim() : '';
   }
 
   String _formatInr(int amount) {
@@ -111,9 +71,8 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
 
   @override
   Widget build(BuildContext context) {
-    final subs =
-        widget.collection.subCollections.where((s) => s.isActive).toList();
-    if (subs.isEmpty) return const SizedBox.shrink();
+    final items = widget.products;
+    if (items.isEmpty) return const SizedBox.shrink();
 
     final horizontalPad = widget.isMobile ? 12.0 : 32.0;
 
@@ -139,32 +98,33 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               'EXCLUSIVE B1G1 OFFERS',
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 10.5 : 11.5,
+                                fontSize: widget.isMobile ? 10 : 11.5,
                                 fontWeight: FontWeight.w800,
-                                letterSpacing: 1.2,
+                                letterSpacing: 1.5,
                                 color: _brandRed,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              width: 22,
-                              height: 2,
+                              width: 24,
+                              height: 1.5,
                               color: _brandRed,
                             ),
                           ],
                         ),
-                        SizedBox(height: widget.isMobile ? 2 : 4),
+                        const SizedBox(height: 3),
                         RichText(
                           text: TextSpan(
                             style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 22 : 34,
+                              fontSize: widget.isMobile ? 21 : 30,
                               fontWeight: FontWeight.w800,
-                              height: 1.12,
                               color: const Color(0xFF111827),
+                              height: 1.15,
                             ),
                             children: const [
                               TextSpan(text: 'Buy 1. Get 1. '),
@@ -181,45 +141,58 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                   const SizedBox(width: 12),
                   MouseRegion(
                     cursor: SystemMouseCursors.click,
-                    onEnter: (_) => setState(() => _isViewAllHovered = true),
+                    onEnter: (e) {
+                      if (e.kind == PointerDeviceKind.mouse) {
+                        setState(() => _isViewAllHovered = true);
+                      }
+                    },
                     onExit: (_) => setState(() => _isViewAllHovered = false),
                     child: GestureDetector(
                       onTap: widget.onViewAllOffers,
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
+                        duration: const Duration(milliseconds: 160),
                         padding: EdgeInsets.symmetric(
-                          horizontal: widget.isMobile ? 11 : 18,
-                          vertical: widget.isMobile ? 6 : 9,
+                          horizontal: widget.isMobile ? 12 : 18,
+                          vertical: widget.isMobile ? 7 : 9,
                         ),
                         decoration: BoxDecoration(
-                          color: _isViewAllHovered ? _brandRed : Colors.white,
-                          borderRadius: BorderRadius.circular(24),
+                          color: _isViewAllHovered
+                              ? _brandRed.withValues(alpha: 0.06)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(999),
                           border: Border.all(
                             color: _isViewAllHovered
                                 ? _brandRed
-                                : _brandRed.withValues(alpha: 0.45),
+                                : const Color(0xFFD6CEC2),
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              widget.isMobile ? 'View All' : 'View All Offers',
+                              'View All Offers',
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 11.5 : 13.5,
+                                fontSize: widget.isMobile ? 12 : 13.5,
                                 fontWeight: FontWeight.w700,
                                 color: _isViewAllHovered
-                                    ? Colors.white
-                                    : const Color(0xFF111827),
+                                    ? _brandRed
+                                    : const Color(0xFF1F2937),
                               ),
                             ),
                             const SizedBox(width: 6),
                             Icon(
                               Icons.arrow_forward_rounded,
-                              size: 14,
+                              size: widget.isMobile ? 14 : 15,
                               color: _isViewAllHovered
-                                  ? Colors.white
-                                  : _brandRed,
+                                  ? _brandRed
+                                  : const Color(0xFF1F2937),
                             ),
                           ],
                         ),
@@ -238,8 +211,8 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                       : (constraints.maxWidth >= 660 ? 2 : 1);
                   final spacing = widget.isMobile ? 12.0 : 20.0;
                   final rows = <Widget>[];
-                  for (int i = 0; i < subs.length; i += cols) {
-                    final slice = subs.skip(i).take(cols).toList();
+                  for (int i = 0; i < items.length; i += cols) {
+                    final slice = items.skip(i).take(cols).toList();
                     rows.add(
                       Row(
                         children: [
@@ -248,14 +221,14 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                             Expanded(
                               child: j < slice.length
                                   ? _B1g1DealCard(
-                                      sub: slice[j],
-                                      meta: _resolveMeta(slice[j]),
+                                      product: slice[j],
+                                      imageUrl: _resolveImageUrl(slice[j]),
                                       tint: _cardTints[
                                           (i + j) % _cardTints.length],
                                       formatInr: _formatInr,
                                       isMobile: widget.isMobile,
                                       onTap: () =>
-                                          widget.onSelectDeal(slice[j]),
+                                          widget.onSelectProduct(slice[j]),
                                     )
                                   : const SizedBox.shrink(),
                             ),
@@ -263,7 +236,7 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                         ],
                       ),
                     );
-                    if (i + cols < subs.length) {
+                    if (i + cols < items.length) {
                       rows.add(SizedBox(height: spacing));
                     }
                   }
@@ -279,16 +252,16 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
 }
 
 class _B1g1DealCard extends StatefulWidget {
-  final StoreSubCollection sub;
-  final ({String category, int price, int mrp}) meta;
+  final ProductItem product;
+  final String imageUrl;
   final Color tint;
   final String Function(int) formatInr;
   final bool isMobile;
   final VoidCallback onTap;
 
   const _B1g1DealCard({
-    required this.sub,
-    required this.meta,
+    required this.product,
+    required this.imageUrl,
     required this.tint,
     required this.formatInr,
     required this.isMobile,
@@ -305,9 +278,16 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = widget.sub.image?.trim() ?? '';
-    final savings = (widget.meta.mrp - widget.meta.price).clamp(0, 999999);
-    final cardHeight = widget.isMobile ? 196.0 : 244.0;
+    final v = widget.product.defaultVariant;
+    final price = v.displayRate.round();
+    final mrp = v.printedMrp > v.displayRate
+        ? v.printedMrp.round()
+        : price * 2;
+    final savings = (mrp - price).clamp(0, 999999);
+    final category = widget.product.category.trim().isNotEmpty
+        ? widget.product.category.trim().toUpperCase()
+        : 'CROP CARE';
+    final cardHeight = widget.isMobile ? 204.0 : 252.0;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -357,9 +337,9 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(13),
-                    child: imageUrl.isNotEmpty
+                    child: widget.imageUrl.isNotEmpty
                         ? AppProductImage(
-                            imageUrl: imageUrl,
+                            imageUrl: widget.imageUrl,
                             width: double.infinity,
                             height: double.infinity,
                             fit: BoxFit.cover,
@@ -388,7 +368,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.meta.category,
+                          category,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.mukta(
@@ -400,17 +380,17 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          widget.sub.name,
-                          maxLines: 1,
+                          widget.product.title,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.mukta(
-                            fontSize: widget.isMobile ? 17 : 21,
+                            fontSize: widget.isMobile ? 14 : 16.5,
                             fontWeight: FontWeight.w800,
                             color: const Color(0xFF111827),
-                            height: 1.12,
+                            height: 1.15,
                           ),
                         ),
-                        SizedBox(height: widget.isMobile ? 5 : 7),
+                        SizedBox(height: widget.isMobile ? 4 : 6),
                         // 1 PAID + 1 FREE badge
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -426,23 +406,23 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                             style: GoogleFonts.mukta(
                               fontSize: widget.isMobile ? 9.5 : 10,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
+                              letterSpacing: 0.4,
                               color: Colors.white,
                             ),
                           ),
                         ),
                         const SizedBox(height: 5),
-                        // 2 Packs Included chip
+                        // 2 Packs Included pill
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: const Color(0xFFFDFBF7),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: const Color(0xFFE2E8F0),
+                              color: const Color(0xFFE7E0D5),
                             ),
                           ),
                           child: Row(
@@ -450,14 +430,14 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                             children: [
                               const Icon(
                                 Icons.card_giftcard_rounded,
-                                size: 11,
+                                size: 11.5,
                                 color: _brandRed,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 '2 Packs Included',
                                 style: GoogleFonts.mukta(
-                                  fontSize: 10.5,
+                                  fontSize: widget.isMobile ? 10 : 10.5,
                                   fontWeight: FontWeight.w700,
                                   color: const Color(0xFF334155),
                                 ),
@@ -468,86 +448,89 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                       ],
                     ),
 
-                    // Price + You Save + CTA Button
+                    // Price + Savings + CTA Button
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              '₹${widget.formatInr(widget.meta.price)}',
+                              '₹${widget.formatInr(price)}',
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 19 : 23,
+                                fontSize: widget.isMobile ? 18 : 21,
                                 fontWeight: FontWeight.w800,
                                 color: const Color(0xFF111827),
                                 height: 1.05,
                               ),
                             ),
-                            Text(
-                              'MRP ₹${widget.formatInr(widget.meta.mrp)}',
-                              style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 11 : 12,
-                                decoration: TextDecoration.lineThrough,
-                                color: const Color(0xFF94A3B8),
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'MRP ₹${widget.formatInr(mrp)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.mukta(
+                                  fontSize: widget.isMobile ? 10.5 : 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF94A3B8),
+                                  decoration: TextDecoration.lineThrough,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        if (savings > 0) ...[
-                          const SizedBox(height: 3),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              'You save ₹${widget.formatInr(savings)}',
-                              style: GoogleFonts.mukta(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF92400E),
-                              ),
+                        const SizedBox(height: 3),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 1.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'You save ₹${widget.formatInr(savings)}',
+                            style: GoogleFonts.mukta(
+                              fontSize: widget.isMobile ? 10 : 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF92400E),
                             ),
                           ),
-                        ],
+                        ),
                         SizedBox(height: widget.isMobile ? 6 : 8),
                         SizedBox(
                           width: double.infinity,
-                          height: widget.isMobile ? 33 : 38,
-                          child: ElevatedButton(
-                            onPressed: widget.onTap,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _brandRed,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                          height: widget.isMobile ? 32 : 36,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: _isHovered
+                                  ? const Color(0xFFA81717)
+                                  : _brandRed,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Get B1G1 Deal',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: widget.isMobile ? 12 : 13,
-                                    fontWeight: FontWeight.w800,
+                            child: Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Get B1G1 Deal',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: widget.isMobile ? 11.5 : 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 5),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 14,
-                                ),
-                              ],
+                                  const SizedBox(width: 5),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 13.5,
+                                    color: Colors.white,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
