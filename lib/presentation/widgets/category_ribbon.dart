@@ -1856,11 +1856,15 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                       .where((b) => !b.isOurBrand)
                       .take(6)
                       .toList();
+                  final ebsBrand = PartnerBrandController.instance
+                      .buildMergedBrands(ProductController.instance.products)
+                      .cast<PartnerBrandEntry?>()
+                      .firstWhere((b) => b?.isOurBrand == true, orElse: () => null);
                   final fallbackBrands = brands
                       .where((b) => !b.toLowerCase().contains('ebs'))
                       .take(6)
                       .toList();
-                  const featuredBrand = 'EBS Crop Care';
+                  const featuredBrand = 'Essential Bio Crop Science';
                   final featuredProducts = ProductController.instance.products
                       .where(
                         (p) =>
@@ -2073,10 +2077,23 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                 child: Stack(
                                   children: [
                                     Center(
-                                      child: Image.asset(
-                                        'assets/images/ebs_logo.png',
-                                        fit: BoxFit.contain,
-                                      ),
+                                      child: (ebsBrand?.logoUrl != null &&
+                                              ebsBrand!.logoUrl!.isNotEmpty)
+                                          ? Image.network(
+                                              ebsBrand.logoUrl!,
+                                              fit: BoxFit.contain,
+                                              filterQuality: FilterQuality.high,
+                                              webHtmlElementStrategy:
+                                                  WebHtmlElementStrategy.prefer,
+                                            )
+                                          : Text(
+                                              featuredBrand,
+                                              style: GoogleFonts.mukta(
+                                                color: const Color(0xFFC81E1E),
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
                                     ),
                                     Positioned(
                                       top: 0,
@@ -2213,7 +2230,6 @@ class _BrandGridCardState extends State<_BrandGridCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isOur = widget.isOurBrand;
     final hasLogo = widget.logoUrl != null && widget.logoUrl!.isNotEmpty;
 
     return MouseRegion(
@@ -2225,28 +2241,17 @@ class _BrandGridCardState extends State<_BrandGridCard> {
         child: Container(
           width: widget.width,
           decoration: BoxDecoration(
-            gradient: isOur
-                ? const LinearGradient(
-                    colors: [Color(0xFFE11D2E), Color(0xFFA81218)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            color: isOur ? null : Colors.white,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isOur
-                  ? const Color(0xFFB91C1C)
-                  : (_hovered
-                      ? const Color(0xFFC81E1E)
-                      : const Color(0xFFEAE6DF)),
+              color: _hovered
+                  ? const Color(0xFFC81E1E)
+                  : const Color(0xFFEAE6DF),
             ),
-            boxShadow: _hovered || isOur
+            boxShadow: _hovered
                 ? [
                     BoxShadow(
-                      color: isOur
-                          ? const Color(0xFFC81E1E).withValues(alpha: 0.22)
-                          : Colors.black.withValues(alpha: 0.06),
+                      color: Colors.black.withValues(alpha: 0.06),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -2261,91 +2266,55 @@ class _BrandGridCardState extends State<_BrandGridCard> {
               Container(
                 height: 68,
                 width: double.infinity,
-                color: isOur ? Colors.white : const Color(0xFFF8FAFC),
+                color: const Color(0xFFF8FAFC),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
                 ),
-                child: Stack(
-                  children: [
-                    Center(
-                      child: isOur
-                          ? Image.asset(
-                              'assets/images/ebs_logo.png',
-                              fit: BoxFit.contain,
-                            )
-                          : (hasLogo
-                              ? Image.network(
-                                  widget.logoUrl!,
-                                  fit: BoxFit.contain,
-                                  filterQuality: FilterQuality.high,
-                                  webHtmlElementStrategy:
-                                      WebHtmlElementStrategy.prefer,
-                                  errorBuilder: (_, _, _) => Text(
-                                    widget.initials,
-                                    style: GoogleFonts.mukta(
-                                      color: const Color(0xFF1C1917),
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                )
-                              : (widget.imageUrls.isNotEmpty
-                                  ? Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children:
-                                          widget.imageUrls.take(3).map((url) {
-                                        return Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 2,
-                                            ),
-                                            child: AppProductImage(
-                                              imageUrl: url,
-                                              fit: BoxFit.contain,
-                                              fallbackIcon:
-                                                  Icons.storefront_rounded,
-                                              fallbackIconSize: 22,
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
-                                    )
-                                  : Text(
-                                      widget.initials,
-                                      style: GoogleFonts.mukta(
-                                        color: const Color(0xFF1C1917),
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ))),
-                    ),
-                    if (isOur)
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFC81E1E),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            'OUR BRAND',
+                child: Center(
+                  child: hasLogo
+                      ? Image.network(
+                          widget.logoUrl!,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                          webHtmlElementStrategy:
+                              WebHtmlElementStrategy.prefer,
+                          errorBuilder: (_, _, _) => Text(
+                            widget.initials,
                             style: GoogleFonts.mukta(
-                              fontSize: 8.5,
+                              color: const Color(0xFF1C1917),
+                              fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: 0.6,
-                              color: Colors.white,
                             ),
                           ),
-                        ),
-                      ),
-                  ],
+                        )
+                      : (widget.imageUrls.isNotEmpty
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: widget.imageUrls.take(3).map((url) {
+                                return Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 2,
+                                    ),
+                                    child: AppProductImage(
+                                      imageUrl: url,
+                                      fit: BoxFit.contain,
+                                      fallbackIcon: Icons.storefront_rounded,
+                                      fallbackIconSize: 22,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            )
+                          : Text(
+                              widget.initials,
+                              style: GoogleFonts.mukta(
+                                color: const Color(0xFF1C1917),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            )),
                 ),
               ),
               Padding(
@@ -2361,11 +2330,9 @@ class _BrandGridCardState extends State<_BrandGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.mukta(
-                        color: isOur
-                            ? Colors.white
-                            : (_hovered
-                                ? const Color(0xFFC81E1E)
-                                : const Color(0xFF1C1917)),
+                        color: _hovered
+                            ? const Color(0xFFC81E1E)
+                            : const Color(0xFF1C1917),
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         height: 1.2,
@@ -2377,9 +2344,7 @@ class _BrandGridCardState extends State<_BrandGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.mukta(
-                        color: isOur
-                            ? Colors.white.withValues(alpha: 0.9)
-                            : const Color(0xFF78716C),
+                        color: const Color(0xFF78716C),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         height: 1.2,

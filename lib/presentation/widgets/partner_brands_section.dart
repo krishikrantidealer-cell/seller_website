@@ -708,7 +708,6 @@ class _BrandCardState extends State<_BrandCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isOurBrand = widget.brand.isOurBrand;
     final logoUrl = widget.brand.logoUrl;
     final fallbackUrl = widget.brand.fallbackImageUrl;
     final displayImage = (logoUrl != null && logoUrl.isNotEmpty)
@@ -730,31 +729,16 @@ class _BrandCardState extends State<_BrandCard> {
           padding: EdgeInsets.all(widget.isMobile ? 6 : 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.isMobile ? 14 : 18),
-            gradient: isOurBrand
-                ? const LinearGradient(
-                    colors: [
-                      Color(0xFFE11D2E),
-                      Color(0xFFC81E1E),
-                      Color(0xFF991B1B),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            color: isOurBrand ? null : Colors.white,
+            color: Colors.white,
             border: Border.all(
-              color: isOurBrand
-                  ? const Color(0xFFDC2626)
-                  : (_isHovered
-                      ? _brandRed.withValues(alpha: 0.7)
-                      : const Color(0xFFE5E7EB)),
-              width: isOurBrand ? 1.5 : (_isHovered ? 1.4 : 1),
+              color: _isHovered
+                  ? _brandRed.withValues(alpha: 0.7)
+                  : const Color(0xFFE5E7EB),
+              width: _isHovered ? 1.4 : 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: isOurBrand
-                    ? _brandRed.withValues(alpha: _isHovered ? 0.36 : 0.24)
-                    : Colors.black.withValues(alpha: _isHovered ? 0.1 : 0.04),
+                color: Colors.black.withValues(alpha: _isHovered ? 0.1 : 0.04),
                 blurRadius: _isHovered ? 20 : 12,
                 offset: Offset(0, _isHovered ? 8 : 4),
               ),
@@ -767,77 +751,24 @@ class _BrandCardState extends State<_BrandCard> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Stack(
-              children: [
-                Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(widget.isMobile ? 10 : 16),
-                    child: isOurBrand
-                        ? Image.asset(
-                            'assets/images/ebs_logo.png',
-                            fit: BoxFit.contain,
-                          )
-                        : (displayImage != null && displayImage.isNotEmpty
-                            ? Image.network(
-                                displayImage,
-                                fit: BoxFit.contain,
-                                filterQuality: FilterQuality.high,
-                                webHtmlElementStrategy:
-                                    WebHtmlElementStrategy.prefer,
-                                errorBuilder: (_, _, _) => _BrandMonogram(
-                                  name: widget.brand.displayName,
-                                ),
-                              )
-                            : _BrandMonogram(
-                                name: widget.brand.displayName,
-                              )),
-                  ),
-                ),
-                if (isOurBrand)
-                  Positioned(
-                    top: widget.isMobile ? 5 : 7,
-                    left: widget.isMobile ? 5 : 7,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: widget.isMobile ? 6 : 8,
-                        vertical: widget.isMobile ? 2 : 2.5,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFDC2626), Color(0xFF991B1B)],
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(widget.isMobile ? 10 : 16),
+                child: (displayImage != null && displayImage.isNotEmpty)
+                    ? Image.network(
+                        displayImage,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        webHtmlElementStrategy:
+                            WebHtmlElementStrategy.prefer,
+                        errorBuilder: (_, _, _) => _BrandMonogram(
+                          name: widget.brand.displayName,
                         ),
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _brandRed.withValues(alpha: 0.35),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                      )
+                    : _BrandMonogram(
+                        name: widget.brand.displayName,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 9.5,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            'OUR BRAND',
-                            style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 8 : 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.6,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
