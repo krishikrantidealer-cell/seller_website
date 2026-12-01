@@ -1852,13 +1852,14 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final sellerBrands = PartnerBrandController.instance
-                      .buildMergedBrands(
-                        ProductController.instance.products,
-                        ebsFirst: true,
-                      )
+                      .buildMergedBrands(ProductController.instance.products)
+                      .where((b) => !b.isOurBrand)
                       .take(6)
                       .toList();
-                  final fallbackBrands = brands.take(6).toList();
+                  final fallbackBrands = brands
+                      .where((b) => !b.toLowerCase().contains('ebs'))
+                      .take(6)
+                      .toList();
                   const featuredBrand = 'EBS Crop Care';
                   final featuredProducts = ProductController.instance.products
                       .where(
@@ -2031,87 +2032,115 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
 
                       if (constraints.maxWidth >= 980) ...[
                         const SizedBox(width: 24),
-                        // Right Featured Brand Card
+                        // Right Flagship "OUR BRAND" Card (EBS Crop Care)
                         Container(
                           width: 295,
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(18),
                             gradient: const LinearGradient(
-                              colors: [Color(0xFFFDF2F2), Color(0xFFFBE5E5)],
+                              colors: [
+                                Color(0xFFE11D2E),
+                                Color(0xFFC81E1E),
+                                Color(0xFF991B1B),
+                              ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            border: Border.all(color: const Color(0xFFF5D0D0)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFC81E1E)
+                                    .withValues(alpha: 0.28),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
+                                height: 76,
+                                width: double.infinity,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Text(
-                                  featuredBrand,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.mukta(
-                                    color: const Color(0xFFC81E1E),
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                child: Stack(
+                                  children: [
+                                    Center(
+                                      child: Image.asset(
+                                        'assets/images/ebs_logo.png',
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 0,
+                                      left: 0,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFC81E1E),
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          'OUR BRAND',
+                                          style: GoogleFonts.mukta(
+                                            color: Colors.white,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 0.6,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 14),
-                              Text(
-                                'FEATURED BRAND',
-                                style: GoogleFonts.mukta(
-                                  color: const Color(0xFFC81E1E),
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 12),
                               Text(
                                 '$featuredBrand crop-care range',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.mukta(
-                                  color: const Color(0xFF111827),
-                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.w800,
                                   height: 1.15,
                                 ),
                               ),
                               if (featuredNames.isNotEmpty) ...[
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 5),
                                 Text(
                                   featuredNames,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.mukta(
-                                    color: const Color(0xFF57534E),
+                                    color:
+                                        Colors.white.withValues(alpha: 0.88),
                                     fontSize: 12,
                                     height: 1.3,
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 18),
+                              const SizedBox(height: 14),
                               ElevatedButton(
                                 onPressed: () => onSelectBrand('EBS'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFC81E1E),
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: const Color(0xFFC81E1E),
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
-                                    vertical: 10,
+                                    vertical: 9,
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
@@ -2125,7 +2154,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                         'Shop Brand',
                                         style: GoogleFonts.mukta(
                                           fontSize: 13,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w800,
                                         ),
                                       ),
                                     ),
