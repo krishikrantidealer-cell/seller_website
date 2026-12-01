@@ -449,9 +449,9 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                                 color: const Color(0xFF111827),
                               ),
                               children: const [
-                                TextSpan(text: 'Explore Our '),
+                                TextSpan(text: 'Shop by '),
                                 TextSpan(
-                                  text: 'Partner Brands',
+                                  text: 'Brands',
                                   style: TextStyle(color: _brandRed),
                                 ),
                               ],
