@@ -5,6 +5,7 @@ import '../../data/models/catalog_models.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/wishlist_state.dart';
 import 'app_product_image.dart';
+import 'product_quick_view_dialog.dart';
 
 class ProductCard extends StatefulWidget {
   final ProductItem product;
@@ -29,6 +30,7 @@ class _ProductCardState extends State<ProductCard> {
   static const Color _darkCharcoal = Color(0xFF1F2937);
 
   late ProductVariant _selectedVariant;
+  bool _isCardHovered = false;
 
   @override
   void initState() {
@@ -77,9 +79,12 @@ class _ProductCardState extends State<ProductCard> {
           builder: (context, cardConstraints) {
             final isCompact = cardConstraints.maxWidth < 210;
 
-            return InkWell(
-              onTap: widget.onTap,
-              borderRadius: BorderRadius.circular(16),
+            return MouseRegion(
+              onEnter: (_) => setState(() => _isCardHovered = true),
+              onExit: (_) => setState(() => _isCardHovered = false),
+              child: InkWell(
+                onTap: widget.onTap,
+                borderRadius: BorderRadius.circular(16),
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -217,6 +222,79 @@ class _ProductCardState extends State<ProductCard> {
                                 right: 8,
                                 child: _buildWishlistButton(context, isCompact),
                               ),
+                              // Hover Quick View Pill (Desktop / Pointer)
+                              if (!isCompact)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 10,
+                                  child: Center(
+                                    child: AnimatedOpacity(
+                                      duration:
+                                          const Duration(milliseconds: 180),
+                                      opacity: _isCardHovered ? 1.0 : 0.0,
+                                      child: IgnorePointer(
+                                        ignoring: !_isCardHovered,
+                                        child: InkWell(
+                                          onTap: () {
+                                            ProductQuickViewDialog.show(
+                                              context,
+                                              product: widget.product,
+                                              initialVariant: _selectedVariant,
+                                              onViewFullDetails:
+                                                  widget.onTap ?? () {},
+                                            );
+                                          },
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.94),
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                              border: Border.all(
+                                                color: const Color(0xFFE2E8F0),
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.10),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, 3),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.visibility_outlined,
+                                                  size: 14,
+                                                  color: Color(0xFF1F2937),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  'Quick view',
+                                                  style: GoogleFonts.mukta(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        const Color(0xFF1F2937),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -346,6 +424,7 @@ class _ProductCardState extends State<ProductCard> {
                     ),
                   ],
                 ),
+              ),
               ),
             );
           },

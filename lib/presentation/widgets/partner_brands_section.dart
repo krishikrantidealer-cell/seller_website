@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
 import '../../data/models/catalog_models.dart';
+import 'shimmer_skeleton.dart';
 
 /// Represents a partner brand merged from the Seller Directory (logos) and
 /// live product catalog (product counts & fallback imagery).
@@ -35,6 +36,8 @@ class PartnerBrandController extends ChangeNotifier {
   List<_ApiBrandRecord> _apiBrands = const [];
   bool _isLoading = false;
   bool _loaded = false;
+
+  bool get isLoading => _isLoading || !_loaded;
 
   Future<void> ensureLoaded() async {
     if (_loaded || _isLoading) return;
@@ -334,7 +337,50 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   @override
   Widget build(BuildContext context) {
     final brands = _buildMergedBrands();
-    if (brands.isEmpty) return const SizedBox.shrink();
+    if (brands.isEmpty) {
+      if (PartnerBrandController.instance.isLoading) {
+        final pad = widget.isMobile ? 12.0 : 32.0;
+        return Container(
+          width: double.infinity,
+          color: Colors.white,
+          padding: EdgeInsets.symmetric(
+            vertical: widget.isMobile ? 16 : 36,
+            horizontal: pad,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShimmerBox(
+                    width: widget.isMobile ? 130 : 190,
+                    height: widget.isMobile ? 20 : 28,
+                    borderRadius: 8,
+                  ),
+                  SizedBox(height: widget.isMobile ? 12 : 20),
+                  SizedBox(
+                    height: widget.isMobile ? 102 : 142,
+                    child: Row(
+                      children: List.generate(
+                        widget.isMobile ? 3 : 6,
+                        (i) => Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(left: i == 0 ? 0 : 14),
+                            child: const ShimmerBox(borderRadius: 16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+      return const SizedBox.shrink();
+    }
 
     final trackBrands = <PartnerBrandEntry>[];
     final repeatCount = brands.length < 6 ? 4 : 2;

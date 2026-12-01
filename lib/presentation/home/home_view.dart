@@ -29,6 +29,7 @@ import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
 import '../widgets/partner_brands_section.dart';
+import '../widgets/shimmer_skeleton.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/web_footer.dart';
@@ -397,47 +398,14 @@ class _HomeViewState extends State<HomeView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Loading State
+                          // Loading State (Industry-level Shimmer Skeletons)
                           if (isCatalogLoading)
-                            Container(
-                              width: double.infinity,
-                              padding: EdgeInsets.all(isMobile ? 32 : 56),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.border),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: isMobile ? 12 : 20,
+                                bottom: isMobile ? 20 : 32,
                               ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const SizedBox(
-                                    width: 36,
-                                    height: 36,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 3,
-                                      color: AppColors.primaryGreen,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Text(
-                                    'Loading EBS BioCrop Catalog & Categories...',
-                                    style: GoogleFonts.mukta(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'Connecting to live MongoDB database...',
-                                    style: GoogleFonts.mukta(
-                                      fontSize: 12,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              child: HomeLoadingSkeleton(isMobile: isMobile),
                             )
                           // Error State (e.g. backend offline)
                           else if (isCatalogError)

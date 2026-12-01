@@ -9,6 +9,7 @@ import '../../core/constants/api_endpoints.dart';
 import '../../core/network/websocket_service.dart';
 import '../../core/theme/app_colors.dart';
 import 'app_product_image.dart';
+import 'shimmer_skeleton.dart';
 
 class HeroBannerCarousel extends StatefulWidget {
   const HeroBannerCarousel({super.key});
@@ -58,6 +59,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
   ];
 
   List<BannerData> _banners = _defaultBanners;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -111,13 +113,16 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       final nextList = live.isNotEmpty ? live : _defaultBanners;
       setState(() {
         _banners = nextList;
+        _isLoading = false;
         final page = _pageController.hasClients
             ? (_pageController.page?.round() ?? _initialPage)
             : _initialPage;
         _currentIndex = (page % nextList.length + nextList.length) % nextList.length;
       });
     } catch (_) {
-      // Keep current/default banners if network is temporarily unavailable.
+      if (mounted && _isLoading) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -148,6 +153,34 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         final bannerHeight = isMobile
             ? (constraints.maxWidth * 0.48).clamp(185.0, 280.0)
             : (constraints.maxWidth / 3.0).clamp(240.0, 640.0);
+
+        if (_isLoading) {
+          return SizedBox(
+            width: double.infinity,
+            height: bannerHeight,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const ShimmerBox(borderRadius: 0),
+                Positioned(
+                  bottom: 16,
+                  left: 0,
+                  right: 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      ShimmerBox(width: 28, height: 8, borderRadius: 999),
+                      SizedBox(width: 6),
+                      ShimmerBox(width: 8, height: 8, borderRadius: 999),
+                      SizedBox(width: 6),
+                      ShimmerBox(width: 8, height: 8, borderRadius: 999),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
 
         return SizedBox(
           width: double.infinity,
