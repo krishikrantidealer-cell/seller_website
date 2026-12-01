@@ -28,6 +28,7 @@ import '../widgets/farmer_favourites_section.dart';
 import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
+import '../widgets/partner_brands_section.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/web_footer.dart';
@@ -808,6 +809,26 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   );
                 },
+              ),
+
+            // Full-Bleed Explore Our Partner Brands Section (auto-scrolling, EBS highlighted)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty &&
+                allProducts.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,
+                ),
+                child: PartnerBrandsSection(
+                  allProducts: allProducts,
+                  isMobile: MediaQuery.of(context).size.width < 600,
+                  onSelectBrand: (brandQuery) {
+                    MainNavHeader.globalSearchNotifier.value = brandQuery;
+                  },
+                ),
               ),
 
             LayoutBuilder(
