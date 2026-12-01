@@ -265,6 +265,8 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 key: PageStorageKey('drawer_cat_${cat.id}'),
                                 initiallyExpanded: isCatSelected,
                                 dense: true,
+                                minTileHeight: 38,
+                                childrenPadding: EdgeInsets.zero,
                                 visualDensity: VisualDensity.compact,
                                 tilePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                                 leading: Container(
@@ -359,15 +361,65 @@ class MobileNavigationDrawer extends StatelessWidget {
 
                                           const SizedBox(height: 4),
 
-                                          // Groups and subcategories
+                                          // Groups and subcategories (compact rows; only expand if nested subcategories exist)
                                           if (cat.groups.isNotEmpty)
-                                            ...cat.groups.map(
-                                              (group) => Padding(
-                                                padding: const EdgeInsets.only(bottom: 4),
+                                            ...cat.groups.map((group) {
+                                              if (group.subcategories.isEmpty) {
+                                                final isGroupSelected = isCatSelected && selectedSubcategory == group.name;
+                                                return InkWell(
+                                                  onTap: () {
+                                                    Navigator.pop(context);
+                                                    onCategorySelected(cat.id, group.name);
+                                                  },
+                                                  borderRadius: BorderRadius.circular(5),
+                                                  child: Container(
+                                                    margin: const EdgeInsets.only(bottom: 2),
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                                    decoration: BoxDecoration(
+                                                      color: isGroupSelected ? const Color(0xFFF0FDF4) : Colors.white,
+                                                      borderRadius: BorderRadius.circular(5),
+                                                      border: Border.all(
+                                                        color: isGroupSelected
+                                                            ? AppColors.primaryGreen.withValues(alpha: 0.35)
+                                                            : const Color(0xFFE2E8F0),
+                                                      ),
+                                                    ),
+                                                    child: Row(
+                                                      children: [
+                                                        if (group.icon != null) ...[
+                                                          Text(group.icon!, style: const TextStyle(fontSize: 12)),
+                                                          const SizedBox(width: 6),
+                                                        ],
+                                                        Expanded(
+                                                          child: Text(
+                                                            group.name,
+                                                            maxLines: 1,
+                                                            overflow: TextOverflow.ellipsis,
+                                                            style: GoogleFonts.mukta(
+                                                              fontSize: 11.5,
+                                                              fontWeight: isGroupSelected ? FontWeight.w700 : FontWeight.w600,
+                                                              color: isGroupSelected
+                                                                  ? AppColors.primaryDarkGreen
+                                                                  : AppColors.textPrimary,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Icon(
+                                                          isGroupSelected ? Icons.check_rounded : Icons.chevron_right_rounded,
+                                                          size: 14,
+                                                          color: isGroupSelected ? AppColors.primaryGreen : const Color(0xFF94A3B8),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                              return Padding(
+                                                padding: const EdgeInsets.only(bottom: 3),
                                                 child: Material(
                                                   color: Colors.white,
                                                   shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(6),
+                                                    borderRadius: BorderRadius.circular(5),
                                                     side: const BorderSide(color: Color(0xFFE2E8F0)),
                                                   ),
                                                   clipBehavior: Clip.antiAlias,
@@ -375,10 +427,12 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                     data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                                                     child: ExpansionTile(
                                                       dense: true,
+                                                      minTileHeight: 32,
+                                                      childrenPadding: EdgeInsets.zero,
                                                       visualDensity: VisualDensity.compact,
                                                       tilePadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                                                       leading: group.icon != null
-                                                          ? Text(group.icon!, style: const TextStyle(fontSize: 13))
+                                                          ? Text(group.icon!, style: const TextStyle(fontSize: 12))
                                                           : null,
                                                       title: Text(
                                                         group.name,
@@ -391,53 +445,66 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                         ),
                                                       ),
                                                       children: [
-                                                        Material(
-                                                          color: Colors.white,
+                                                        Container(
+                                                          color: const Color(0xFFFAFAFA),
+                                                          padding: const EdgeInsets.fromLTRB(12, 2, 8, 4),
                                                           child: Column(
                                                             children: [
-                                                              ListTile(
-                                                                dense: true,
-                                                                visualDensity: VisualDensity.compact,
-                                                                contentPadding: const EdgeInsets.only(left: 24, right: 10),
-                                                                title: Text(
-                                                                  'All ${group.name}',
-                                                                  style: GoogleFonts.mukta(
-                                                                    fontSize: 11,
-                                                                    fontWeight: FontWeight.w600,
-                                                                    color: AppColors.primaryGreen,
-                                                                  ),
-                                                                ),
-                                                                trailing: const Icon(Icons.arrow_forward_rounded, size: 12, color: AppColors.primaryGreen),
+                                                              InkWell(
                                                                 onTap: () {
                                                                   Navigator.pop(context);
                                                                   onCategorySelected(cat.id, group.name);
                                                                 },
-                                                              ),
-                                                              ...group.subcategories.map(
-                                                                (sub) {
-                                                                  final isSubSelected = isCatSelected && selectedSubcategory == sub;
-                                                                  return ListTile(
-                                                                    dense: true,
-                                                                    visualDensity: VisualDensity.compact,
-                                                                    contentPadding: const EdgeInsets.only(left: 24, right: 10),
-                                                                    title: Text(
-                                                                      sub,
-                                                                      style: GoogleFonts.mukta(
-                                                                        fontSize: 11,
-                                                                        fontWeight: isSubSelected ? FontWeight.w700 : FontWeight.w500,
-                                                                        color: isSubSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                                                                child: Padding(
+                                                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                                                  child: Row(
+                                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                    children: [
+                                                                      Text(
+                                                                        'All ${group.name}',
+                                                                        style: GoogleFonts.mukta(
+                                                                          fontSize: 11,
+                                                                          fontWeight: FontWeight.w700,
+                                                                          color: AppColors.primaryGreen,
+                                                                        ),
                                                                       ),
-                                                                    ),
-                                                                    trailing: isSubSelected
-                                                                        ? const Icon(Icons.check, size: 13, color: AppColors.primaryGreen)
-                                                                        : const Icon(Icons.chevron_right_rounded, size: 13, color: Color(0xFFCBD5E1)),
-                                                                    onTap: () {
-                                                                      Navigator.pop(context);
-                                                                      onCategorySelected(cat.id, sub);
-                                                                    },
-                                                                  );
-                                                                },
+                                                                      const Icon(Icons.arrow_forward_rounded, size: 12, color: AppColors.primaryGreen),
+                                                                    ],
+                                                                  ),
+                                                                ),
                                                               ),
+                                                              ...group.subcategories.map((sub) {
+                                                                final isSubSelected = isCatSelected && selectedSubcategory == sub;
+                                                                return InkWell(
+                                                                  onTap: () {
+                                                                    Navigator.pop(context);
+                                                                    onCategorySelected(cat.id, sub);
+                                                                  },
+                                                                  child: Padding(
+                                                                    padding: const EdgeInsets.symmetric(vertical: 4),
+                                                                    child: Row(
+                                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                      children: [
+                                                                        Expanded(
+                                                                          child: Text(
+                                                                            sub,
+                                                                            style: GoogleFonts.mukta(
+                                                                              fontSize: 11,
+                                                                              fontWeight: isSubSelected ? FontWeight.w700 : FontWeight.w500,
+                                                                              color: isSubSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                        Icon(
+                                                                          isSubSelected ? Icons.check : Icons.chevron_right_rounded,
+                                                                          size: 13,
+                                                                          color: isSubSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ),
+                                                                );
+                                                              }),
                                                             ],
                                                           ),
                                                         ),
@@ -445,34 +512,54 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            )
+                                              );
+                                            })
                                           else
-                                            ...cat.subcategories.map(
-                                              (sub) {
-                                                final isSubSelected = isCatSelected && selectedSubcategory == sub;
-                                                return ListTile(
-                                                  dense: true,
-                                                  visualDensity: VisualDensity.compact,
-                                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                                                  title: Text(
-                                                    sub,
-                                                    style: GoogleFonts.mukta(
-                                                      fontSize: 11.5,
-                                                      fontWeight: isSubSelected ? FontWeight.w700 : FontWeight.w500,
-                                                      color: isSubSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                                            ...cat.subcategories.map((sub) {
+                                              final isSubSelected = isCatSelected && selectedSubcategory == sub;
+                                              return InkWell(
+                                                onTap: () {
+                                                  Navigator.pop(context);
+                                                  onCategorySelected(cat.id, sub);
+                                                },
+                                                borderRadius: BorderRadius.circular(5),
+                                                child: Container(
+                                                  margin: const EdgeInsets.only(bottom: 2),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                                  decoration: BoxDecoration(
+                                                    color: isSubSelected ? const Color(0xFFF0FDF4) : Colors.white,
+                                                    borderRadius: BorderRadius.circular(5),
+                                                    border: Border.all(
+                                                      color: isSubSelected
+                                                          ? AppColors.primaryGreen.withValues(alpha: 0.35)
+                                                          : const Color(0xFFE2E8F0),
                                                     ),
                                                   ),
-                                                  trailing: isSubSelected
-                                                      ? const Icon(Icons.check, size: 13, color: AppColors.primaryGreen)
-                                                      : const Icon(Icons.chevron_right_rounded, size: 13, color: Color(0xFFCBD5E1)),
-                                                  onTap: () {
-                                                    Navigator.pop(context);
-                                                    onCategorySelected(cat.id, sub);
-                                                  },
-                                                );
-                                              },
-                                            ),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          sub,
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          style: GoogleFonts.mukta(
+                                                            fontSize: 11.5,
+                                                            fontWeight: isSubSelected ? FontWeight.w700 : FontWeight.w500,
+                                                            color: isSubSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Icon(
+                                                        isSubSelected ? Icons.check : Icons.chevron_right_rounded,
+                                                        size: 13,
+                                                        color: isSubSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              );
+                                            }),
                                         ],
                                       ),
                                     ),
