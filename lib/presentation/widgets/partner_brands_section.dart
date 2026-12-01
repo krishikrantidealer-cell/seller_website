@@ -1,27 +1,33 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import '../../core/constants/app_constants.dart';
 import '../../data/models/catalog_models.dart';
 
-/// Represents a normalized partner brand derived from the live product catalog.
+/// Represents a partner brand merged from the Seller Directory (logos) and
+/// live product catalog (product counts & fallback imagery).
 class PartnerBrandEntry {
   final String displayName;
   final String searchQuery;
   final int productCount;
-  final String? previewImageUrl;
+  final String? logoUrl;
+  final String? fallbackImageUrl;
   final bool isOurBrand;
 
   const PartnerBrandEntry({
     required this.displayName,
     required this.searchQuery,
     required this.productCount,
-    required this.previewImageUrl,
+    required this.logoUrl,
+    required this.fallbackImageUrl,
     required this.isOurBrand,
   });
 }
 
-/// Auto-scrolling "Explore Our Partner Brands" section with the EBS "OUR BRAND"
-/// card highlighted in brand red, matching the Krishi Dukaan design system.
+/// Auto-scrolling "Explore Our Partner Brands" section with real seller logos
+/// from `GET /api/v1/products/brands` and a flagship highlighted EBS card.
 class PartnerBrandsSection extends StatefulWidget {
   final List<ProductItem> allProducts;
   final bool isMobile;
@@ -40,17 +46,20 @@ class PartnerBrandsSection extends StatefulWidget {
 
 class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   static const Color _brandRed = Color(0xFFC81E1E);
-  static const Color _sectionBg = Colors.white;
 
   final ScrollController _scrollController = ScrollController();
   Timer? _autoScrollTimer;
   bool _isUserInteracting = false;
   int _activeDotIndex = 0;
 
+  // Fetched from GET /api/v1/products/brands
+  List<_ApiBrandRecord> _apiBrands = const [];
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _fetchSellerBrands();
     WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
   }
 
@@ -62,17 +71,45 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     super.dispose();
   }
 
+  Future<void> _fetchSellerBrands() async {
+    try {
+      final uri = Uri.parse('${AppConstants.apiBaseUrl}/products/brands');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final decoded = jsonDecode(res.body);
+        final rawList = decoded is Map ? decoded['data'] : decoded;
+        if (rawList is List) {
+          final parsed = rawList
+              .whereType<Map>()
+              .map(
+                (m) => _ApiBrandRecord(
+                  name: (m['name'] ?? '').toString().trim(),
+                  logoUrl: (m['logoUrl'] ?? '').toString().trim(),
+                  isOurBrand: m['isOurBrand'] == true,
+                ),
+              )
+              .where((b) => b.name.isNotEmpty)
+              .toList();
+          if (mounted && parsed.isNotEmpty) {
+            setState(() => _apiBrands = parsed);
+          }
+        }
+      }
+    } catch (_) {
+      // Fall back gracefully to catalog-derived brands if endpoint is unavailable.
+    }
+  }
+
   void _startAutoScroll() {
     _autoScrollTimer?.cancel();
-    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 35), (_) {
+    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 30), (_) {
       if (!mounted || _isUserInteracting || !_scrollController.hasClients) {
         return;
       }
       final max = _scrollController.position.maxScrollExtent;
       if (max <= 0) return;
 
-      final next = _scrollController.offset + 0.85;
-      // Loop seamlessly when reaching the halfway mark of the duplicated track
+      final next = _scrollController.offset + 0.9;
       final half = max / 2;
       if (next >= half && half > 0) {
         _scrollController.jumpTo(next - half);
@@ -86,8 +123,8 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     if (!_scrollController.hasClients) return;
     final max = _scrollController.position.maxScrollExtent;
     if (max <= 0) return;
-    final cardStep = widget.isMobile ? 176.0 : 244.0;
-    final brands = _extractBrands();
+    final cardStep = widget.isMobile ? 176.0 : 252.0;
+    final brands = _buildMergedBrands();
     if (brands.isEmpty) return;
     final idx = ((_scrollController.offset / cardStep).round()) % brands.length;
     if (idx != _activeDotIndex && mounted) {
@@ -101,74 +138,95 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     final target = (_scrollController.offset + delta).clamp(0.0, max);
     _scrollController.animateTo(
       target,
-      duration: const Duration(milliseconds: 360),
+      duration: const Duration(milliseconds: 380),
       curve: Curves.easeOutCubic,
     );
   }
 
-  List<PartnerBrandEntry> _extractBrands() {
+  String _normalizeKey(String raw) {
+    final compact = raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (compact == 'essential bio crop science' ||
+        compact == 'ebs essential bio crop science' ||
+        compact == 'ebs crop care') {
+      return 'ebs essential bio crop science';
+    }
+    if (compact == 'bayer cropscience ltd' ||
+        compact == 'bayer crop science ltd') {
+      return 'bayer cropscience ltd';
+    }
+    return compact;
+  }
+
+  String _preferredLabel(String raw, String key) {
+    if (key == 'ebs essential bio crop science') {
+      return 'EBS Crop Care';
+    }
+    if (key == 'bayer cropscience ltd') {
+      return 'Bayer CropScience Ltd';
+    }
+    return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  List<PartnerBrandEntry> _buildMergedBrands() {
     final counts = <String, int>{};
-    final images = <String, String>{};
+    final productImages = <String, String>{};
+    final logos = <String, String>{};
     final displayMap = <String, String>{};
+    final ourBrandKeys = <String>{};
 
-    String normalizeKey(String raw) {
-      final compact = raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (compact == 'essential bio crop science' ||
-          compact == 'ebs essential bio crop science') {
-        return 'ebs essential bio crop science';
+    // 1. Seed from Seller Directory API (real uploaded brand logos!)
+    for (final b in _apiBrands) {
+      final key = _normalizeKey(b.name);
+      displayMap.putIfAbsent(key, () => _preferredLabel(b.name, key));
+      if (b.logoUrl.isNotEmpty) {
+        logos[key] = b.logoUrl;
       }
-      if (compact == 'bayer cropscience ltd' ||
-          compact == 'bayer crop science ltd') {
-        return 'bayer cropscience ltd';
+      if (b.isOurBrand || key.contains('ebs')) {
+        ourBrandKeys.add(key);
       }
-      return compact;
     }
 
-    String preferredLabel(String raw, String key) {
-      if (key == 'ebs essential bio crop science') {
-        return 'EBS Crop Care';
-      }
-      if (key == 'bayer cropscience ltd') {
-        return 'Bayer CropScience Ltd';
-      }
-      return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
-    }
-
+    // 2. Merge product counts & fallback images from live catalog
     for (final p in widget.allProducts) {
       final rawBrand = p.brandName.trim().isNotEmpty
           ? p.brandName.trim()
           : p.vendor.trim();
       if (rawBrand.isEmpty) continue;
-      final key = normalizeKey(rawBrand);
-      final label = displayMap.putIfAbsent(
-        key,
-        () => preferredLabel(rawBrand, key),
-      );
-      counts[label] = (counts[label] ?? 0) + 1;
-      if (!images.containsKey(label) && p.imageUrl.trim().isNotEmpty) {
-        images[label] = p.imageUrl.trim();
+      final key = _normalizeKey(rawBrand);
+      displayMap.putIfAbsent(key, () => _preferredLabel(rawBrand, key));
+      counts[key] = (counts[key] ?? 0) + 1;
+      if (!productImages.containsKey(key) && p.imageUrl.trim().isNotEmpty) {
+        productImages[key] = p.imageUrl.trim();
+      }
+      if (key.contains('ebs')) {
+        ourBrandKeys.add(key);
       }
     }
 
-    final entries = counts.keys.map((label) {
-      final lower = label.toLowerCase();
-      final isEbs = lower.contains('ebs');
+    final entries = displayMap.entries.map((e) {
+      final key = e.key;
+      final label = e.value;
+      final isEbs = ourBrandKeys.contains(key) || label.toLowerCase().contains('ebs');
       return PartnerBrandEntry(
         displayName: label,
         searchQuery: isEbs ? 'EBS' : label,
-        productCount: counts[label] ?? 0,
-        previewImageUrl: images[label],
+        productCount: counts[key] ?? 0,
+        logoUrl: logos[key],
+        fallbackImageUrl: productImages[key],
         isOurBrand: isEbs,
       );
     }).toList();
 
-    // Sort by product count descending, then place EBS ("OUR BRAND") prominently
-    // at index 1 (or 0 if only 1 brand) so it stands out immediately in view.
+    // Sort: brands with logos & higher product counts first, alphabetical tie-breaker
     entries.sort((a, b) {
+      final aHasLogo = (a.logoUrl ?? '').isNotEmpty;
+      final bHasLogo = (b.logoUrl ?? '').isNotEmpty;
+      if (aHasLogo != bHasLogo) return aHasLogo ? -1 : 1;
       final cmp = b.productCount.compareTo(a.productCount);
       return cmp != 0 ? cmp : a.displayName.compareTo(b.displayName);
     });
 
+    // Place EBS ("OUR BRAND") prominently at index 1 (second slot, matching Figma)
     final ebsIdx = entries.indexWhere((e) => e.isOurBrand);
     if (ebsIdx > 1 && entries.length > 2) {
       final ebs = entries.removeAt(ebsIdx);
@@ -183,9 +241,9 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680, maxHeight: 540),
+          constraints: const BoxConstraints(maxWidth: 760, maxHeight: 580),
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -208,7 +266,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                             ),
                           ),
                           Text(
-                            'All Partner Brands',
+                            'All Partner Brands (${brands.length})',
                             style: GoogleFonts.mukta(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
@@ -230,9 +288,9 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                     shrinkWrap: true,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: widget.isMobile ? 2 : 3,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.05,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 0.96,
                     ),
                     itemCount: brands.length,
                     itemBuilder: (_, index) {
@@ -258,12 +316,11 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final brands = _extractBrands();
+    final brands = _buildMergedBrands();
     if (brands.isEmpty) return const SizedBox.shrink();
 
-    // Repeat enough copies so the horizontal auto-scroll track always loops smoothly.
     final trackBrands = <PartnerBrandEntry>[];
-    final repeatCount = brands.length < 4 ? 6 : 2;
+    final repeatCount = brands.length < 6 ? 4 : 2;
     for (int i = 0; i < repeatCount; i++) {
       trackBrands.addAll(brands);
     }
@@ -272,9 +329,19 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
 
     return Container(
       width: double.infinity,
-      color: _sectionBg,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFFFFFFFF), Color(0xFFFFFBF7)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        border: Border(
+          top: BorderSide(color: Color(0xFFF1E8DF)),
+          bottom: BorderSide(color: Color(0xFFF1E8DF)),
+        ),
+      ),
       padding: EdgeInsets.symmetric(
-        vertical: widget.isMobile ? 22 : 40,
+        vertical: widget.isMobile ? 24 : 44,
       ),
       child: Center(
         child: ConstrainedBox(
@@ -282,7 +349,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
+              // Editorial Header Row
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: horizontalPad),
                 child: Row(
@@ -292,32 +359,76 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 10,
+                            runSpacing: 6,
                             children: [
-                              Container(
-                                width: 18,
-                                height: 2,
-                                color: _brandRed,
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 20,
+                                    height: 2.5,
+                                    decoration: BoxDecoration(
+                                      color: _brandRed,
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'OUR TRUSTED BRANDS',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: widget.isMobile ? 10.5 : 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.2,
+                                      color: _brandRed,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'OUR TRUSTED BRANDS',
-                                style: GoogleFonts.mukta(
-                                  fontSize: widget.isMobile ? 10.5 : 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.1,
-                                  color: _brandRed,
+                              if (!widget.isMobile)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFEF2F2),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: const Color(0xFFFECACA),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.verified_rounded,
+                                        size: 13,
+                                        color: _brandRed,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        '${brands.length} Verified Agri Brands',
+                                        style: GoogleFonts.mukta(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF991B1B),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
-                          SizedBox(height: widget.isMobile ? 2 : 4),
+                          SizedBox(height: widget.isMobile ? 3 : 6),
                           RichText(
                             text: TextSpan(
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 22 : 32,
+                                fontSize: widget.isMobile ? 22 : 34,
                                 fontWeight: FontWeight.w800,
-                                height: 1.15,
+                                height: 1.12,
                                 color: const Color(0xFF111827),
                               ),
                               children: const [
@@ -329,11 +440,11 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           Text(
-                            'Discover crop-care brands. Find the right products for your farm.',
+                            'Discover crop-care brands. Find genuine products for your farm.',
                             style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 12.5 : 14.5,
+                              fontSize: widget.isMobile ? 12.5 : 15,
                               fontWeight: FontWeight.w500,
                               color: const Color(0xFF64748B),
                             ),
@@ -349,9 +460,9 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   ],
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 16 : 26),
+              SizedBox(height: widget.isMobile ? 16 : 28),
 
-              // Auto-Scrolling Horizontal Carousel
+              // Auto-Scrolling Carousel with Subtle Edge Fades
               MouseRegion(
                 onEnter: (_) => _isUserInteracting = true,
                 onExit: (_) => _isUserInteracting = false,
@@ -360,56 +471,115 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   onPointerUp: (_) => _isUserInteracting = false,
                   onPointerCancel: (_) => _isUserInteracting = false,
                   child: SizedBox(
-                    height: widget.isMobile ? 198 : 232,
-                    child: ListView.separated(
-                      controller: _scrollController,
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-                      itemCount: trackBrands.length,
-                      separatorBuilder: (_, _) =>
-                          SizedBox(width: widget.isMobile ? 12 : 18),
-                      itemBuilder: (_, index) {
-                        final brand = trackBrands[index];
-                        return SizedBox(
-                          width: widget.isMobile ? 164 : 226,
-                          child: _BrandCard(
-                            brand: brand,
-                            isMobile: widget.isMobile,
-                            onTap: () => widget.onSelectBrand(brand.searchQuery),
+                    height: widget.isMobile ? 210 : 254,
+                    child: Stack(
+                      children: [
+                        ListView.separated(
+                          controller: _scrollController,
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: horizontalPad,
+                            vertical: 6,
                           ),
-                        );
-                      },
+                          itemCount: trackBrands.length,
+                          separatorBuilder: (_, _) =>
+                              SizedBox(width: widget.isMobile ? 12 : 18),
+                          itemBuilder: (_, index) {
+                            final brand = trackBrands[index];
+                            return SizedBox(
+                              width: widget.isMobile ? 168 : 234,
+                              child: _BrandCard(
+                                brand: brand,
+                                isMobile: widget.isMobile,
+                                onTap: () =>
+                                    widget.onSelectBrand(brand.searchQuery),
+                              ),
+                            );
+                          },
+                        ),
+                        if (!widget.isMobile) ...[
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: 36,
+                            child: IgnorePointer(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      const Color(0xFFFFFDF9),
+                                      const Color(0xFFFFFDF9)
+                                          .withValues(alpha: 0),
+                                    ],
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: 36,
+                            child: IgnorePointer(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      const Color(0xFFFFFDF9)
+                                          .withValues(alpha: 0),
+                                      const Color(0xFFFFFDF9),
+                                    ],
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 14 : 20),
+              SizedBox(height: widget.isMobile ? 12 : 18),
 
-              // Bottom Dots + Manual Prev/Next Controls
+              // Bottom Dots + Prev/Next Controls
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: horizontalPad),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Indicator dots
-                    Row(
-                      children: List.generate(brands.length, (idx) {
-                        final active = idx == _activeDotIndex;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.only(right: 6),
-                          width: active ? 22 : 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? _brandRed
-                                : const Color(0xFFCBD5E1),
-                            borderRadius: BorderRadius.circular(999),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: List.generate(
+                            brands.length > 12 ? 12 : brands.length,
+                            (idx) {
+                              final active = idx == (_activeDotIndex % 12);
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                margin: const EdgeInsets.only(right: 6),
+                                width: active ? 24 : 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? _brandRed
+                                      : const Color(0xFFCBD5E1),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      }),
+                        ),
+                      ),
                     ),
-                    // Prev / Next arrow buttons
+                    const SizedBox(width: 12),
                     Row(
                       children: [
                         _CarouselNavButton(
@@ -436,6 +606,18 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   }
 }
 
+class _ApiBrandRecord {
+  final String name;
+  final String logoUrl;
+  final bool isOurBrand;
+
+  const _ApiBrandRecord({
+    required this.name,
+    required this.logoUrl,
+    required this.isOurBrand,
+  });
+}
+
 class _BrandCard extends StatefulWidget {
   final PartnerBrandEntry brand;
   final bool isMobile;
@@ -458,6 +640,11 @@ class _BrandCardState extends State<_BrandCard> {
   @override
   Widget build(BuildContext context) {
     final isOurBrand = widget.brand.isOurBrand;
+    final logoUrl = widget.brand.logoUrl;
+    final fallbackUrl = widget.brand.fallbackImageUrl;
+    final displayImage = (logoUrl != null && logoUrl.isNotEmpty)
+        ? logoUrl
+        : fallbackUrl;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -466,16 +653,21 @@ class _BrandCardState extends State<_BrandCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
           transform: _isHovered
-              ? Matrix4.translationValues(0, -3, 0)
+              ? Matrix4.translationValues(0, -5, 0)
               : Matrix4.identity(),
-          padding: EdgeInsets.all(widget.isMobile ? 10 : 12),
+          padding: EdgeInsets.all(widget.isMobile ? 10 : 13),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             gradient: isOurBrand
                 ? const LinearGradient(
-                    colors: [Color(0xFFD61F26), Color(0xFFA81218)],
+                    colors: [
+                      Color(0xFFE11D2E),
+                      Color(0xFFC81E1E),
+                      Color(0xFF991B1B),
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   )
@@ -483,37 +675,46 @@ class _BrandCardState extends State<_BrandCard> {
             color: isOurBrand ? null : Colors.white,
             border: Border.all(
               color: isOurBrand
-                  ? const Color(0xFFB91C1C)
+                  ? const Color(0xFFDC2626)
                   : (_isHovered
-                      ? _brandRed.withValues(alpha: 0.6)
+                      ? _brandRed.withValues(alpha: 0.7)
                       : const Color(0xFFE5E7EB)),
-              width: isOurBrand ? 1.5 : 1,
+              width: isOurBrand ? 1.5 : (_isHovered ? 1.4 : 1),
             ),
             boxShadow: [
               BoxShadow(
                 color: isOurBrand
-                    ? _brandRed.withValues(alpha: _isHovered ? 0.28 : 0.18)
-                    : Colors.black.withValues(alpha: _isHovered ? 0.08 : 0.03),
-                blurRadius: _isHovered ? 16 : 10,
-                offset: const Offset(0, 4),
+                    ? _brandRed.withValues(alpha: _isHovered ? 0.36 : 0.24)
+                    : Colors.black.withValues(alpha: _isHovered ? 0.1 : 0.04),
+                blurRadius: _isHovered ? 20 : 12,
+                offset: Offset(0, _isHovered ? 8 : 4),
               ),
             ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top logo / product preview box
+              // Elevated Logo Showcase Frame
               Expanded(
                 child: Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: isOurBrand
-                        ? Colors.white
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(11),
-                    border: isOurBrand
-                        ? null
-                        : Border.all(color: const Color(0xFFF1F5F9)),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isOurBrand
+                          ? Colors.white.withValues(alpha: 0.25)
+                          : const Color(0xFFF1F5F9),
+                    ),
+                    boxShadow: isOurBrand
+                        ? [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Stack(
                     children: [
@@ -525,10 +726,14 @@ class _BrandCardState extends State<_BrandCard> {
                                   'assets/images/ebs_logo.png',
                                   fit: BoxFit.contain,
                                 )
-                              : (widget.brand.previewImageUrl != null
+                              : (displayImage != null &&
+                                      displayImage.isNotEmpty
                                   ? Image.network(
-                                      widget.brand.previewImageUrl!,
+                                      displayImage,
                                       fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
+                                      webHtmlElementStrategy:
+                                          WebHtmlElementStrategy.prefer,
                                       errorBuilder: (_, _, _) =>
                                           _BrandMonogram(
                                         name: widget.brand.displayName,
@@ -549,16 +754,62 @@ class _BrandCardState extends State<_BrandCard> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: _brandRed,
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFDC2626), Color(0xFF991B1B)],
+                              ),
                               borderRadius: BorderRadius.circular(999),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _brandRed.withValues(alpha: 0.35),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.auto_awesome_rounded,
+                                  size: 10,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'OUR BRAND',
+                                  style: GoogleFonts.mukta(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.7,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else if (widget.brand.productCount > 0)
+                        Positioned(
+                          top: 7,
+                          right: 7,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
                             ),
                             child: Text(
-                              'OUR BRAND',
+                              '${widget.brand.productCount}+',
                               style: GoogleFonts.mukta(
-                                fontSize: 9.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w800,
-                                letterSpacing: 0.7,
-                                color: Colors.white,
+                                color: const Color(0xFF475569),
                               ),
                             ),
                           ),
@@ -567,51 +818,74 @@ class _BrandCardState extends State<_BrandCard> {
                   ),
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 8 : 11),
+              SizedBox(height: widget.isMobile ? 9 : 12),
 
-              // Brand Title
+              // Brand Name
               Text(
                 widget.brand.displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.mukta(
-                  fontSize: widget.isMobile ? 13.5 : 15,
+                  fontSize: widget.isMobile ? 13.5 : 15.5,
                   fontWeight: FontWeight.w800,
                   color: isOurBrand ? Colors.white : const Color(0xFF111827),
                   height: 1.2,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 5),
 
-              // Shop Brand footer row
+              // Shop Brand CTA Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Shop Brand',
-                    style: GoogleFonts.mukta(
-                      fontSize: widget.isMobile ? 11.5 : 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: isOurBrand ? Colors.white : _brandRed,
+                  if (isOurBrand)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        'Shop Brand',
+                        style: GoogleFonts.mukta(
+                          fontSize: widget.isMobile ? 11 : 12,
+                          fontWeight: FontWeight.w800,
+                          color: _brandRed,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      'Shop Brand',
+                      style: GoogleFonts.mukta(
+                        fontSize: widget.isMobile ? 11.5 : 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: _brandRed,
+                      ),
                     ),
-                  ),
-                  Container(
-                    width: widget.isMobile ? 24 : 26,
-                    height: widget.isMobile ? 24 : 26,
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: widget.isMobile ? 24 : 28,
+                    height: widget.isMobile ? 24 : 28,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isOurBrand
-                          ? Colors.white.withValues(alpha: 0.22)
+                          ? Colors.white.withValues(alpha: _isHovered ? 0.3 : 0.2)
                           : (_isHovered ? _brandRed : Colors.white),
                       border: Border.all(
                         color: isOurBrand
-                            ? Colors.white.withValues(alpha: 0.55)
-                            : _brandRed.withValues(alpha: 0.35),
+                            ? Colors.white.withValues(alpha: 0.7)
+                            : (_isHovered
+                                ? _brandRed
+                                : _brandRed.withValues(alpha: 0.35)),
                       ),
                     ),
                     child: Icon(
                       Icons.arrow_forward_rounded,
-                      size: 13,
+                      size: 14,
                       color: isOurBrand
                           ? Colors.white
                           : (_isHovered ? Colors.white : _brandRed),
@@ -640,15 +914,19 @@ class _BrandMonogram extends StatelessWidget {
         .map((w) => w[0].toUpperCase())
         .join();
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(10),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF1F5F9), Color(0xFFE2E8F0)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         initials.isEmpty ? 'B' : initials,
         style: GoogleFonts.mukta(
-          fontSize: 20,
+          fontSize: 22,
           fontWeight: FontWeight.w800,
           color: const Color(0xFF334155),
         ),
@@ -685,8 +963,8 @@ class _ViewAllBrandsButtonState extends State<_ViewAllBrandsButton> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: EdgeInsets.symmetric(
-            horizontal: widget.isMobile ? 10 : 16,
-            vertical: widget.isMobile ? 5 : 9,
+            horizontal: widget.isMobile ? 11 : 18,
+            vertical: widget.isMobile ? 6 : 10,
           ),
           decoration: BoxDecoration(
             color: _isHovered ? _brandRed : Colors.white,
@@ -694,6 +972,15 @@ class _ViewAllBrandsButtonState extends State<_ViewAllBrandsButton> {
             border: Border.all(
               color: _isHovered ? _brandRed : _brandRed.withValues(alpha: 0.45),
             ),
+            boxShadow: _isHovered
+                ? [
+                    BoxShadow(
+                      color: _brandRed.withValues(alpha: 0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -735,12 +1022,19 @@ class _CarouselNavButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        width: 34,
-        height: 34,
+        width: 36,
+        height: 36,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Colors.white,
           border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Icon(
           icon,
