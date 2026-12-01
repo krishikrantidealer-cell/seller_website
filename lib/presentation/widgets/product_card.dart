@@ -114,16 +114,72 @@ class _ProductCardState extends State<ProductCard> {
                         child: Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFF0ECE4)),
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xFFFFF0EE),
+                                Color(0xFFF3CAC5),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFEFE6D8)
+                                  .withValues(alpha: 0.75),
+                            ),
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
+                              // Center Radial Studio Glow (#FFFFFF 96% -> 0%)
+                              const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      Color(0xF5FFFFFF),
+                                      Color(0x00FFFFFF),
+                                    ],
+                                    center: Alignment(0, -0.05),
+                                    radius: 0.68,
+                                  ),
+                                ),
+                              ),
+                              // Bottom Studio Podium / Pedestal (#FFFFFF 70% + soft #262625 shadow)
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: isCompact ? 8 : 11,
+                                child: Center(
+                                  child: FractionallySizedBox(
+                                    widthFactor: 0.72,
+                                    child: Container(
+                                      height: isCompact ? 14 : 18,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xB3FFFFFF),
+                                        borderRadius: const BorderRadius.all(
+                                          Radius.elliptical(140, 22),
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: const Color(0xFF262625)
+                                                .withValues(alpha: 0.12),
+                                            blurRadius: 10,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                               Padding(
-                                padding: EdgeInsets.all(isCompact ? 4 : 6),
+                                padding: EdgeInsets.fromLTRB(
+                                  isCompact ? 8 : 12,
+                                  isCompact ? 8 : 10,
+                                  isCompact ? 8 : 12,
+                                  isCompact ? 14 : 18,
+                                ),
                                 child: AppProductImage(
                                   imageUrl: widget.product.imageUrl,
                                   fallbackUrls: widget.product.imageUrls,
