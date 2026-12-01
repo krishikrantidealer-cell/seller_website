@@ -353,15 +353,15 @@ class _FeaturedNewArrivalCardState extends State<_FeaturedNewArrivalCard> {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Color(0xFFFFFBF6),
-                    Color(0xFFFDF1E1),
+                    Color(0xFFFFFAFA),
+                    Color(0xFFFCEEEB),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(widget.isMobile ? 16 : 22),
                 border: Border.all(
                   color: _isHovered
                       ? _brandRed.withValues(alpha: 0.45)
-                      : const Color(0xFFF0DEC9),
+                      : const Color(0xFFF0DDD9),
                   width: _isHovered ? 1.4 : 1,
                 ),
                 boxShadow: [
@@ -441,112 +441,118 @@ class _FeaturedNewArrivalCardState extends State<_FeaturedNewArrivalCard> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFF5D8BA),
-            Color(0xFFEBC39C),
+            Color(0xFFFFF0EE),
+            Color(0xFFF3CAC5),
           ],
         ),
+        border: Border.all(
+          color: const Color(0xFFEFE6D8).withValues(alpha: 0.75),
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Concentric studio glow
-            Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Colors.white.withValues(alpha: 0.65),
-                    Colors.white.withValues(alpha: 0.0),
-                  ],
-                ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Center Radial Studio Glow (#FFFFFF 92% -> 0%)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  Color(0xEBFFFFFF),
+                  Color(0x00FFFFFF),
+                ],
+                center: Alignment(0, -0.02),
+                radius: 0.78,
               ),
             ),
-            // Studio podium oval
-            Positioned(
-              bottom: 18,
-              child: Container(
-                width: 170,
-                height: 24,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.85),
-                      Colors.white.withValues(alpha: 0.45),
+          ),
+          // Bottom Studio Podium / Pedestal (#FFFFFF 70% + soft #262625 shadow)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 14,
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: 0.68,
+                child: Container(
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: const Color(0xB3FFFFFF),
+                    borderRadius: const BorderRadius.all(
+                      Radius.elliptical(140, 22),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            const Color(0xFF262625).withValues(alpha: 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
                     ],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
                 ),
               ),
             ),
-            // Product image
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
-              child: imgUrl.isNotEmpty
-                  ? AppProductImage(
-                      imageUrl: imgUrl,
-                      fit: BoxFit.contain,
-                      fallbackIcon: Icons.eco_rounded,
-                    )
-                  : const Icon(
+          ),
+          // Product image
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+            child: imgUrl.isNotEmpty
+                ? AppProductImage(
+                    imageUrl: imgUrl,
+                    fit: BoxFit.contain,
+                    fallbackIcon: Icons.eco_rounded,
+                  )
+                : const Center(
+                    child: Icon(
                       Icons.eco_rounded,
                       size: 64,
                       color: _brandRed,
                     ),
-            ),
-            // Top-left NEW ARRIVAL ribbon badge
-            Positioned(
-              top: 0,
-              left: 14,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: const BoxDecoration(
-                  color: _brandRed,
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(10),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x33C81E1E),
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
+          ),
+          // Top-left NEW ARRIVAL ribbon badge
+          Positioned(
+            top: 0,
+            left: 14,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: const BoxDecoration(
+                color: _brandRed,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(10),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.star_rounded,
-                        size: 12, color: Colors.white),
-                    const SizedBox(height: 1),
-                    Text(
-                      'NEW\nARRIVAL',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.mukta(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
-                        color: Colors.white,
-                        height: 1.05,
-                      ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x33C81E1E),
+                    blurRadius: 8,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.star_rounded,
+                      size: 12, color: Colors.white),
+                  const SizedBox(height: 1),
+                  Text(
+                    'NEW\nARRIVAL',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.mukta(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: Colors.white,
+                      height: 1.05,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -943,57 +949,78 @@ class _SecondaryNewArrivalCardState extends State<_SecondaryNewArrivalCard> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [widget.palette.top, widget.palette.bottom],
+          colors: [
+            Color(0xFFFFF0EE),
+            Color(0xFFF3CAC5),
+          ],
+        ),
+        border: Border.all(
+          color: const Color(0xFFEFE6D8).withValues(alpha: 0.75),
         ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 145,
-              height: 145,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    widget.palette.glow.withValues(alpha: 0.7),
-                    widget.palette.glow.withValues(alpha: 0.0),
-                  ],
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  Color(0xEBFFFFFF),
+                  Color(0x00FFFFFF),
+                ],
+                center: Alignment(0, -0.02),
+                radius: 0.78,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 10,
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: 0.72,
+                child: Container(
+                  height: 15,
+                  decoration: BoxDecoration(
+                    color: const Color(0xB3FFFFFF),
+                    borderRadius: const BorderRadius.all(
+                      Radius.elliptical(140, 22),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            const Color(0xFF262625).withValues(alpha: 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            Positioned(
-              bottom: 12,
-              child: Container(
-                width: 115,
-                height: 16,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  color: Colors.white.withValues(alpha: 0.65),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-              child: imgUrl.isNotEmpty
-                  ? AppProductImage(
-                      imageUrl: imgUrl,
-                      fit: BoxFit.contain,
-                      fallbackIcon: Icons.eco_rounded,
-                    )
-                  : const Icon(
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+            child: imgUrl.isNotEmpty
+                ? AppProductImage(
+                    imageUrl: imgUrl,
+                    fit: BoxFit.contain,
+                    fallbackIcon: Icons.eco_rounded,
+                  )
+                : const Center(
+                    child: Icon(
                       Icons.eco_rounded,
                       size: 46,
                       color: _brandRed,
                     ),
-            ),
-          ],
-        ),
+                  ),
+          ),
+        ],
       ),
     );
   }
