@@ -289,10 +289,14 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                           spacing: widget.isMobile ? 8.0 : 14.0,
                         );
 
+                  if (widget.isMobile) {
+                    return problemGrid;
+                  }
+
                   if (!isWide) {
                     return Column(
                       children: [
-                        _buildExpertCard(height: widget.isMobile ? 220 : 340),
+                        _buildExpertCard(height: 340),
                         const SizedBox(height: 12),
                         problemGrid,
                       ],
