@@ -864,6 +864,7 @@ class _HomeViewState extends State<HomeView> {
                         );
                       },
                       onAddToCart: (p, v) => _onAddToCart(p, v),
+                      onBuyNow: (p, v) => _onBuyNow(p, v),
                       onViewAll: () {
                         Navigator.push(
                           context,
