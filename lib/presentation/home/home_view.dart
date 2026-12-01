@@ -29,6 +29,7 @@ import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
 import '../widgets/shop_by_pest_section.dart';
+import '../widgets/new_arrivals_section.dart';
 import '../widgets/seasonal_offers_section.dart';
 import '../widgets/buy_one_get_one_section.dart';
 import '../widgets/partner_brands_section.dart';
@@ -801,6 +802,74 @@ class _HomeViewState extends State<HomeView> {
                           MaterialPageRoute(
                             builder: (_) => CollectionDetailView(
                               collection: pestCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+            // Full-Bleed New Arrivals Section (dynamic from `new-arrivals` collection)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final newArrivalsCol =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('new-arrival') ||
+                            c.name.toLowerCase().contains('new arrival')),
+                    orElse: () => null,
+                  );
+                  if (newArrivalsCol == null) return const SizedBox.shrink();
+                  final newArrivalProducts = ProductItem.sortInStockFirst(
+                    allProducts
+                        .where((p) =>
+                            p.isInStock && newArrivalsCol.matchesProduct(p))
+                        .toList()
+                      ..sort((a, b) {
+                        final ao = a.collectionSortOrders[newArrivalsCol.id] ??
+                            a.displayOrder;
+                        final bo = b.collectionSortOrders[newArrivalsCol.id] ??
+                            b.displayOrder;
+                        return ao.compareTo(bo);
+                      }),
+                  );
+                  if (newArrivalProducts.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: NewArrivalsSection(
+                      collection: newArrivalsCol,
+                      products: newArrivalProducts,
+                      isMobile: isMob,
+                      onSelectProduct: (product) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailView(
+                              product: product,
+                            ),
+                          ),
+                        );
+                      },
+                      onAddToCart: (p, v) => _onAddToCart(p, v),
+                      onViewAll: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: newArrivalsCol,
                             ),
                           ),
                         );
@@ -1595,11 +1664,14 @@ class _HomeViewState extends State<HomeView> {
           nameLower.contains('buy 1');
       final isSeasonalCollection =
           slugLower.contains('seasonal') || nameLower.contains('seasonal');
+      final isNewArrivalsCollection = slugLower.contains('new-arrival') ||
+          nameLower.contains('new arrival');
       if (isCropCollection ||
           isDiseaseCollection ||
           isPestCollection ||
           isB1g1Collection ||
-          isSeasonalCollection) {
+          isSeasonalCollection ||
+          isNewArrivalsCollection) {
         continue;
       }
 

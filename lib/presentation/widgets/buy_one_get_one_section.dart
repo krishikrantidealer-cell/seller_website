@@ -212,29 +212,27 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                   for (int i = 0; i < items.length; i += cols) {
                     final slice = items.skip(i).take(cols).toList();
                     rows.add(
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (int j = 0; j < cols; j++) ...[
-                              if (j > 0) SizedBox(width: spacing),
-                              Expanded(
-                                child: j < slice.length
-                                    ? _B1g1DealCard(
-                                        product: slice[j],
-                                        imageUrl: _resolveImageUrl(slice[j]),
-                                        tint: _cardTints[
-                                            (i + j) % _cardTints.length],
-                                        formatInr: _formatInr,
-                                        isMobile: widget.isMobile,
-                                        onTap: () =>
-                                            widget.onSelectProduct(slice[j]),
-                                      )
-                                    : const SizedBox.shrink(),
-                              ),
-                            ],
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (int j = 0; j < cols; j++) ...[
+                            if (j > 0) SizedBox(width: spacing),
+                            Expanded(
+                              child: j < slice.length
+                                  ? _B1g1DealCard(
+                                      product: slice[j],
+                                      imageUrl: _resolveImageUrl(slice[j]),
+                                      tint: _cardTints[
+                                          (i + j) % _cardTints.length],
+                                      formatInr: _formatInr,
+                                      isMobile: widget.isMobile,
+                                      onTap: () =>
+                                          widget.onSelectProduct(slice[j]),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     );
                     if (i + cols < items.length) {
@@ -547,7 +545,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
           child: widget.isMobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     AspectRatio(
                       aspectRatio: 1.08,
