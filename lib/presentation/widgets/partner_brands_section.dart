@@ -229,7 +229,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     if (!_scrollController.hasClients) return;
     final max = _scrollController.position.maxScrollExtent;
     if (max <= 0) return;
-    final cardStep = widget.isMobile ? 142.0 : 218.0;
+    final cardStep = widget.isMobile ? 174.0 : 218.0;
     final brands = _buildMergedBrands();
     if (brands.isEmpty) return;
     final idx = ((_scrollController.offset / cardStep).round()) % brands.length;
@@ -489,7 +489,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                           RichText(
                             text: TextSpan(
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 19 : 34,
+                                fontSize: widget.isMobile ? 22 : 34,
                                 fontWeight: FontWeight.w800,
                                 height: 1.12,
                                 color: const Color(0xFF111827),
@@ -525,7 +525,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   ],
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 10 : 28),
+              SizedBox(height: widget.isMobile ? 14 : 28),
 
               // Auto-Scrolling Carousel with Subtle Edge Fades
               MouseRegion(
@@ -536,7 +536,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   onPointerUp: (_) => _isUserInteracting = false,
                   onPointerCancel: (_) => _isUserInteracting = false,
                   child: SizedBox(
-                    height: widget.isMobile ? 102 : 142,
+                    height: widget.isMobile ? 124 : 142,
                     child: Stack(
                       children: [
                         ListView.separated(
@@ -548,11 +548,11 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                           ),
                           itemCount: trackBrands.length,
                           separatorBuilder: (_, _) =>
-                              SizedBox(width: widget.isMobile ? 10 : 18),
+                              SizedBox(width: widget.isMobile ? 12 : 18),
                           itemBuilder: (_, index) {
                             final brand = trackBrands[index];
                             return SizedBox(
-                              width: widget.isMobile ? 132 : 200,
+                              width: widget.isMobile ? 162 : 200,
                               child: _BrandCard(
                                 brand: brand,
                                 isMobile: widget.isMobile,
