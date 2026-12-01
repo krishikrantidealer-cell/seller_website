@@ -346,7 +346,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
           ),
           child: Row(
             children: [
-              // Left Soft Tinted Product Pack Image Box
+              // Left Product Pack Image Box (full-cover rounded frame)
               Expanded(
                 flex: 44,
                 child: Container(
@@ -355,20 +355,24 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                     color: widget.tint,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  padding: EdgeInsets.all(widget.isMobile ? 6 : 8),
-                  child: imageUrl.isNotEmpty
-                      ? AppProductImage(
-                          imageUrl: imageUrl,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.contain,
-                          fallbackIcon: Icons.card_giftcard_rounded,
-                        )
-                      : const Icon(
-                          Icons.card_giftcard_rounded,
-                          size: 42,
-                          color: _brandRed,
-                        ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: imageUrl.isNotEmpty
+                        ? AppProductImage(
+                            imageUrl: imageUrl,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                            fallbackIcon: Icons.card_giftcard_rounded,
+                          )
+                        : const Center(
+                            child: Icon(
+                              Icons.card_giftcard_rounded,
+                              size: 42,
+                              color: _brandRed,
+                            ),
+                          ),
+                  ),
                 ),
               ),
               SizedBox(width: widget.isMobile ? 12 : 16),

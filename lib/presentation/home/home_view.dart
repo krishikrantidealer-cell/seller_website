@@ -1519,11 +1519,21 @@ class _HomeViewState extends State<HomeView> {
     final List<Widget> widgets = [];
 
     for (final col in collections) {
-      final isCropCollection = col.slug.toLowerCase().contains('crop') ||
-          col.name.toLowerCase().contains('crop');
-      final isDiseaseCollection = col.slug.toLowerCase().contains('disease') ||
-          col.name.toLowerCase().contains('disease');
-      if (isCropCollection || isDiseaseCollection) {
+      final slugLower = col.slug.toLowerCase();
+      final nameLower = col.name.toLowerCase();
+      final isCropCollection =
+          slugLower.contains('crop') || nameLower.contains('crop');
+      final isDiseaseCollection =
+          slugLower.contains('disease') || nameLower.contains('disease');
+      final isPestCollection =
+          slugLower.contains('pest') || nameLower.contains('pest');
+      final isB1g1Collection = slugLower.contains('buy-1-get-1') ||
+          slugLower.contains('b1g1') ||
+          nameLower.contains('buy 1');
+      if (isCropCollection ||
+          isDiseaseCollection ||
+          isPestCollection ||
+          isB1g1Collection) {
         continue;
       }
 
