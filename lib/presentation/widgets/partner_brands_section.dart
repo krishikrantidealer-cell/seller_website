@@ -235,11 +235,15 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: widget.isMobile ? 12 : 40,
+          vertical: 24,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760, maxHeight: 580),
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(widget.isMobile ? 16 : 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +257,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                           Text(
                             'OUR TRUSTED BRANDS',
                             style: GoogleFonts.mukta(
-                              fontSize: 11,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.1,
                               color: _brandRed,
@@ -262,7 +266,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                           Text(
                             'All Partner Brands (${brands.length})',
                             style: GoogleFonts.mukta(
-                              fontSize: 22,
+                              fontSize: widget.isMobile ? 19 : 22,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF111827),
                             ),
@@ -276,15 +280,15 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: widget.isMobile ? 12 : 16),
                 Flexible(
                   child: GridView.builder(
                     shrinkWrap: true,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: widget.isMobile ? 2 : 3,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                      childAspectRatio: 0.96,
+                      crossAxisSpacing: widget.isMobile ? 10 : 14,
+                      mainAxisSpacing: widget.isMobile ? 10 : 14,
+                      childAspectRatio: widget.isMobile ? 0.88 : 0.96,
                     ),
                     itemCount: brands.length,
                     itemBuilder: (_, index) {
@@ -335,7 +339,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
         ),
       ),
       padding: EdgeInsets.symmetric(
-        vertical: widget.isMobile ? 24 : 44,
+        vertical: widget.isMobile ? 16 : 44,
       ),
       child: Center(
         child: ConstrainedBox(
@@ -416,11 +420,11 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                                 ),
                             ],
                           ),
-                          SizedBox(height: widget.isMobile ? 3 : 6),
+                          SizedBox(height: widget.isMobile ? 2 : 6),
                           RichText(
                             text: TextSpan(
                               style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 22 : 34,
+                                fontSize: widget.isMobile ? 19 : 34,
                                 fontWeight: FontWeight.w800,
                                 height: 1.12,
                                 color: const Color(0xFF111827),
@@ -434,15 +438,17 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Discover crop-care brands. Find genuine products for your farm.',
-                            style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 12.5 : 15,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFF64748B),
+                          if (!widget.isMobile) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Discover crop-care brands. Find genuine products for your farm.',
+                              style: GoogleFonts.mukta(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF64748B),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -454,7 +460,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   ],
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 16 : 28),
+              SizedBox(height: widget.isMobile ? 10 : 28),
 
               // Auto-Scrolling Carousel with Subtle Edge Fades
               MouseRegion(
@@ -465,7 +471,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   onPointerUp: (_) => _isUserInteracting = false,
                   onPointerCancel: (_) => _isUserInteracting = false,
                   child: SizedBox(
-                    height: widget.isMobile ? 210 : 254,
+                    height: widget.isMobile ? 162 : 254,
                     child: Stack(
                       children: [
                         ListView.separated(
@@ -473,15 +479,15 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                           scrollDirection: Axis.horizontal,
                           padding: EdgeInsets.symmetric(
                             horizontal: horizontalPad,
-                            vertical: 6,
+                            vertical: widget.isMobile ? 4 : 6,
                           ),
                           itemCount: trackBrands.length,
                           separatorBuilder: (_, _) =>
-                              SizedBox(width: widget.isMobile ? 12 : 18),
+                              SizedBox(width: widget.isMobile ? 10 : 18),
                           itemBuilder: (_, index) {
                             final brand = trackBrands[index];
                             return SizedBox(
-                              width: widget.isMobile ? 168 : 234,
+                              width: widget.isMobile ? 138 : 234,
                               child: _BrandCard(
                                 brand: brand,
                                 isMobile: widget.isMobile,
@@ -540,13 +546,15 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   ),
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 12 : 18),
+              SizedBox(height: widget.isMobile ? 8 : 18),
 
               // Bottom Dots + Prev/Next Controls
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: horizontalPad),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: widget.isMobile
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(
                       child: SingleChildScrollView(
@@ -558,9 +566,11 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                               final active = idx == (_activeDotIndex % 12);
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 220),
-                                margin: const EdgeInsets.only(right: 6),
-                                width: active ? 24 : 7,
-                                height: 7,
+                                margin: const EdgeInsets.only(right: 5),
+                                width: active
+                                    ? (widget.isMobile ? 18 : 24)
+                                    : (widget.isMobile ? 5.5 : 7),
+                                height: widget.isMobile ? 5.5 : 7,
                                 decoration: BoxDecoration(
                                   color: active
                                       ? _brandRed
@@ -573,22 +583,22 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Row(
-                      children: [
-                        _CarouselNavButton(
-                          icon: Icons.chevron_left_rounded,
-                          onTap: () =>
-                              _scrollBy(widget.isMobile ? -180 : -260),
-                        ),
-                        const SizedBox(width: 8),
-                        _CarouselNavButton(
-                          icon: Icons.chevron_right_rounded,
-                          onTap: () =>
-                              _scrollBy(widget.isMobile ? 180 : 260),
-                        ),
-                      ],
-                    ),
+                    if (!widget.isMobile) ...[
+                      const SizedBox(width: 12),
+                      Row(
+                        children: [
+                          _CarouselNavButton(
+                            icon: Icons.chevron_left_rounded,
+                            onTap: () => _scrollBy(-260),
+                          ),
+                          const SizedBox(width: 8),
+                          _CarouselNavButton(
+                            icon: Icons.chevron_right_rounded,
+                            onTap: () => _scrollBy(260),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -652,9 +662,9 @@ class _BrandCardState extends State<_BrandCard> {
           transform: _isHovered
               ? Matrix4.translationValues(0, -5, 0)
               : Matrix4.identity(),
-          padding: EdgeInsets.all(widget.isMobile ? 10 : 13),
+          padding: EdgeInsets.all(widget.isMobile ? 8 : 13),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(widget.isMobile ? 14 : 18),
             gradient: isOurBrand
                 ? const LinearGradient(
                     colors: [
@@ -714,7 +724,7 @@ class _BrandCardState extends State<_BrandCard> {
                     children: [
                       Center(
                         child: Padding(
-                          padding: EdgeInsets.all(widget.isMobile ? 10 : 14),
+                          padding: EdgeInsets.all(widget.isMobile ? 7 : 14),
                           child: isOurBrand
                               ? Image.asset(
                                   'assets/images/ebs_logo.png',
@@ -740,12 +750,12 @@ class _BrandCardState extends State<_BrandCard> {
                       ),
                       if (isOurBrand)
                         Positioned(
-                          top: 8,
-                          left: 8,
+                          top: widget.isMobile ? 5 : 8,
+                          left: widget.isMobile ? 5 : 8,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: widget.isMobile ? 6 : 8,
+                              vertical: widget.isMobile ? 2 : 3,
                             ),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
@@ -812,7 +822,7 @@ class _BrandCardState extends State<_BrandCard> {
                   ),
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 9 : 12),
+              SizedBox(height: widget.isMobile ? 6 : 12),
 
               // Brand Name
               Text(
@@ -820,13 +830,13 @@ class _BrandCardState extends State<_BrandCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.mukta(
-                  fontSize: widget.isMobile ? 13.5 : 15.5,
+                  fontSize: widget.isMobile ? 12.5 : 15.5,
                   fontWeight: FontWeight.w800,
                   color: isOurBrand ? Colors.white : const Color(0xFF111827),
-                  height: 1.2,
+                  height: 1.15,
                 ),
               ),
-              const SizedBox(height: 5),
+              SizedBox(height: widget.isMobile ? 3 : 5),
 
               // Shop Brand CTA Row
               Row(
@@ -834,9 +844,9 @@ class _BrandCardState extends State<_BrandCard> {
                 children: [
                   if (isOurBrand)
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: widget.isMobile ? 8 : 10,
+                        vertical: widget.isMobile ? 2 : 3,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -845,7 +855,7 @@ class _BrandCardState extends State<_BrandCard> {
                       child: Text(
                         'Shop Brand',
                         style: GoogleFonts.mukta(
-                          fontSize: widget.isMobile ? 11 : 12,
+                          fontSize: widget.isMobile ? 10 : 12,
                           fontWeight: FontWeight.w800,
                           color: _brandRed,
                         ),
