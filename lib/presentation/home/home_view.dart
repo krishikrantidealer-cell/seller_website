@@ -28,6 +28,7 @@ import '../widgets/farmer_favourites_section.dart';
 import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
+import '../widgets/shop_by_pest_section.dart';
 import '../widgets/partner_brands_section.dart';
 import '../widgets/shimmer_skeleton.dart';
 import '../widgets/cart_drawer.dart';
@@ -746,6 +747,58 @@ class _HomeViewState extends State<HomeView> {
                           MaterialPageRoute(
                             builder: (_) => CollectionDetailView(
                               collection: diseaseCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+            // Full-Bleed Shop by Pests Section (dynamic from `shop-by-pests` collection)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final pestCol =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('pest') ||
+                            c.name.toLowerCase().contains('pest')) &&
+                        c.subCollections.isNotEmpty,
+                    orElse: () => null,
+                  );
+                  if (pestCol == null) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: ShopByPestSection(
+                      collection: pestCol,
+                      isMobile: isMob,
+                      onSelectPest: (sub) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SubCollectionDetailView(
+                              collection: pestCol,
+                              subCollection: sub,
+                            ),
+                          ),
+                        );
+                      },
+                      onViewAllPests: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: pestCol,
                             ),
                           ),
                         );
