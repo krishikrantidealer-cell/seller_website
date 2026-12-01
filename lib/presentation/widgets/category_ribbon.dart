@@ -16,6 +16,7 @@ import '../sell_with_us/sell_with_us_view.dart';
 import 'app_product_image.dart';
 import 'category_icon_badge.dart';
 import 'main_nav_header.dart';
+import 'partner_brands_section.dart';
 
 class CategoryRibbon extends StatefulWidget {
   /// Global callback to cleanly dismiss any active category hover dropdown overlay (e.g. on page scroll).
@@ -1818,12 +1819,15 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PartnerBrandController.instance.ensureLoaded();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxH = (MediaQuery.sizeOf(context).height - 170).clamp(220.0, 440.0);
 
     return Material(
       color: Colors.transparent,
-      child: Container(
+      child: ListenableBuilder(
+        listenable: PartnerBrandController.instance,
+        builder: (context, _) => Container(
         width: screenWidth,
         constraints: BoxConstraints(maxHeight: maxH),
         decoration: BoxDecoration(
@@ -1847,8 +1851,15 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 1680),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final topBrands = brands.take(6).toList();
-                  const featuredBrand = 'EBS Essential Bio Crop Science';
+                  final sellerBrands = PartnerBrandController.instance
+                      .buildMergedBrands(
+                        ProductController.instance.products,
+                        ebsFirst: true,
+                      )
+                      .take(6)
+                      .toList();
+                  final fallbackBrands = brands.take(6).toList();
+                  const featuredBrand = 'EBS Crop Care';
                   final featuredProducts = ProductController.instance.products
                       .where(
                         (p) =>
@@ -1949,7 +1960,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                             const gap = 14.0;
                             final cardW =
                                 (gridCons.maxWidth - (gap * (cols - 1))) / cols;
-                            if (topBrands.isEmpty) {
+                            if (sellerBrands.isEmpty && fallbackBrands.isEmpty) {
                               return Text(
                                 'More sellers coming soon.',
                                 style: GoogleFonts.mukta(
@@ -1958,10 +1969,39 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                 ),
                               );
                             }
+                            if (sellerBrands.isNotEmpty) {
+                              return Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: sellerBrands.map((b) {
+                                  final initials = b.displayName
+                                      .split(RegExp(r'\s+'))
+                                      .where((w) => w.isNotEmpty)
+                                      .take(2)
+                                      .map((w) => w[0].toUpperCase())
+                                      .join();
+                                  final count = b.productCount;
+                                  return _BrandGridCard(
+                                    width: cardW,
+                                    brand: b.displayName,
+                                    initials: initials.isEmpty ? 'EB' : initials,
+                                    imageUrls: const [],
+                                    logoUrl: b.logoUrl,
+                                    isOurBrand: b.isOurBrand,
+                                    subtitle: count > 0
+                                        ? '$count ${count == 1 ? 'product' : 'products'}'
+                                        : (b.isOurBrand
+                                            ? 'Our Flagship Brand'
+                                            : 'Verified Partner'),
+                                    onTap: () => onSelectBrand(b.searchQuery),
+                                  );
+                                }).toList(),
+                              );
+                            }
                             return Wrap(
                               spacing: gap,
                               runSpacing: gap,
-                              children: topBrands.map((brand) {
+                              children: fallbackBrands.map((brand) {
                                 final count = brandCounts[brand] ?? 0;
                                 final initials = brand
                                     .split(RegExp(r'\s+'))
@@ -1974,6 +2014,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                   brand: brand,
                                   initials: initials.isEmpty ? 'EB' : initials,
                                   imageUrls: brandImages[brand] ?? const [],
+                                  isOurBrand: brand.toLowerCase().contains('ebs'),
                                   subtitle:
                                       '$count ${count == 1 ? 'product' : 'products'}',
                                   onTap: () => onSelectBrand(
@@ -2108,6 +2149,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -2117,6 +2159,8 @@ class _BrandGridCard extends StatefulWidget {
   final String brand;
   final String initials;
   final List<String> imageUrls;
+  final String? logoUrl;
+  final bool isOurBrand;
   final String subtitle;
   final VoidCallback onTap;
 
@@ -2125,6 +2169,8 @@ class _BrandGridCard extends StatefulWidget {
     required this.brand,
     required this.initials,
     required this.imageUrls,
+    this.logoUrl,
+    this.isOurBrand = false,
     required this.subtitle,
     required this.onTap,
   });
@@ -2138,6 +2184,9 @@ class _BrandGridCardState extends State<_BrandGridCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isOur = widget.isOurBrand;
+    final hasLogo = widget.logoUrl != null && widget.logoUrl!.isNotEmpty;
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -2147,17 +2196,28 @@ class _BrandGridCardState extends State<_BrandGridCard> {
         child: Container(
           width: widget.width,
           decoration: BoxDecoration(
-            color: Colors.white,
+            gradient: isOur
+                ? const LinearGradient(
+                    colors: [Color(0xFFE11D2E), Color(0xFFA81218)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            color: isOur ? null : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _hovered
-                  ? const Color(0xFFC81E1E)
-                  : const Color(0xFFEAE6DF),
+              color: isOur
+                  ? const Color(0xFFB91C1C)
+                  : (_hovered
+                      ? const Color(0xFFC81E1E)
+                      : const Color(0xFFEAE6DF)),
             ),
-            boxShadow: _hovered
+            boxShadow: _hovered || isOur
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: isOur
+                          ? const Color(0xFFC81E1E).withValues(alpha: 0.22)
+                          : Colors.black.withValues(alpha: 0.06),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -2172,49 +2232,92 @@ class _BrandGridCardState extends State<_BrandGridCard> {
               Container(
                 height: 68,
                 width: double.infinity,
-                color: const Color(0xFFF6F2EA),
+                color: isOur ? Colors.white : const Color(0xFFF8FAFC),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
+                  horizontal: 12,
+                  vertical: 8,
                 ),
-                alignment: Alignment.center,
-                child: widget.imageUrls.isNotEmpty
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: widget.imageUrls.take(3).map((url) {
-                          return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 2,
-                              ),
-                              child: AppProductImage(
-                                imageUrl: url,
-                                fit: BoxFit.contain,
-                                fallbackIcon: Icons.storefront_rounded,
-                                fallbackIconSize: 22,
-                              ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: isOur
+                          ? Image.asset(
+                              'assets/images/ebs_logo.png',
+                              fit: BoxFit.contain,
+                            )
+                          : (hasLogo
+                              ? Image.network(
+                                  widget.logoUrl!,
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                  webHtmlElementStrategy:
+                                      WebHtmlElementStrategy.prefer,
+                                  errorBuilder: (_, _, _) => Text(
+                                    widget.initials,
+                                    style: GoogleFonts.mukta(
+                                      color: const Color(0xFF1C1917),
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                )
+                              : (widget.imageUrls.isNotEmpty
+                                  ? Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children:
+                                          widget.imageUrls.take(3).map((url) {
+                                        return Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 2,
+                                            ),
+                                            child: AppProductImage(
+                                              imageUrl: url,
+                                              fit: BoxFit.contain,
+                                              fallbackIcon:
+                                                  Icons.storefront_rounded,
+                                              fallbackIconSize: 22,
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    )
+                                  : Text(
+                                      widget.initials,
+                                      style: GoogleFonts.mukta(
+                                        color: const Color(0xFF1C1917),
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ))),
+                    ),
+                    if (isOur)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFC81E1E),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'OUR BRAND',
+                            style: GoogleFonts.mukta(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: Colors.white,
                             ),
-                          );
-                        }).toList(),
-                      )
-                    : Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE5DFD5)),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          widget.initials,
-                          style: GoogleFonts.mukta(
-                            color: const Color(0xFF1C1917),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -2229,9 +2332,11 @@ class _BrandGridCardState extends State<_BrandGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.mukta(
-                        color: _hovered
-                            ? const Color(0xFFC81E1E)
-                            : const Color(0xFF1C1917),
+                        color: isOur
+                            ? Colors.white
+                            : (_hovered
+                                ? const Color(0xFFC81E1E)
+                                : const Color(0xFF1C1917)),
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         height: 1.2,
@@ -2243,7 +2348,9 @@ class _BrandGridCardState extends State<_BrandGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.mukta(
-                        color: const Color(0xFF78716C),
+                        color: isOur
+                            ? Colors.white.withValues(alpha: 0.9)
+                            : const Color(0xFF78716C),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         height: 1.2,

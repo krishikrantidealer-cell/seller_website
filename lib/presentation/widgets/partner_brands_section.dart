@@ -26,6 +26,135 @@ class PartnerBrandEntry {
   });
 }
 
+/// Shared controller that fetches and caches Seller Directory brand logos
+/// from `GET /api/v1/products/brands` for both the home carousel and nav menu.
+class PartnerBrandController extends ChangeNotifier {
+  static final PartnerBrandController instance = PartnerBrandController._();
+  PartnerBrandController._();
+
+  List<_ApiBrandRecord> _apiBrands = const [];
+  bool _isLoading = false;
+  bool _loaded = false;
+
+  Future<void> ensureLoaded() async {
+    if (_loaded || _isLoading) return;
+    _isLoading = true;
+    try {
+      final uri = Uri.parse('${AppConstants.apiBaseUrl}/products/brands');
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final decoded = jsonDecode(res.body);
+        final rawList = decoded is Map ? decoded['data'] : decoded;
+        if (rawList is List) {
+          final parsed = rawList
+              .whereType<Map>()
+              .map(
+                (m) => _ApiBrandRecord(
+                  name: (m['name'] ?? '').toString().trim(),
+                  logoUrl: (m['logoUrl'] ?? '').toString().trim(),
+                  isOurBrand: m['isOurBrand'] == true,
+                ),
+              )
+              .where((b) => b.name.isNotEmpty)
+              .toList();
+          if (parsed.isNotEmpty) {
+            _apiBrands = parsed;
+            _loaded = true;
+            notifyListeners();
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore network errors; callers handle empty list gracefully.
+    } finally {
+      _isLoading = false;
+    }
+  }
+
+  String _normalizeKey(String raw) {
+    final compact = raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (compact.contains('ebs') || compact.contains('essential bio')) {
+      return 'ebs essential bio crop science';
+    }
+    if (compact == 'bayer' ||
+        compact == 'bayer cropscience ltd' ||
+        compact == 'bayer crop science ltd') {
+      return 'bayer';
+    }
+    if (compact == 'syngenta' || compact == 'syngenta india ltd') {
+      return 'syngenta';
+    }
+    return compact;
+  }
+
+  String _preferredLabel(String raw, String key) {
+    if (key == 'ebs essential bio crop science') return 'EBS Crop Care';
+    if (key == 'syngenta') return 'Syngenta';
+    return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  List<PartnerBrandEntry> buildMergedBrands(
+    List<ProductItem> allProducts, {
+    bool ebsFirst = false,
+  }) {
+    if (_apiBrands.isEmpty) return const [];
+
+    final counts = <String, int>{};
+    final logos = <String, String>{};
+    final displayMap = <String, String>{};
+    final ourBrandKeys = <String>{};
+
+    for (final b in _apiBrands) {
+      if (b.logoUrl.isEmpty) continue;
+      final key = _normalizeKey(b.name);
+      displayMap.putIfAbsent(key, () => _preferredLabel(b.name, key));
+      logos.putIfAbsent(key, () => b.logoUrl);
+      if (b.isOurBrand || key == 'ebs essential bio crop science') {
+        ourBrandKeys.add(key);
+      }
+    }
+
+    for (final p in allProducts) {
+      final rawBrand = p.brandName.trim().isNotEmpty
+          ? p.brandName.trim()
+          : p.vendor.trim();
+      if (rawBrand.isEmpty) continue;
+      final key = _normalizeKey(rawBrand);
+      if (displayMap.containsKey(key)) {
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
+    }
+
+    final entries = displayMap.entries.map((e) {
+      final key = e.key;
+      final label = e.value;
+      final isEbs = ourBrandKeys.contains(key);
+      return PartnerBrandEntry(
+        displayName: label,
+        searchQuery: isEbs ? 'EBS' : label,
+        productCount: counts[key] ?? 0,
+        logoUrl: logos[key],
+        fallbackImageUrl: null,
+        isOurBrand: isEbs,
+      );
+    }).toList();
+
+    entries.sort((a, b) {
+      final cmp = b.productCount.compareTo(a.productCount);
+      return cmp != 0 ? cmp : a.displayName.compareTo(b.displayName);
+    });
+
+    final ebsIdx = entries.indexWhere((e) => e.isOurBrand);
+    final targetIdx = ebsFirst ? 0 : 1;
+    if (ebsIdx >= 0 && entries.length > targetIdx && ebsIdx != targetIdx) {
+      final ebs = entries.removeAt(ebsIdx);
+      entries.insert(targetIdx, ebs);
+    }
+
+    return entries;
+  }
+}
+
 /// Auto-scrolling "Explore Our Partner Brands" section with real seller logos
 /// from `GET /api/v1/products/brands` and a flagship highlighted EBS card.
 class PartnerBrandsSection extends StatefulWidget {
@@ -52,52 +181,26 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   bool _isUserInteracting = false;
   int _activeDotIndex = 0;
 
-  // Fetched from GET /api/v1/products/brands
-  List<_ApiBrandRecord> _apiBrands = const [];
-
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    _fetchSellerBrands();
+    PartnerBrandController.instance.addListener(_onBrandsUpdated);
+    PartnerBrandController.instance.ensureLoaded();
     WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
   }
 
   @override
   void dispose() {
+    PartnerBrandController.instance.removeListener(_onBrandsUpdated);
     _autoScrollTimer?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _fetchSellerBrands() async {
-    try {
-      final uri = Uri.parse('${AppConstants.apiBaseUrl}/products/brands');
-      final res = await http.get(uri).timeout(const Duration(seconds: 8));
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        final decoded = jsonDecode(res.body);
-        final rawList = decoded is Map ? decoded['data'] : decoded;
-        if (rawList is List) {
-          final parsed = rawList
-              .whereType<Map>()
-              .map(
-                (m) => _ApiBrandRecord(
-                  name: (m['name'] ?? '').toString().trim(),
-                  logoUrl: (m['logoUrl'] ?? '').toString().trim(),
-                  isOurBrand: m['isOurBrand'] == true,
-                ),
-              )
-              .where((b) => b.name.isNotEmpty)
-              .toList();
-          if (mounted && parsed.isNotEmpty) {
-            setState(() => _apiBrands = parsed);
-          }
-        }
-      }
-    } catch (_) {
-      // Fall back gracefully to catalog-derived brands if endpoint is unavailable.
-    }
+  void _onBrandsUpdated() {
+    if (mounted) setState(() {});
   }
 
   void _startAutoScroll() {
@@ -143,92 +246,8 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     );
   }
 
-  String _normalizeKey(String raw) {
-    final compact = raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (compact.contains('ebs') || compact.contains('essential bio')) {
-      return 'ebs essential bio crop science';
-    }
-    if (compact == 'bayer' ||
-        compact == 'bayer cropscience ltd' ||
-        compact == 'bayer crop science ltd') {
-      return 'bayer';
-    }
-    if (compact == 'syngenta' || compact == 'syngenta india ltd') {
-      return 'syngenta';
-    }
-    return compact;
-  }
-
-  String _preferredLabel(String raw, String key) {
-    if (key == 'ebs essential bio crop science') {
-      return 'EBS Crop Care';
-    }
-    if (key == 'syngenta') {
-      return 'Syngenta';
-    }
-    return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
-  }
-
-  List<PartnerBrandEntry> _buildMergedBrands() {
-    if (_apiBrands.isEmpty) return const [];
-
-    final counts = <String, int>{};
-    final logos = <String, String>{};
-    final displayMap = <String, String>{};
-    final ourBrandKeys = <String>{};
-
-    // 1. Only include Seller Directory entries that have a real uploaded logo
-    for (final b in _apiBrands) {
-      if (b.logoUrl.isEmpty) continue;
-      final key = _normalizeKey(b.name);
-      displayMap.putIfAbsent(key, () => _preferredLabel(b.name, key));
-      logos.putIfAbsent(key, () => b.logoUrl);
-      if (b.isOurBrand || key == 'ebs essential bio crop science') {
-        ourBrandKeys.add(key);
-      }
-    }
-
-    // 2. Count matching products from live catalog without adding extra non-seller brands
-    for (final p in widget.allProducts) {
-      final rawBrand = p.brandName.trim().isNotEmpty
-          ? p.brandName.trim()
-          : p.vendor.trim();
-      if (rawBrand.isEmpty) continue;
-      final key = _normalizeKey(rawBrand);
-      if (displayMap.containsKey(key)) {
-        counts[key] = (counts[key] ?? 0) + 1;
-      }
-    }
-
-    final entries = displayMap.entries.map((e) {
-      final key = e.key;
-      final label = e.value;
-      final isEbs = ourBrandKeys.contains(key);
-      return PartnerBrandEntry(
-        displayName: label,
-        searchQuery: isEbs ? 'EBS' : label,
-        productCount: counts[key] ?? 0,
-        logoUrl: logos[key],
-        fallbackImageUrl: null,
-        isOurBrand: isEbs,
-      );
-    }).toList();
-
-    // Sort by product count descending, then alphabetically
-    entries.sort((a, b) {
-      final cmp = b.productCount.compareTo(a.productCount);
-      return cmp != 0 ? cmp : a.displayName.compareTo(b.displayName);
-    });
-
-    // Place the single EBS ("OUR BRAND") card prominently at index 1
-    final ebsIdx = entries.indexWhere((e) => e.isOurBrand);
-    if (ebsIdx > 1 && entries.length > 2) {
-      final ebs = entries.removeAt(ebsIdx);
-      entries.insert(1, ebs);
-    }
-
-    return entries;
-  }
+  List<PartnerBrandEntry> _buildMergedBrands() =>
+      PartnerBrandController.instance.buildMergedBrands(widget.allProducts);
 
   void _showAllBrandsDialog(List<PartnerBrandEntry> brands) {
     showDialog<void>(
