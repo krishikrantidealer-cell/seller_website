@@ -226,7 +226,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     if (!_scrollController.hasClients) return;
     final max = _scrollController.position.maxScrollExtent;
     if (max <= 0) return;
-    final cardStep = widget.isMobile ? 176.0 : 252.0;
+    final cardStep = widget.isMobile ? 142.0 : 218.0;
     final brands = _buildMergedBrands();
     if (brands.isEmpty) return;
     final idx = ((_scrollController.offset / cardStep).round()) % brands.length;
@@ -307,7 +307,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                       crossAxisCount: widget.isMobile ? 2 : 3,
                       crossAxisSpacing: widget.isMobile ? 10 : 14,
                       mainAxisSpacing: widget.isMobile ? 10 : 14,
-                      childAspectRatio: widget.isMobile ? 0.88 : 0.96,
+                      childAspectRatio: widget.isMobile ? 1.25 : 1.35,
                     ),
                     itemCount: brands.length,
                     itemBuilder: (_, index) {
@@ -490,7 +490,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   onPointerUp: (_) => _isUserInteracting = false,
                   onPointerCancel: (_) => _isUserInteracting = false,
                   child: SizedBox(
-                    height: widget.isMobile ? 162 : 254,
+                    height: widget.isMobile ? 102 : 142,
                     child: Stack(
                       children: [
                         ListView.separated(
@@ -506,7 +506,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                           itemBuilder: (_, index) {
                             final brand = trackBrands[index];
                             return SizedBox(
-                              width: widget.isMobile ? 138 : 234,
+                              width: widget.isMobile ? 132 : 200,
                               child: _BrandCard(
                                 brand: brand,
                                 isMobile: widget.isMobile,
@@ -681,7 +681,7 @@ class _BrandCardState extends State<_BrandCard> {
           transform: _isHovered
               ? Matrix4.translationValues(0, -5, 0)
               : Matrix4.identity(),
-          padding: EdgeInsets.all(widget.isMobile ? 8 : 13),
+          padding: EdgeInsets.all(widget.isMobile ? 6 : 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.isMobile ? 14 : 18),
             gradient: isOurBrand
@@ -714,209 +714,85 @@ class _BrandCardState extends State<_BrandCard> {
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Elevated Logo Showcase Frame
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isOurBrand
-                          ? Colors.white.withValues(alpha: 0.25)
-                          : const Color(0xFFF1F5F9),
-                    ),
-                    boxShadow: isOurBrand
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Stack(
-                    children: [
-                      Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(widget.isMobile ? 7 : 14),
-                          child: isOurBrand
-                              ? Image.asset(
-                                  'assets/images/ebs_logo.png',
-                                  fit: BoxFit.contain,
-                                )
-                              : (displayImage != null &&
-                                      displayImage.isNotEmpty
-                                  ? Image.network(
-                                      displayImage,
-                                      fit: BoxFit.contain,
-                                      filterQuality: FilterQuality.high,
-                                      webHtmlElementStrategy:
-                                          WebHtmlElementStrategy.prefer,
-                                      errorBuilder: (_, _, _) =>
-                                          _BrandMonogram(
-                                        name: widget.brand.displayName,
-                                      ),
-                                    )
-                                  : _BrandMonogram(
-                                      name: widget.brand.displayName,
-                                    )),
-                        ),
-                      ),
-                      if (isOurBrand)
-                        Positioned(
-                          top: widget.isMobile ? 5 : 8,
-                          left: widget.isMobile ? 5 : 8,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: widget.isMobile ? 6 : 8,
-                              vertical: widget.isMobile ? 2 : 3,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFDC2626), Color(0xFF991B1B)],
-                              ),
-                              borderRadius: BorderRadius.circular(999),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _brandRed.withValues(alpha: 0.35),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
+          child: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Stack(
+              children: [
+                Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(widget.isMobile ? 10 : 16),
+                    child: isOurBrand
+                        ? Image.asset(
+                            'assets/images/ebs_logo.png',
+                            fit: BoxFit.contain,
+                          )
+                        : (displayImage != null && displayImage.isNotEmpty
+                            ? Image.network(
+                                displayImage,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.high,
+                                webHtmlElementStrategy:
+                                    WebHtmlElementStrategy.prefer,
+                                errorBuilder: (_, _, _) => _BrandMonogram(
+                                  name: widget.brand.displayName,
                                 ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome_rounded,
-                                  size: 10,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'OUR BRAND',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.7,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else if (widget.brand.productCount > 0)
-                        Positioned(
-                          top: 7,
-                          right: 7,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: const Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            child: Text(
-                              '${widget.brand.productCount}+',
-                              style: GoogleFonts.mukta(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF475569),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                              )
+                            : _BrandMonogram(
+                                name: widget.brand.displayName,
+                              )),
                   ),
                 ),
-              ),
-              SizedBox(height: widget.isMobile ? 6 : 12),
-
-              // Brand Name
-              Text(
-                widget.brand.displayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.mukta(
-                  fontSize: widget.isMobile ? 12.5 : 15.5,
-                  fontWeight: FontWeight.w800,
-                  color: isOurBrand ? Colors.white : const Color(0xFF111827),
-                  height: 1.15,
-                ),
-              ),
-              SizedBox(height: widget.isMobile ? 3 : 5),
-
-              // Shop Brand CTA Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (isOurBrand)
-                    Container(
+                if (isOurBrand)
+                  Positioned(
+                    top: widget.isMobile ? 5 : 7,
+                    left: widget.isMobile ? 5 : 7,
+                    child: Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: widget.isMobile ? 8 : 10,
-                        vertical: widget.isMobile ? 2 : 3,
+                        horizontal: widget.isMobile ? 6 : 8,
+                        vertical: widget.isMobile ? 2 : 2.5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        'Shop Brand',
-                        style: GoogleFonts.mukta(
-                          fontSize: widget.isMobile ? 10 : 12,
-                          fontWeight: FontWeight.w800,
-                          color: _brandRed,
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFDC2626), Color(0xFF991B1B)],
                         ),
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _brandRed.withValues(alpha: 0.35),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                    )
-                  else
-                    Text(
-                      'Shop Brand',
-                      style: GoogleFonts.mukta(
-                        fontSize: widget.isMobile ? 11.5 : 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: _brandRed,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 9.5,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            'OUR BRAND',
+                            style: GoogleFonts.mukta(
+                              fontSize: widget.isMobile ? 8 : 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: widget.isMobile ? 24 : 28,
-                    height: widget.isMobile ? 24 : 28,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isOurBrand
-                          ? Colors.white.withValues(alpha: _isHovered ? 0.3 : 0.2)
-                          : (_isHovered ? _brandRed : Colors.white),
-                      border: Border.all(
-                        color: isOurBrand
-                            ? Colors.white.withValues(alpha: 0.7)
-                            : (_isHovered
-                                ? _brandRed
-                                : _brandRed.withValues(alpha: 0.35)),
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 14,
-                      color: isOurBrand
-                          ? Colors.white
-                          : (_isHovered ? Colors.white : _brandRed),
                     ),
                   ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
