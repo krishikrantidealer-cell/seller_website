@@ -132,20 +132,20 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFFFFF0EE), Color(0xFFF3CAC5)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
       ),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Center Radial Glow (#FFFFFF 96%)
+          // Center Radial Glow (#FFFFFF 92%)
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                colors: [Color(0xF5FFFFFF), Color(0x00FFFFFF)],
-                center: Alignment(0, -0.04),
-                radius: 0.68,
+                colors: [Color(0xEBFFFFFF), Color(0x00FFFFFF)],
+                center: Alignment(0, -0.02),
+                radius: 0.78,
               ),
             ),
           ),

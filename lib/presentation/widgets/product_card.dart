@@ -124,8 +124,8 @@ class _ProductCardState extends State<ProductCard> {
                                 Color(0xFFFFF0EE),
                                 Color(0xFFF3CAC5),
                               ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
                             ),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
@@ -137,16 +137,16 @@ class _ProductCardState extends State<ProductCard> {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              // Center Radial Studio Glow (#FFFFFF 96% -> 0%)
+                              // Center Radial Studio Glow (#FFFFFF 92% -> 0%)
                               const DecoratedBox(
                                 decoration: BoxDecoration(
                                   gradient: RadialGradient(
                                     colors: [
-                                      Color(0xF5FFFFFF),
+                                      Color(0xEBFFFFFF),
                                       Color(0x00FFFFFF),
                                     ],
-                                    center: Alignment(0, -0.05),
-                                    radius: 0.68,
+                                    center: Alignment(0, -0.02),
+                                    radius: 0.78,
                                   ),
                                 ),
                               ),
@@ -154,12 +154,12 @@ class _ProductCardState extends State<ProductCard> {
                               Positioned(
                                 left: 0,
                                 right: 0,
-                                bottom: isCompact ? 8 : 11,
+                                bottom: isCompact ? 7 : 10,
                                 child: Center(
                                   child: FractionallySizedBox(
                                     widthFactor: 0.72,
                                     child: Container(
-                                      height: isCompact ? 14 : 18,
+                                      height: isCompact ? 13 : 17,
                                       decoration: BoxDecoration(
                                         color: const Color(0xB3FFFFFF),
                                         borderRadius: const BorderRadius.all(
@@ -183,7 +183,7 @@ class _ProductCardState extends State<ProductCard> {
                                   isCompact ? 8 : 12,
                                   isCompact ? 8 : 10,
                                   isCompact ? 8 : 12,
-                                  isCompact ? 14 : 18,
+                                  isCompact ? 11 : 14,
                                 ),
                                 child: AppProductImage(
                                   imageUrl: widget.product.imageUrl,
