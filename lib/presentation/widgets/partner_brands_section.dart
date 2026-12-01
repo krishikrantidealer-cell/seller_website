@@ -145,14 +145,16 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
 
   String _normalizeKey(String raw) {
     final compact = raw.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (compact == 'essential bio crop science' ||
-        compact == 'ebs essential bio crop science' ||
-        compact == 'ebs crop care') {
+    if (compact.contains('ebs') || compact.contains('essential bio')) {
       return 'ebs essential bio crop science';
     }
-    if (compact == 'bayer cropscience ltd' ||
+    if (compact == 'bayer' ||
+        compact == 'bayer cropscience ltd' ||
         compact == 'bayer crop science ltd') {
-      return 'bayer cropscience ltd';
+      return 'bayer';
+    }
+    if (compact == 'syngenta' || compact == 'syngenta india ltd') {
+      return 'syngenta';
     }
     return compact;
   }
@@ -161,72 +163,64 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     if (key == 'ebs essential bio crop science') {
       return 'EBS Crop Care';
     }
-    if (key == 'bayer cropscience ltd') {
-      return 'Bayer CropScience Ltd';
+    if (key == 'syngenta') {
+      return 'Syngenta';
     }
     return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   List<PartnerBrandEntry> _buildMergedBrands() {
+    if (_apiBrands.isEmpty) return const [];
+
     final counts = <String, int>{};
-    final productImages = <String, String>{};
     final logos = <String, String>{};
     final displayMap = <String, String>{};
     final ourBrandKeys = <String>{};
 
-    // 1. Seed from Seller Directory API (real uploaded brand logos!)
+    // 1. Only include Seller Directory entries that have a real uploaded logo
     for (final b in _apiBrands) {
+      if (b.logoUrl.isEmpty) continue;
       final key = _normalizeKey(b.name);
       displayMap.putIfAbsent(key, () => _preferredLabel(b.name, key));
-      if (b.logoUrl.isNotEmpty) {
-        logos[key] = b.logoUrl;
-      }
-      if (b.isOurBrand || key.contains('ebs')) {
+      logos.putIfAbsent(key, () => b.logoUrl);
+      if (b.isOurBrand || key == 'ebs essential bio crop science') {
         ourBrandKeys.add(key);
       }
     }
 
-    // 2. Merge product counts & fallback images from live catalog
+    // 2. Count matching products from live catalog without adding extra non-seller brands
     for (final p in widget.allProducts) {
       final rawBrand = p.brandName.trim().isNotEmpty
           ? p.brandName.trim()
           : p.vendor.trim();
       if (rawBrand.isEmpty) continue;
       final key = _normalizeKey(rawBrand);
-      displayMap.putIfAbsent(key, () => _preferredLabel(rawBrand, key));
-      counts[key] = (counts[key] ?? 0) + 1;
-      if (!productImages.containsKey(key) && p.imageUrl.trim().isNotEmpty) {
-        productImages[key] = p.imageUrl.trim();
-      }
-      if (key.contains('ebs')) {
-        ourBrandKeys.add(key);
+      if (displayMap.containsKey(key)) {
+        counts[key] = (counts[key] ?? 0) + 1;
       }
     }
 
     final entries = displayMap.entries.map((e) {
       final key = e.key;
       final label = e.value;
-      final isEbs = ourBrandKeys.contains(key) || label.toLowerCase().contains('ebs');
+      final isEbs = ourBrandKeys.contains(key);
       return PartnerBrandEntry(
         displayName: label,
         searchQuery: isEbs ? 'EBS' : label,
         productCount: counts[key] ?? 0,
         logoUrl: logos[key],
-        fallbackImageUrl: productImages[key],
+        fallbackImageUrl: null,
         isOurBrand: isEbs,
       );
     }).toList();
 
-    // Sort: brands with logos & higher product counts first, alphabetical tie-breaker
+    // Sort by product count descending, then alphabetically
     entries.sort((a, b) {
-      final aHasLogo = (a.logoUrl ?? '').isNotEmpty;
-      final bHasLogo = (b.logoUrl ?? '').isNotEmpty;
-      if (aHasLogo != bHasLogo) return aHasLogo ? -1 : 1;
       final cmp = b.productCount.compareTo(a.productCount);
       return cmp != 0 ? cmp : a.displayName.compareTo(b.displayName);
     });
 
-    // Place EBS ("OUR BRAND") prominently at index 1 (second slot, matching Figma)
+    // Place the single EBS ("OUR BRAND") card prominently at index 1
     final ebsIdx = entries.indexWhere((e) => e.isOurBrand);
     if (ebsIdx > 1 && entries.length > 2) {
       final ebs = entries.removeAt(ebsIdx);
