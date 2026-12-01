@@ -18,6 +18,7 @@ import '../widgets/app_product_image.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/cart_drawer.dart';
+import '../widgets/cart_toast.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/product_card.dart';
 import '../widgets/web_footer.dart';
@@ -168,23 +169,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       return;
     }
     CartController.instance.addItem(_product, _selectedVariant, 1);
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Added 1 x ${_product.title} (${_selectedVariant.label}) to cart!',
-          style: GoogleFonts.mukta(color: Colors.white, fontWeight: FontWeight.w500),
-        ),
-        backgroundColor: AppColors.primaryDarkGreen,
-        duration: const Duration(seconds: 2),
-        action: SnackBarAction(
-          label: 'VIEW CART',
-          textColor: Colors.white,
-          onPressed: () {
-            _scaffoldKey.currentState?.openEndDrawer();
-          },
-        ),
-      ),
+    CartToast.show(
+      context,
+      message: 'Added 1 x ${_product.title} (${_selectedVariant.label}) to cart!',
+      onViewCart: () => _scaffoldKey.currentState?.openEndDrawer(),
     );
   }
 
@@ -4865,34 +4853,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     );
                   },
                   onAddToCart: (p, v) {
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Row(
-                          children: [
-                            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Added ${p.title} (${v.label}) to cart',
-                                style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w500),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        action: SnackBarAction(
-                          label: 'VIEW CART',
-                          textColor: Colors.white,
-                          onPressed: () {
-                            _scaffoldKey.currentState?.openEndDrawer();
-                          },
-                        ),
-                        backgroundColor: AppColors.primaryGreen,
-                        duration: const Duration(seconds: 3),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
+                    CartToast.show(
+                      context,
+                      message: 'Added ${p.title} (${v.label}) to cart',
+                      onViewCart: () => _scaffoldKey.currentState?.openEndDrawer(),
                     );
                   },
                   onBuyNow: (p, v) {

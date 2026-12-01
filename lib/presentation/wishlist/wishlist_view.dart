@@ -6,6 +6,7 @@ import '../../data/models/cart_state.dart';
 import '../../data/models/wishlist_state.dart';
 import '../widgets/app_product_image.dart';
 import '../widgets/cart_drawer.dart';
+import '../widgets/cart_toast.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
@@ -76,30 +77,10 @@ class _WishlistViewState extends State<WishlistView> {
   void _addToCart(ProductItem product, ProductVariant variant) {
     CartController.instance.addItem(product, variant, 1);
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: AppColors.primaryDarkGreen,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Added ${product.title} (${variant.label}) to cart!',
-                style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w500),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        action: SnackBarAction(
-          label: 'VIEW CART',
-          textColor: Colors.amberAccent,
-          onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
-        ),
-      ),
+    CartToast.show(
+      context,
+      message: 'Added ${product.title} (${variant.label}) to cart!',
+      onViewCart: () => _scaffoldKey.currentState?.openEndDrawer(),
     );
   }
 

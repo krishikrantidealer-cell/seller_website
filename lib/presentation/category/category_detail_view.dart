@@ -15,6 +15,7 @@ import '../widgets/main_nav_header.dart';
 import '../widgets/category_icon_badge.dart';
 import '../widgets/category_ribbon.dart';
 import '../widgets/cart_drawer.dart';
+import '../widgets/cart_toast.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/product_card.dart';
 import '../widgets/web_footer.dart';
@@ -162,34 +163,10 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   void _onAddToCart(ProductItem product, ProductVariant variant) {
     CartController.instance.addItem(product, variant, 1);
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Added ${product.title} (${variant.label}) to cart',
-                style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w500),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        action: SnackBarAction(
-          label: 'VIEW CART',
-          textColor: Colors.white,
-          onPressed: () {
-            _scaffoldKey.currentState?.openEndDrawer();
-          },
-        ),
-        backgroundColor: AppColors.primaryGreen,
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+    CartToast.show(
+      context,
+      message: 'Added ${product.title} (${variant.label}) to cart',
+      onViewCart: () => _scaffoldKey.currentState?.openEndDrawer(),
     );
   }
 
