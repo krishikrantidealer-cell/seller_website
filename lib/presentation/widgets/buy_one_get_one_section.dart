@@ -314,6 +314,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: widget.isMobile ? MainAxisSize.min : MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Column(
@@ -404,7 +405,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
             ),
           ],
         ),
-        SizedBox(height: widget.isMobile ? 8 : 0),
+        SizedBox(height: widget.isMobile ? 4 : 0),
         // Price + Savings + CTA Button
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,10 +458,10 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                 ),
               ),
             ),
-            SizedBox(height: widget.isMobile ? 7 : 8),
+            SizedBox(height: widget.isMobile ? 5 : 8),
             SizedBox(
               width: double.infinity,
-              height: widget.isMobile ? 32 : 36,
+              height: widget.isMobile ? 30 : 36,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color:
@@ -546,19 +547,18 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
           child: widget.isMobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     AspectRatio(
                       aspectRatio: 1.08,
                       child: _buildImageFrame(),
                     ),
                     const SizedBox(height: 8),
-                    Expanded(
-                      child: _buildDetailsColumn(
-                        category: category,
-                        price: price,
-                        mrp: mrp,
-                        savings: savings,
-                      ),
+                    _buildDetailsColumn(
+                      category: category,
+                      price: price,
+                      mrp: mrp,
+                      savings: savings,
                     ),
                   ],
                 )
