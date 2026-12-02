@@ -4,10 +4,12 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/wishlist_state.dart';
+import '../cart/cart_view.dart';
 import '../widgets/app_product_image.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/cart_toast.dart';
 import '../widgets/main_nav_header.dart';
+import '../widgets/mobile_bottom_nav.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 import '../product_detail/product_detail_view.dart';
@@ -86,10 +88,13 @@ class _WishlistViewState extends State<WishlistView> {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = MediaQuery.sizeOf(context).width < 768;
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: const Color(0xFFF9FAFB),
       endDrawer: const QuickCartDrawer(),
+      bottomNavigationBar:
+          isMobile ? const MobileBottomNavBar(currentIndex: 2) : null,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -98,7 +103,16 @@ class _WishlistViewState extends State<WishlistView> {
 
             // Main navigation header
             MainNavHeader(
-              onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+              onCartTap: () {
+                if (isMobile) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CartView()),
+                  );
+                } else {
+                  _scaffoldKey.currentState?.openEndDrawer();
+                }
+              },
             ),
 
             // Main content

@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/main_nav_header.dart';
+import '../widgets/mobile_bottom_nav.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 
@@ -202,10 +203,14 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         final auth = AuthController.instance;
         final user = auth.currentUser;
 
+        final isMobile = MediaQuery.sizeOf(context).width < 768;
+
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: AppColors.background,
           endDrawer: const QuickCartDrawer(),
+          bottomNavigationBar:
+              isMobile ? const MobileBottomNavBar(currentIndex: 3) : null,
           body: Column(
             children: [
               // Sticky Header

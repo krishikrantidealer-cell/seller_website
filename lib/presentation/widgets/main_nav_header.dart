@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 
 import '../../data/models/cart_state.dart';
@@ -596,98 +598,23 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (constraints.maxWidth >= 500) ...[
-                              IconButton(
-                                icon: const Icon(Icons.local_shipping_outlined, color: AppColors.textPrimary, size: 22),
-                                tooltip: 'Track Order',
-                                padding: const EdgeInsets.all(6),
-                                constraints: const BoxConstraints(),
-                                onPressed: () {},
-                              ),
-                              const SizedBox(width: 6),
-                            ],
-                            // Mobile Wishlist Button
-                            AnimatedBuilder(
-                              animation: WishlistController.instance,
-                              builder: (context, _) {
-                                final count = WishlistController.instance.totalCount;
-                                return Tooltip(
-                                  message: count > 0 ? 'Wishlist ($count)' : 'Wishlist',
-                                  child: InkWell(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(builder: (_) => const WishlistView()),
-                                      );
-                                    },
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(4),
-                                      child: count > 0
-                                          ? Badge(
-                                              label: Text(
-                                                count.toString(),
-                                                style: GoogleFonts.mukta(fontSize: 10, fontWeight: FontWeight.bold),
-                                              ),
-                                              backgroundColor: AppColors.primaryCrimson,
-                                              child: const Icon(Icons.favorite_rounded, color: AppColors.primaryCrimson, size: 22),
-                                            )
-                                          : const Icon(Icons.favorite_border_rounded, color: AppColors.textPrimary, size: 22),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            AnimatedBuilder(
-                              animation: CartController.instance,
-                              builder: (context, _) {
-                                final count = widget.cartItemCount ?? CartController.instance.totalCount;
-                                return InkWell(
-                                  onTap: widget.onCartTap,
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(4),
-                                    child: count > 0
-                                        ? Badge(
-                                            label: Text(
-                                              count.toString(),
-                                              style: GoogleFonts.mukta(fontSize: 10, fontWeight: FontWeight.bold),
-                                            ),
-                                            backgroundColor: AppColors.primaryCrimson,
-                                            child: const Icon(Icons.shopping_cart_outlined, color: AppColors.textPrimary, size: 22),
-                                          )
-                                        : const Icon(Icons.shopping_cart_outlined, color: AppColors.textPrimary, size: 22),
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            AnimatedBuilder(
-                              animation: AuthController.instance,
-                              builder: (context, _) {
-                                final auth = AuthController.instance;
-                                if (auth.isLoggedIn) {
-                                  return _buildProfileDropdown(
-                                    context,
-                                    auth,
-                                    isMobile: true,
-                                    isCompact: constraints.maxWidth < 360,
-                                  );
-                                }
-                                return IconButton(
-                                  icon: const Icon(Icons.person_outline_rounded, color: AppColors.primaryGreen, size: 22),
-                                  tooltip: 'Login / My Account',
-                                  padding: const EdgeInsets.all(4),
-                                  constraints: const BoxConstraints(),
-                                  onPressed: () => showAuthModal(context),
-                                );
-                              },
-                            ),
-                          ],
+                        // On mobile, Home / Cart / Wishlist / Profile live in MobileBottomNavBar,
+                        // keeping the top bar clean with Menu + Logo + Support call icon.
+                        IconButton(
+                          icon: const Icon(
+                            Icons.support_agent_rounded,
+                            color: AppColors.primaryGreen,
+                            size: 22,
+                          ),
+                          tooltip: 'Call Expert Support',
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            launchUrl(
+                              Uri.parse('tel:${AppConstants.helplineNumber}'),
+                              mode: LaunchMode.externalApplication,
+                            );
+                          },
                         ),
                       ],
                     ),

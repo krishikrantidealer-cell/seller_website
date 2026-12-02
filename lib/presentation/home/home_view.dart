@@ -20,6 +20,7 @@ import '../widgets/app_product_image.dart';
 import '../widgets/category_icon_badge.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
+import '../widgets/mobile_bottom_nav.dart';
 import '../widgets/category_ribbon.dart';
 import '../widgets/hero_banner_carousel.dart';
 import '../widgets/product_card.dart';
@@ -41,6 +42,7 @@ import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/web_footer.dart';
 import '../product_detail/product_detail_view.dart';
 import '../search/search_results_view.dart';
+import '../cart/cart_view.dart';
 import '../collection/collection_detail_view.dart';
 import '../collection/recently_viewed_view.dart';
 import '../collection/sub_collection_detail_view.dart';
@@ -292,6 +294,8 @@ class _HomeViewState extends State<HomeView> {
       backgroundColor: AppColors.background,
       drawer: _buildMobileNavigationDrawer(context),
       endDrawer: const QuickCartDrawer(),
+      bottomNavigationBar:
+          isDesktop ? null : const MobileBottomNavBar(currentIndex: 0),
       body: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxHeight <= 1.0 || constraints.maxWidth <= 1.0) {
@@ -322,7 +326,14 @@ class _HomeViewState extends State<HomeView> {
                     _scaffoldKey.currentState?.openDrawer();
                   },
                   onCartTap: () {
-                    _scaffoldKey.currentState?.openEndDrawer();
+                    if (!isDesktop) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CartView()),
+                      );
+                    } else {
+                      _scaffoldKey.currentState?.openEndDrawer();
+                    }
                   },
                 ),
 

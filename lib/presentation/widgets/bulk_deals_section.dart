@@ -183,36 +183,111 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
           ),
           if (i + 2 < items.length) const SizedBox(height: 10),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFF6D5D2)),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFF3D5D3)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+                color: Colors.black.withValues(alpha: 0.035),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildPlanningBox(),
-              const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _buildCallUsButton()),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFDF2F2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.request_quote_outlined,
+                      size: 18,
+                      color: _brandRed,
+                    ),
+                  ),
                   const SizedBox(width: 10),
-                  _buildExploreButton(compact: true),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Need Bulk Pricing?',
+                          style: GoogleFonts.mukta(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF111827),
+                            height: 1.15,
+                          ),
+                        ),
+                        Text(
+                          'Share product, qty & PIN on call',
+                          style: GoogleFonts.mukta(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF64748B),
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _launchExternal('tel:+919098544263'),
+                    icon: const Icon(Icons.call_outlined, size: 14),
+                    label: Text(
+                      'Call Us',
+                      style: GoogleFonts.mukta(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _brandRed,
+                      side: const BorderSide(color: _brandRed),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(0, 34),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
-              _buildFootnote(),
+              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Custom quotes for larger quantities',
+                      style: GoogleFonts.mukta(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF64748B),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildExploreButton(compact: true),
+                ],
+              ),
             ],
           ),
         ),
