@@ -320,42 +320,51 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   }
 
   Widget _buildBreadcrumb(BuildContext context) {
+    final hideBack = widget.embeddedInShell;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          InkWell(
-            onTap: () => Navigator.pop(context),
-            borderRadius: BorderRadius.circular(6),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textPrimary),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Back',
-                    style: GoogleFonts.mukta(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+          if (!hideBack) ...[
+            InkWell(
+              onTap: () => Navigator.pop(context),
+              borderRadius: BorderRadius.circular(6),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textPrimary),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Back',
+                      style: GoogleFonts.mukta(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Text('/', style: GoogleFonts.mukta(color: AppColors.textMuted, fontSize: 13)),
-          const SizedBox(width: 10),
+            const SizedBox(width: 10),
+            Text('/', style: GoogleFonts.mukta(color: AppColors.textMuted, fontSize: 13)),
+            const SizedBox(width: 10),
+          ],
           InkWell(
-            onTap: () => Navigator.pop(context),
+            onTap: () {
+              if (widget.embeddedInShell) {
+                MainShellController.instance.selectTab(0);
+              } else {
+                Navigator.pop(context);
+              }
+            },
             child: Text(
               'Home',
               style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textSecondary),

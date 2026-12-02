@@ -167,34 +167,45 @@ class _WishlistViewState extends State<WishlistView> {
     );
   }
 
+  void _goHome(BuildContext context) {
+    if (widget.embeddedInShell) {
+      MainShellController.instance.selectTab(0);
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
   Widget _buildBreadcrumbs(BuildContext context) {
+    final hideBack = widget.embeddedInShell;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          InkWell(
-            onTap: () => Navigator.pop(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryGreen),
-                const SizedBox(width: 4),
-                Text(
-                  'Back',
-                  style: GoogleFonts.mukta(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryGreen,
+          if (!hideBack) ...[
+            InkWell(
+              onTap: () => Navigator.pop(context),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryGreen),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Back',
+                    style: GoogleFonts.mukta(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryGreen,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.textMuted),
-          const SizedBox(width: 8),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.textMuted),
+            const SizedBox(width: 8),
+          ],
           InkWell(
-            onTap: () => Navigator.pop(context),
+            onTap: () => _goHome(context),
             child: Text(
               'Home',
               style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
@@ -345,7 +356,7 @@ class _WishlistViewState extends State<WishlistView> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => _goHome(context),
               icon: const Icon(Icons.storefront_rounded, size: 18),
               label: Text(
                 'Explore Store',
