@@ -272,7 +272,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                   const Icon(Icons.lock_rounded, size: 12, color: Color(0xFF2563EB)),
                   const SizedBox(width: 4),
                   Text(
-                    'Razorpay & Shiprocket Protected',
+                    'Razorpay & Velocity Protected',
                     style: GoogleFonts.mukta(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -404,7 +404,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                       ),
                     ),
                     Text(
-                      'Where should Shiprocket couriers deliver your farm inputs?',
+                      'Where should Velocity couriers deliver your farm inputs?',
                       style: GoogleFonts.mukta(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -571,7 +571,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                   Expanded(
                     child: Text(
                       _serviceabilityResult!.serviceable
-                          ? 'Courier Available: ${_serviceabilityResult!.courierName} • Delivery in ${_serviceabilityResult!.estimatedDeliveryDays} days (Shiprocket Verified)'
+                          ? 'Courier Available: ${_serviceabilityResult!.courierName} • Delivery in ${_serviceabilityResult!.estimatedDeliveryDays} days (Velocity Verified)'
                           : 'Pincode not reachable by standard couriers',
                       style: GoogleFonts.mukta(
                         fontSize: 12,
@@ -1027,7 +1027,7 @@ class _CheckoutViewState extends State<CheckoutView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text('Express Logistics (Shiprocket)', style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textSecondary))),
+              Expanded(child: Text('Express Logistics (Velocity)', style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textSecondary))),
               Text('FREE', style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryGreen)),
             ],
           ),
@@ -1206,7 +1206,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Thank you for trusting EBS Essential BioCrop Science. Your order has been registered and dispatched to Shiprocket for rapid express shipping to your farm.',
+                    'Thank you for trusting EBS Essential BioCrop Science. Your order has been registered and dispatched to Velocity for rapid express shipping to your farm.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.mukta(
                       fontSize: 13,
@@ -1238,7 +1238,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                         ],
                         if (firstOrder.awbCode != null) ...[
                           const Divider(height: 16),
-                          _buildSuccessRow('Shiprocket AWB', firstOrder.awbCode!),
+                          _buildSuccessRow('Velocity AWB', firstOrder.awbCode!),
                         ],
                       ],
                     ),
@@ -1259,7 +1259,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                             },
                             icon: const Icon(Icons.local_shipping_outlined, size: 16),
                             label: Text(
-                              'Track on Shiprocket',
+                              'Track on Velocity',
                               style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700),
                             ),
                             style: OutlinedButton.styleFrom(

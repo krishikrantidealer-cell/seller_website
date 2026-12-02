@@ -293,7 +293,7 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'View All Categories',
+                          widget.isMobile ? 'View All' : 'View All Categories',
                           style: GoogleFonts.mukta(
                             fontSize: widget.isMobile ? 12 : 13,
                             fontWeight: FontWeight.w700,
@@ -327,28 +327,54 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 960;
             if (!isWide) {
+              final gridItems = visibleOthers.length.isOdd
+                  ? visibleOthers.take(visibleOthers.length - 1).toList()
+                  : visibleOthers;
+              final trailingWide =
+                  visibleOthers.length.isOdd ? visibleOthers.last : null;
+
               return Column(
                 children: [
                   _staggeredReveal(
                     index: 1,
-                    child: _buildFeaturedCard(featured, height: 340),
+                    child: _buildMobileFeaturedCard(featured),
                   ),
-                  if (visibleOthers.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    ...visibleOthers.asMap().entries.map((entry) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _staggeredReveal(
-                          index: entry.key + 2,
-                          child: _buildSubCard(
-                            entry.value,
-                            gradient:
-                                _cardGradients[entry.key % _cardGradients.length],
-                            height: 150,
+                  if (gridItems.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    for (int i = 0; i < gridItems.length; i += 2) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _staggeredReveal(
+                              index: i + 2,
+                              child: _buildMobileGridCard(gridItems[i]),
+                            ),
                           ),
-                        ),
-                      );
-                    }),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: i + 1 < gridItems.length
+                                ? _staggeredReveal(
+                                    index: i + 3,
+                                    child:
+                                        _buildMobileGridCard(gridItems[i + 1]),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                  if (trailingWide != null) ...[
+                    const SizedBox(height: 10),
+                    _staggeredReveal(
+                      index: visibleOthers.length + 2,
+                      child: _buildSubCard(
+                        trailingWide,
+                        gradient: const [Colors.white, Colors.white],
+                        height: 118,
+                      ),
+                    ),
                   ],
                 ],
               );
@@ -852,6 +878,269 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
                               color: Color(0xFF78716C),
                             ),
                     ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileFeaturedCard(_SubcategoryEntry entry) {
+    final g = entry.group;
+    final assetPath = _resolveCategoryAsset(g.name, g.slug);
+    final imgs = entry.products
+        .map((p) => p.imageUrl.trim())
+        .where((u) => u.isNotEmpty)
+        .take(2)
+        .toList();
+
+    return _AnimatedBentoCard(
+      height: 162,
+      borderRadius: 16,
+      padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+      gradientColors: const [Colors.white, Colors.white],
+      defaultBorderColor: const Color(0xFFE5E7EB),
+      hoverBorderColor: _brandRed.withValues(alpha: 0.35),
+      onTap: () => widget.onSelectSubcategory(entry.parent.id, g.name),
+      builder: (isHovered) => Row(
+        children: [
+          Expanded(
+            flex: 11,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: _brandRed.withValues(alpha: 0.18),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: _brandRed,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'FEATURED',
+                            style: GoogleFonts.mukta(
+                              color: _brandRed,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      g.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.mukta(
+                        color: const Color(0xFF111827),
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      entry.products.isNotEmpty
+                          ? '${entry.parent.name} • ${entry.products.length} Products'
+                          : entry.parent.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.mukta(
+                        color: const Color(0xFF6B7280),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _brandRed,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Explore',
+                        style: GoogleFonts.mukta(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 9,
+            child: assetPath != null
+                ? Center(
+                    child: Transform.scale(
+                      scale: 1.12,
+                      child: Image.asset(
+                        assetPath,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  )
+                : imgs.isNotEmpty
+                    ? AppProductImage(
+                        imageUrl: imgs.first,
+                        fit: BoxFit.contain,
+                        fallbackIcon: Icons.agriculture_rounded,
+                        fallbackIconSize: 32,
+                      )
+                    : const Icon(
+                        Icons.agriculture_rounded,
+                        size: 48,
+                        color: Color(0xFF9CA3AF),
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileGridCard(_SubcategoryEntry entry) {
+    final g = entry.group;
+    final assetPath = _resolveCategoryAsset(g.name, g.slug);
+    final imgs = entry.products
+        .map((p) => p.imageUrl.trim())
+        .where((u) => u.isNotEmpty)
+        .take(1)
+        .toList();
+
+    return _AnimatedBentoCard(
+      height: 176,
+      borderRadius: 14,
+      padding: EdgeInsets.zero,
+      gradientColors: const [Colors.white, Colors.white],
+      defaultBorderColor: const Color(0xFFE5E7EB),
+      hoverBorderColor: _brandRed.withValues(alpha: 0.35),
+      onTap: () => widget.onSelectSubcategory(entry.parent.id, g.name),
+      builder: (isHovered) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: assetPath != null
+                  ? Center(
+                      child: Transform.scale(
+                        scale: 1.12,
+                        child: Image.asset(
+                          assetPath,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    )
+                  : imgs.isNotEmpty
+                      ? Center(
+                          child: AppProductImage(
+                            imageUrl: imgs.first,
+                            fit: BoxFit.contain,
+                            fallbackIcon: Icons.agriculture_rounded,
+                            fallbackIconSize: 28,
+                          ),
+                        )
+                      : const Center(
+                          child: Icon(
+                            Icons.agriculture_rounded,
+                            size: 36,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                        ),
+            ),
+          ),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFF3F4F6)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        g.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          color: const Color(0xFF111827),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        entry.products.isNotEmpty
+                            ? '${entry.products.length} Products'
+                            : entry.parent.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          color: const Color(0xFF6B7280),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFEF2F2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 13,
+                    color: _brandRed,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
