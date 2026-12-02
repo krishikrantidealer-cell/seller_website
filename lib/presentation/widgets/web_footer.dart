@@ -131,7 +131,7 @@ class WebFooter extends StatelessWidget {
         runSpacing: 10,
         children: [
           Text(
-            '© 2026 ${AppConstants.appName}. All rights reserved.',
+            '© 2026 Essential Bio Crop Science. All rights reserved.',
             style: GoogleFonts.mukta(color: _mutedText, fontSize: 12),
           ),
           Wrap(
@@ -514,22 +514,6 @@ class WebFooter extends StatelessWidget {
                 await launchUrl(uri);
               } catch (_) {}
             },
-          ),
-          const SizedBox(height: 12),
-          _contactTile(
-            iconBg: const Color(0xFF2F2B29),
-            icon: const Icon(Icons.location_on_outlined,
-                color: Color(0xFFD1D5DB), size: 15),
-            label: 'Registered address',
-            value: 'EBS Essential BioCrop Science, India',
-          ),
-          const SizedBox(height: 12),
-          _contactTile(
-            iconBg: const Color(0xFF2F2B29),
-            icon: const Icon(Icons.access_time_rounded,
-                color: Color(0xFFD1D5DB), size: 15),
-            label: 'Business hours',
-            value: 'Mon – Sat, 9:00 AM – 7:00 PM',
           ),
         ],
       ),
