@@ -114,28 +114,14 @@ class _AppProductImageState extends State<AppProductImage> {
       );
     }
 
-    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 2.0);
-    final int? memCacheWidth = (widget.width != null &&
-            widget.width!.isFinite &&
-            widget.width! > 0)
-        ? (widget.width! * dpr).round()
-        : null;
-    final int? memCacheHeight = (widget.height != null &&
-            widget.height!.isFinite &&
-            widget.height! > 0)
-        ? (widget.height! * dpr).round()
-        : null;
-
     Widget img = Image.network(
       activeUrl,
       key: ValueKey(activeUrl),
       width: widget.width,
       height: widget.height,
       fit: widget.fit,
-      cacheWidth: memCacheWidth,
-      cacheHeight: memCacheHeight,
       gaplessPlayback: true,
-      filterQuality: FilterQuality.low,
+      filterQuality: FilterQuality.medium,
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded || frame != null) {

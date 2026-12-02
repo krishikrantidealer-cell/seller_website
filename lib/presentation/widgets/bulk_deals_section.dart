@@ -265,13 +265,13 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
               title: 'Selected Products',
               subtitle: 'Handpicked products for bulk orders',
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 22),
             _buildBenefitRow(
               icon: Icons.local_offer_outlined,
               title: 'Special Bulk Pricing',
               subtitle: 'Exclusive offers on larger quantities',
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 22),
             _buildBenefitRow(
               icon: Icons.support_agent_rounded,
               title: 'Team Assistance',
@@ -299,15 +299,15 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
     return Row(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             color: const Color(0xFFFDF2F2),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, size: 17, color: _brandRed),
+          child: Icon(icon, size: 21, color: _brandRed),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,19 +315,20 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
               Text(
                 title,
                 style: GoogleFonts.mukta(
-                  fontSize: 13.5,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w800,
                   color: const Color(0xFF111827),
                   height: 1.15,
                 ),
               ),
+              const SizedBox(height: 2),
               Text(
                 subtitle,
                 style: GoogleFonts.mukta(
-                  fontSize: 12,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF64748B),
-                  height: 1.2,
+                  height: 1.25,
                 ),
               ),
             ],

@@ -70,9 +70,7 @@ class SellerWebsiteApp extends StatelessWidget {
                   builder: (context) => Stack(
                     children: [
                       if (child != null) child,
-                      const RepaintBoundary(
-                        child: FloatingWhatsAppButton(),
-                      ),
+                      const FloatingWhatsAppButton(),
                     ],
                   ),
                 ),

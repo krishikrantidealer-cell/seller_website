@@ -104,7 +104,8 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton>
     return Positioned(
       bottom: bottomPadding,
       right: rightPadding,
-      child: Material(
+      child: RepaintBoundary(
+        child: Material(
         type: MaterialType.transparency,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
@@ -263,7 +264,8 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton>
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 }
 
