@@ -39,6 +39,7 @@ import '../widgets/cart_toast.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/web_footer.dart';
 import '../product_detail/product_detail_view.dart';
+import '../search/search_results_view.dart';
 import '../collection/collection_detail_view.dart';
 import '../collection/sub_collection_detail_view.dart';
 import '../category/category_detail_view.dart';
@@ -119,14 +120,19 @@ class _HomeViewState extends State<HomeView> {
   void _onGlobalSearchChanged() {
     if (!mounted) return;
     final next = MainNavHeader.globalSearchNotifier.value.trim();
-    if (_searchFilter == next) return;
-    setState(() {
-      _searchFilter = next;
+    if (next.isEmpty) {
       if (_searchFilter.isNotEmpty) {
-        _selectedCollectionId = null;
-        _selectedSubCollectionId = null;
+        setState(() => _searchFilter = '');
       }
-    });
+      return;
+    }
+    MainNavHeader.globalSearchNotifier.value = '';
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SearchResultsView(initialQuery: next),
+      ),
+    );
   }
 
   void _onCatalogUpdated() {
@@ -315,17 +321,6 @@ class _HomeViewState extends State<HomeView> {
                   },
                   onCartTap: () {
                     _scaffoldKey.currentState?.openEndDrawer();
-                  },
-                  searchQuery: _searchFilter,
-                  onSearch: (query) {
-                    MainNavHeader.globalSearchNotifier.value = query.trim();
-                    setState(() {
-                      _searchFilter = query.trim();
-                      if (_searchFilter.isNotEmpty) {
-                        _selectedCollectionId = null;
-                        _selectedSubCollectionId = null;
-                      }
-                    });
                   },
                 ),
 
