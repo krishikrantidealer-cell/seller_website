@@ -193,9 +193,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     _scrollController.addListener(_onScroll);
     PartnerBrandController.instance.addListener(_onBrandsUpdated);
     PartnerBrandController.instance.ensureLoaded();
-    if (!widget.isMobile) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
   }
 
   @override
@@ -224,7 +222,6 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   }
 
   void _startAutoScroll() {
-    if (widget.isMobile) return;
     _autoScrollTimer?.cancel();
     _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 30), (_) {
       if (!mounted || _isUserInteracting || !_scrollController.hasClients) {

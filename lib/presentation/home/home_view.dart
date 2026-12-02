@@ -811,6 +811,26 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
+            // Full-Bleed Explore Our Partner Brands Section (auto-scrolling, EBS highlighted)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty &&
+                allProducts.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,
+                ),
+                child: PartnerBrandsSection(
+                  allProducts: allProducts,
+                  isMobile: MediaQuery.of(context).size.width < 600,
+                  onSelectBrand: (brandQuery) {
+                    MainNavHeader.globalSearchNotifier.value = brandQuery;
+                  },
+                ),
+              ),
+
             // Full-Bleed Bulk Deals Section (dynamic from `bulk-deals` collection)
             if (!isCatalogLoading &&
                 !isCatalogError &&
@@ -1062,26 +1082,6 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            // Full-Bleed Explore Our Partner Brands Section (auto-scrolling, EBS highlighted)
-            if (!isCatalogLoading &&
-                !isCatalogError &&
-                _selectedCategory == 'all' &&
-                _selectedCollectionId == null &&
-                _searchFilter.isEmpty &&
-                allProducts.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,
-                ),
-                child: PartnerBrandsSection(
-                  allProducts: allProducts,
-                  isMobile: MediaQuery.of(context).size.width < 600,
-                  onSelectBrand: (brandQuery) {
-                    MainNavHeader.globalSearchNotifier.value = brandQuery;
-                  },
-                ),
-              ),
-
             LayoutBuilder(
               builder: (context, constraints) {
                 final isMobile = constraints.maxWidth < 600;
@@ -1206,8 +1206,20 @@ class _HomeViewState extends State<HomeView> {
     BoxConstraints constraints,
   ) {
     final List<Widget> sections = [];
+    final orderedCategories = List<CategoryItem>.from(categories)
+      ..sort((a, b) {
+        int rank(CategoryItem c) {
+          final n = c.name.trim().toLowerCase();
+          if (n.contains('crop protection')) return 0;
+          if (n.contains('crop nutrition') || n.contains('crop nutrient')) {
+            return 1;
+          }
+          return 2;
+        }
+        return rank(a).compareTo(rank(b));
+      });
 
-    for (final category in categories) {
+    for (final category in orderedCategories) {
       final categoryProducts = _getProductsForLevel0Category(category, allProducts);
       // Hide categories that have no products on the home screen
       if (categoryProducts.isEmpty) {
