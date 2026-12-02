@@ -5,12 +5,14 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/main_nav_header.dart';
-import '../widgets/mobile_bottom_nav.dart';
+import '../shell/main_shell_view.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 
 class FarmerProfileView extends StatefulWidget {
-  const FarmerProfileView({super.key});
+  final bool embeddedInShell;
+
+  const FarmerProfileView({super.key, this.embeddedInShell = false});
 
   @override
   State<FarmerProfileView> createState() => _FarmerProfileViewState();
@@ -209,8 +211,6 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
           key: _scaffoldKey,
           backgroundColor: AppColors.background,
           endDrawer: const QuickCartDrawer(),
-          bottomNavigationBar:
-              isMobile ? const MobileBottomNavBar(currentIndex: 3) : null,
           body: Column(
             children: [
               // Sticky Header
@@ -229,7 +229,13 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   children: [
                     const TopInfoBar(),
                     MainNavHeader(
-                      onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                      onCartTap: () {
+                        if (isMobile && widget.embeddedInShell) {
+                          MainShellController.instance.selectTab(1);
+                        } else {
+                          _scaffoldKey.currentState?.openEndDrawer();
+                        }
+                      },
                     ),
                   ],
                 ),

@@ -9,14 +9,16 @@ import '../widgets/app_product_image.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/cart_toast.dart';
 import '../widgets/main_nav_header.dart';
-import '../widgets/mobile_bottom_nav.dart';
+import '../shell/main_shell_view.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 import '../product_detail/product_detail_view.dart';
 
 /// Screen displaying farmer's saved / liked wishlist products with quick add-to-cart.
 class WishlistView extends StatefulWidget {
-  const WishlistView({super.key});
+  final bool embeddedInShell;
+
+  const WishlistView({super.key, this.embeddedInShell = false});
 
   @override
   State<WishlistView> createState() => _WishlistViewState();
@@ -76,25 +78,38 @@ class _WishlistViewState extends State<WishlistView> {
     );
   }
 
+  void _openCart() {
+    final isMobile = MediaQuery.sizeOf(context).width < 768;
+    if (isMobile) {
+      if (widget.embeddedInShell) {
+        MainShellController.instance.selectTab(1);
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CartView()),
+        );
+      }
+    } else {
+      _scaffoldKey.currentState?.openEndDrawer();
+    }
+  }
+
   void _addToCart(ProductItem product, ProductVariant variant) {
     CartController.instance.addItem(product, variant, 1);
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     CartToast.show(
       context,
       message: 'Added ${product.title} (${variant.label}) to cart!',
-      onViewCart: () => _scaffoldKey.currentState?.openEndDrawer(),
+      onViewCart: _openCart,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.sizeOf(context).width < 768;
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: const Color(0xFFF9FAFB),
       endDrawer: const QuickCartDrawer(),
-      bottomNavigationBar:
-          isMobile ? const MobileBottomNavBar(currentIndex: 2) : null,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -103,16 +118,7 @@ class _WishlistViewState extends State<WishlistView> {
 
             // Main navigation header
             MainNavHeader(
-              onCartTap: () {
-                if (isMobile) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CartView()),
-                  );
-                } else {
-                  _scaffoldKey.currentState?.openEndDrawer();
-                }
-              },
+              onCartTap: _openCart,
             ),
 
             // Main content

@@ -17,6 +17,7 @@ import '../profile/farmer_profile_view.dart';
 import '../orders/my_orders_view.dart';
 import '../product_detail/product_detail_view.dart';
 import '../search/search_results_view.dart';
+import '../shell/main_shell_view.dart';
 import '../technical/technical_search_view.dart';
 import '../wishlist/wishlist_view.dart';
 
@@ -1031,6 +1032,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
       child: InkWell(
         onTap: () {
           _clearSearch();
+          MainShellController.instance.selectTab(0);
           Navigator.of(context).popUntil((route) => route.isFirst);
         },
         borderRadius: BorderRadius.circular(8),

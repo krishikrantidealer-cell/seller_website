@@ -20,7 +20,7 @@ import '../widgets/app_product_image.dart';
 import '../widgets/category_icon_badge.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
-import '../widgets/mobile_bottom_nav.dart';
+import '../shell/main_shell_view.dart';
 import '../widgets/category_ribbon.dart';
 import '../widgets/hero_banner_carousel.dart';
 import '../widgets/product_card.dart';
@@ -50,7 +50,9 @@ import '../category/category_detail_view.dart';
 import '../orders/my_orders_view.dart';
 
 class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+  final bool embeddedInShell;
+
+  const HomeView({super.key, this.embeddedInShell = false});
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -238,16 +240,32 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
+  void _openCart() {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 768;
+    if (!isDesktop) {
+      if (widget.embeddedInShell) {
+        MainShellController.instance.selectTab(1);
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CartView()),
+        );
+      }
+    } else {
+      _scaffoldKey.currentState?.openEndDrawer();
+    }
+  }
+
   void _onAddToCart(ProductItem product, ProductVariant variant) {
     CartToast.show(
       context,
       message: 'Added ${product.title} (${variant.label}) to cart',
-      onViewCart: () => _scaffoldKey.currentState?.openEndDrawer(),
+      onViewCart: _openCart,
     );
   }
 
   void _onBuyNow(ProductItem product, ProductVariant variant) {
-    _scaffoldKey.currentState?.openEndDrawer();
+    _openCart();
   }
 
   @override
@@ -294,8 +312,6 @@ class _HomeViewState extends State<HomeView> {
       backgroundColor: AppColors.background,
       drawer: _buildMobileNavigationDrawer(context),
       endDrawer: const QuickCartDrawer(),
-      bottomNavigationBar:
-          isDesktop ? null : const MobileBottomNavBar(currentIndex: 0),
       body: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxHeight <= 1.0 || constraints.maxWidth <= 1.0) {
@@ -325,16 +341,7 @@ class _HomeViewState extends State<HomeView> {
                   onMenuTap: () {
                     _scaffoldKey.currentState?.openDrawer();
                   },
-                  onCartTap: () {
-                    if (!isDesktop) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const CartView()),
-                      );
-                    } else {
-                      _scaffoldKey.currentState?.openEndDrawer();
-                    }
-                  },
+                  onCartTap: _openCart,
                 ),
 
                 // Category Ribbon with Dropdowns (Desktop only - on mobile, single clean header with hamburger drawer is used)

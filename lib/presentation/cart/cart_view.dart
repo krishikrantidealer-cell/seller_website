@@ -5,12 +5,14 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
 import '../orders/my_orders_view.dart';
+import '../shell/main_shell_view.dart';
 import '../widgets/app_product_image.dart';
-import '../widgets/mobile_bottom_nav.dart';
 
 /// Full-page Shopping Cart screen (used on mobile bottom nav and direct Cart navigation).
 class CartView extends StatelessWidget {
-  const CartView({super.key});
+  final bool embeddedInShell;
+
+  const CartView({super.key, this.embeddedInShell = false});
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +30,17 @@ class CartView extends StatelessWidget {
             elevation: 0,
             scrolledUnderElevation: 1,
             surfaceTintColor: Colors.white,
-            leading: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: AppColors.textPrimary,
-              ),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-            titleSpacing: 0,
+            automaticallyImplyLeading: false,
+            leading: embeddedInShell
+                ? null
+                : IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textPrimary,
+                    ),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+            titleSpacing: embeddedInShell ? 16 : 0,
             title: Row(
               children: [
                 const Icon(
@@ -93,9 +98,6 @@ class CartView extends StatelessWidget {
               child: Divider(height: 1, color: AppColors.border),
             ),
           ),
-          bottomNavigationBar: isMobile
-              ? const MobileBottomNavBar(currentIndex: 1)
-              : null,
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 960),
@@ -376,8 +378,13 @@ class CartView extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () =>
-                  Navigator.of(context).popUntil((r) => r.isFirst),
+              onPressed: () {
+                if (embeddedInShell) {
+                  MainShellController.instance.selectTab(0);
+                } else {
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryGreen,
                 foregroundColor: Colors.white,

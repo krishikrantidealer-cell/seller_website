@@ -3,19 +3,17 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/wishlist_state.dart';
-import 'auth_modal.dart';
-import '../cart/cart_view.dart';
-import '../profile/farmer_profile_view.dart';
-import '../wishlist/wishlist_view.dart';
 
-/// Persistent mobile bottom navigation bar with 4 tabs:
+/// Fixed mobile bottom navigation bar with 4 tabs:
 /// 0: Home, 1: Cart, 2: Wishlist, 3: Profile.
 class MobileBottomNavBar extends StatelessWidget {
   final int currentIndex;
+  final ValueChanged<int> onSelectTab;
 
   const MobileBottomNavBar({
     super.key,
     required this.currentIndex,
+    required this.onSelectTab,
   });
 
   @override
@@ -53,10 +51,7 @@ class MobileBottomNavBar extends StatelessWidget {
                     activeIcon: Icons.home_rounded,
                     label: 'Home',
                     isSelected: currentIndex == 0,
-                    onTap: () {
-                      if (currentIndex == 0) return;
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                    },
+                    onTap: () => onSelectTab(0),
                   ),
                   _NavTabItem(
                     icon: Icons.shopping_cart_outlined,
@@ -64,12 +59,7 @@ class MobileBottomNavBar extends StatelessWidget {
                     label: 'Cart',
                     badgeCount: cartCount,
                     isSelected: currentIndex == 1,
-                    onTap: () {
-                      if (currentIndex == 1) return;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const CartView()),
-                      );
-                    },
+                    onTap: () => onSelectTab(1),
                   ),
                   _NavTabItem(
                     icon: Icons.favorite_border_rounded,
@@ -77,30 +67,14 @@ class MobileBottomNavBar extends StatelessWidget {
                     label: 'Wishlist',
                     badgeCount: wishlistCount,
                     isSelected: currentIndex == 2,
-                    onTap: () {
-                      if (currentIndex == 2) return;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const WishlistView()),
-                      );
-                    },
+                    onTap: () => onSelectTab(2),
                   ),
                   _NavTabItem(
                     icon: Icons.person_outline_rounded,
                     activeIcon: Icons.person_rounded,
                     label: 'Profile',
                     isSelected: currentIndex == 3,
-                    onTap: () {
-                      if (currentIndex == 3) return;
-                      if (AuthController.instance.isLoggedIn) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const FarmerProfileView(),
-                          ),
-                        );
-                      } else {
-                        showAuthModal(context);
-                      }
-                    },
+                    onTap: () => onSelectTab(3),
                   ),
                 ],
               ),
