@@ -534,11 +534,13 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    _ViewAllBrandsButton(
-                      isMobile: widget.isMobile,
-                      onTap: () => _showAllBrandsDialog(brands),
-                    ),
+                    if (!widget.isMobile) ...[
+                      const SizedBox(width: 12),
+                      _ViewAllBrandsButton(
+                        isMobile: widget.isMobile,
+                        onTap: () => _showAllBrandsDialog(brands),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -684,6 +686,15 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   ],
                 ),
               ),
+              if (widget.isMobile) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: _ViewAllBrandsButton(
+                    isMobile: true,
+                    onTap: () => _showAllBrandsDialog(brands),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -1228,6 +1228,47 @@ class _HomeViewState extends State<HomeView> {
               ),
               SizedBox(height: isMobile ? 10 : 14),
               _buildProductGrid(categoryProducts, constraints, maxItems: 6),
+              if (isMobile) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: InkWell(
+                    onTap: () => _openCategoryDetail(category.id, null),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: const Color(0xFFC81E1E).withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'View All',
+                            style: GoogleFonts.mukta(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFC81E1E),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
+                            color: Color(0xFFC81E1E),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -1321,41 +1362,43 @@ class _HomeViewState extends State<HomeView> {
             ],
           ),
         ),
-        const SizedBox(width: 12),
-        InkWell(
-          onTap: onViewAll,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 10 : 14,
-              vertical: isMobile ? 6 : 7,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: brandRed.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'View All',
-                  style: GoogleFonts.mukta(
-                    fontSize: isMobile ? 12 : 13,
-                    fontWeight: FontWeight.w700,
+        if (!isMobile) ...[
+          const SizedBox(width: 12),
+          InkWell(
+            onTap: onViewAll,
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 7,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: brandRed.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'View All',
+                    style: GoogleFonts.mukta(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: brandRed,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 15,
                     color: brandRed,
                   ),
-                ),
-                const SizedBox(width: 5),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 15,
-                  color: brandRed,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -1958,6 +2001,55 @@ class _HomeViewState extends State<HomeView> {
                             buildSubCircleTile(visibleSubs[index]),
                       );
                     },
+                  ),
+                ],
+                if (isMobile) ...[
+                  const SizedBox(height: 14),
+                  Center(
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                CollectionDetailView(collection: col),
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: const Color(0xFFC81E1E).withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'View All',
+                              style: GoogleFonts.mukta(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFFC81E1E),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 15,
+                              color: Color(0xFFC81E1E),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ],

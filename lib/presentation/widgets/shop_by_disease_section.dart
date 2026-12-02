@@ -200,62 +200,63 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    onEnter: (e) {
-                      if (!widget.isMobile &&
-                          e.kind == PointerDeviceKind.mouse) {
-                        setState(() => _isViewAllHovered = true);
-                      }
-                    },
-                    onExit: (_) {
-                      if (_isViewAllHovered) {
-                        setState(() => _isViewAllHovered = false);
-                      }
-                    },
-                    child: GestureDetector(
-                      onTap: widget.onViewAllProblems,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: widget.isMobile ? 10 : 16,
-                          vertical: widget.isMobile ? 5 : 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _isViewAllHovered ? _brandRed : Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: _isViewAllHovered
-                                ? _brandRed
-                                : _brandRed.withValues(alpha: 0.4),
+                  if (!widget.isMobile) ...[
+                    const SizedBox(width: 12),
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      onEnter: (e) {
+                        if (e.kind == PointerDeviceKind.mouse) {
+                          setState(() => _isViewAllHovered = true);
+                        }
+                      },
+                      onExit: (_) {
+                        if (_isViewAllHovered) {
+                          setState(() => _isViewAllHovered = false);
+                        }
+                      },
+                      child: GestureDetector(
+                        onTap: widget.onViewAllProblems,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 9,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.isMobile ? 'View All' : 'View All Problems',
-                              style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 11.5 : 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: _isViewAllHovered
-                                    ? Colors.white
-                                    : const Color(0xFF111827),
+                          decoration: BoxDecoration(
+                            color: _isViewAllHovered ? _brandRed : Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: _isViewAllHovered
+                                  ? _brandRed
+                                  : _brandRed.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'View All Problems',
+                                style: GoogleFonts.mukta(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _isViewAllHovered
+                                      ? Colors.white
+                                      : const Color(0xFF111827),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 15,
-                              color:
-                                  _isViewAllHovered ? Colors.white : _brandRed,
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 15,
+                                color:
+                                    _isViewAllHovered ? Colors.white : _brandRed,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               SizedBox(height: widget.isMobile ? 10 : 22),
@@ -290,7 +291,49 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                         );
 
                   if (widget.isMobile) {
-                    return problemGrid;
+                    return Column(
+                      children: [
+                        problemGrid,
+                        const SizedBox(height: 14),
+                        Center(
+                          child: GestureDetector(
+                            onTap: widget.onViewAllProblems,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: _brandRed.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'View All',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF111827),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 15,
+                                    color: _brandRed,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
                   }
 
                   if (!isWide) {

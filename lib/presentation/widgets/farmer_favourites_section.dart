@@ -161,42 +161,43 @@ class _FarmerFavouritesSectionState extends State<FarmerFavouritesSection> {
                     ),
                   ],
                 ),
-                InkWell(
-                  onTap: widget.onViewAll,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: widget.isMobile ? 10 : 14,
-                      vertical: widget.isMobile ? 6 : 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: _brandRed.withValues(alpha: 0.4),
+                if (!widget.isMobile)
+                  InkWell(
+                    onTap: widget.onViewAll,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'View All',
-                          style: GoogleFonts.mukta(
-                            fontSize: widget.isMobile ? 12 : 13,
-                            fontWeight: FontWeight.w700,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _brandRed.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'View All',
+                            style: GoogleFonts.mukta(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: _brandRed,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
                             color: _brandRed,
                           ),
-                        ),
-                        const SizedBox(width: 5),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 15,
-                          color: _brandRed,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             SizedBox(height: widget.isMobile ? 12 : 16),
@@ -258,6 +259,47 @@ class _FarmerFavouritesSectionState extends State<FarmerFavouritesSection> {
                 ),
               ),
             ),
+            if (widget.isMobile) ...[
+              const SizedBox(height: 14),
+              Center(
+                child: InkWell(
+                  onTap: widget.onViewAll,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _brandRed.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'View All',
+                          style: GoogleFonts.mukta(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: _brandRed,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 15,
+                          color: _brandRed,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         );
       },

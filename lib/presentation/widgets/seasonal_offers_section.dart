@@ -115,69 +115,69 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    onEnter: (e) {
-                      if (e.kind == PointerDeviceKind.mouse) {
-                        setState(() => _isViewAllHovered = true);
-                      }
-                    },
-                    onExit: (_) => setState(() => _isViewAllHovered = false),
-                    child: GestureDetector(
-                      onTap: widget.onViewAllOffers,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: widget.isMobile ? 12 : 18,
-                          vertical: widget.isMobile ? 7 : 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _isViewAllHovered
-                              ? _brandRed.withValues(alpha: 0.06)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: _isViewAllHovered
-                                ? _brandRed
-                                : const Color(0xFFD6CEC2),
+                  if (!widget.isMobile) ...[
+                    const SizedBox(width: 12),
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      onEnter: (e) {
+                        if (e.kind == PointerDeviceKind.mouse) {
+                          setState(() => _isViewAllHovered = true);
+                        }
+                      },
+                      onExit: (_) => setState(() => _isViewAllHovered = false),
+                      child: GestureDetector(
+                        onTap: widget.onViewAllOffers,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 9,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                          decoration: BoxDecoration(
+                            color: _isViewAllHovered
+                                ? _brandRed.withValues(alpha: 0.06)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: _isViewAllHovered
+                                  ? _brandRed
+                                  : const Color(0xFFD6CEC2),
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.isMobile
-                                  ? 'View All'
-                                  : 'View All Seasonal Offers',
-                              style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 12 : 13.5,
-                                fontWeight: FontWeight.w700,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'View All Seasonal Offers',
+                                style: GoogleFonts.mukta(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _isViewAllHovered
+                                      ? _brandRed
+                                      : const Color(0xFF1F2937),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 15,
                                 color: _isViewAllHovered
                                     ? _brandRed
                                     : const Color(0xFF1F2937),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: widget.isMobile ? 14 : 15,
-                              color: _isViewAllHovered
-                                  ? _brandRed
-                                  : const Color(0xFF1F2937),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               SizedBox(height: widget.isMobile ? 14 : 22),
@@ -249,6 +249,44 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                   ),
                 ),
               ),
+              if (widget.isMobile) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: GestureDetector(
+                    onTap: widget.onViewAllOffers,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFD6CEC2)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'View All',
+                            style: GoogleFonts.mukta(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF1F2937),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
+                            color: Color(0xFF1F2937),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (!widget.isMobile) ...[
                 const SizedBox(height: 18),
 

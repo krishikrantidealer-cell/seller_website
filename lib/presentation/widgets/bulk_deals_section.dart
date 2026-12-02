@@ -134,23 +134,14 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildEyebrow(),
-                  const SizedBox(height: 3),
-                  _buildHeading(fontSize: 21),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildEyebrow(),
+                const SizedBox(height: 3),
+                _buildHeading(fontSize: 21),
+              ],
             ),
-            const SizedBox(width: 10),
-            _buildExploreButton(compact: true),
-          ],
-        ),
         const SizedBox(height: 4),
         Text(
           subtitle,
@@ -198,6 +189,8 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
         _buildCallUsButton(),
         const SizedBox(height: 10),
         _buildFootnote(),
+        const SizedBox(height: 14),
+        Center(child: _buildExploreButton(compact: true)),
       ],
     );
   }
