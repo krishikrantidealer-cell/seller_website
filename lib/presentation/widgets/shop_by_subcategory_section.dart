@@ -42,12 +42,37 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
   static const Color _brandRed = Color(0xFFC81E1E);
 
   static const List<List<Color>> _cardGradients = [
-    [Color(0xFFF3FBF5), Color(0xFFDFF4E5)], // Mint Green
-    [Color(0xFFFFFAF0), Color(0xFFF9EBD2)], // Warm Sand
-    [Color(0xFFF4FBF5), Color(0xFFE3F5E8)], // Soft Sage
-    [Color(0xFFFFF5F6), Color(0xFFFCE2E6)], // Soft Rose
-    [Color(0xFFF2F8FF), Color(0xFFDCEBFC)], // Sky Blue
+    [Colors.white, Colors.white],
   ];
+
+  static String? _resolveCategoryAsset(String name, String? slug) {
+    final key = '${name.toLowerCase()} ${(slug ?? '').toLowerCase()}';
+    if (key.contains('bio') && key.contains('fungicid')) {
+      return 'assets/images/cat_bio_fungicides.jpg';
+    }
+    if (key.contains('bio') &&
+        (key.contains('pesticid') || key.contains('insecticid'))) {
+      return 'assets/images/cat_bio_pesticides.jpg';
+    }
+    if (key.contains('bio') && key.contains('fert')) {
+      return 'assets/images/cat_bio_fertilizers.jpg';
+    }
+    if (key.contains('growth') || key.contains('pgr')) {
+      return 'assets/images/cat_plant_growth_regulators.jpg';
+    }
+    if (key.contains('fungicid')) {
+      return 'assets/images/cat_fungicides.jpg';
+    }
+    if (key.contains('insecticid')) {
+      return 'assets/images/cat_insecticides.jpg';
+    }
+    if (key.contains('fert') ||
+        key.contains('npk') ||
+        key.contains('water soluble')) {
+      return 'assets/images/cat_fertilizers.jpg';
+    }
+    return null;
+  }
 
   late final AnimationController _entranceController;
   bool _isViewAllHovered = false;
@@ -138,17 +163,37 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
         if (i != chosenFeaturedIdx) allEntries[i],
     ];
     // Prioritize sub-categories explicitly marked showOnHome (ordered by sortOrder),
-    // then fill any remaining slots up to 5 with sub-categories that have products.
+    // then curated category-image entries (without repeating the same curated asset),
+    // then remaining sub-categories with products.
     final pinned = others.where((e) => e.group.showOnHome).toList()
       ..sort((a, b) => a.group.sortOrder.compareTo(b.group.sortOrder));
-    final unpinnedWithProducts = others
-        .where((e) => !e.group.showOnHome && e.products.isNotEmpty)
+    final usedAssets = <String>{
+      if (_resolveCategoryAsset(featured.group.name, featured.group.slug) != null)
+        _resolveCategoryAsset(featured.group.name, featured.group.slug)!,
+      for (final p in pinned)
+        if (_resolveCategoryAsset(p.group.name, p.group.slug) != null)
+          _resolveCategoryAsset(p.group.name, p.group.slug)!,
+    };
+    final unpinnedCurated = <_SubcategoryEntry>[];
+    final unpinnedRemaining = <_SubcategoryEntry>[];
+    for (final e in others.where((e) => !e.group.showOnHome)) {
+      final asset = _resolveCategoryAsset(e.group.name, e.group.slug);
+      if (asset != null && !usedAssets.contains(asset)) {
+        usedAssets.add(asset);
+        unpinnedCurated.add(e);
+      } else {
+        unpinnedRemaining.add(e);
+      }
+    }
+    final unpinnedWithProducts = unpinnedRemaining
+        .where((e) => e.products.isNotEmpty)
         .toList();
-    final unpinnedEmpty = others
-        .where((e) => !e.group.showOnHome && e.products.isEmpty)
+    final unpinnedEmpty = unpinnedRemaining
+        .where((e) => e.products.isEmpty)
         .toList();
     final visibleOthers = [
       ...pinned,
+      ...unpinnedCurated,
       ...unpinnedWithProducts,
       ...unpinnedEmpty,
     ].take(5).toList();
@@ -415,6 +460,7 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
 
   Widget _buildFeaturedCard(_SubcategoryEntry entry, {required double height}) {
     final g = entry.group;
+    final assetPath = _resolveCategoryAsset(g.name, g.slug);
     final imgs = entry.products
         .map((p) => p.imageUrl.trim())
         .where((u) => u.isNotEmpty)
@@ -425,8 +471,8 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
       height: height,
       borderRadius: 20,
       padding: const EdgeInsets.all(24),
-      gradientColors: const [Color(0xFFFFFCF6), Color(0xFFF6E2B3)],
-      defaultBorderColor: const Color(0xFFEDE2CC),
+      gradientColors: const [Colors.white, Colors.white],
+      defaultBorderColor: const Color(0xFFE5E7EB),
       hoverBorderColor: _brandRed.withValues(alpha: 0.35),
       onTap: () => widget.onSelectSubcategory(entry.parent.id, g.name),
       builder: (isHovered) => Column(
@@ -439,9 +485,9 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFFFEF2F2),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFEAE2D3)),
+                  border: Border.all(color: _brandRed.withValues(alpha: 0.18)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -524,7 +570,7 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.9),
+              color: const Color(0xFFF3F4F6),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -590,7 +636,17 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
               alignment: Alignment.bottomCenter,
               duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
-              child: imgs.isNotEmpty
+              child: assetPath != null
+                  ? Center(
+                      child: Transform.scale(
+                        scale: 1.18,
+                        child: Image.asset(
+                          assetPath,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    )
+                  : imgs.isNotEmpty
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -642,6 +698,7 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
     int maxImages = 2,
   }) {
     final g = entry.group;
+    final assetPath = _resolveCategoryAsset(g.name, g.slug);
     final imgs = entry.products
         .map((p) => p.imageUrl.trim())
         .where((u) => u.isNotEmpty)
@@ -653,8 +710,8 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
       borderRadius: 16,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       gradientColors: gradient,
-      defaultBorderColor: Colors.black.withValues(alpha: 0.05),
-      hoverBorderColor: _brandRed.withValues(alpha: 0.25),
+      defaultBorderColor: const Color(0xFFE5E7EB),
+      hoverBorderColor: _brandRed.withValues(alpha: 0.35),
       onTap: () => widget.onSelectSubcategory(entry.parent.id, g.name),
       builder: (isHovered) => Row(
         children: [
@@ -685,7 +742,7 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: const Color(0xFFF3F4F6),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -725,7 +782,7 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          color: isHovered ? _brandRed : Colors.white,
+                          color: isHovered ? _brandRed : const Color(0xFFFEF2F2),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -742,12 +799,22 @@ class _ShopBySubcategorySectionState extends State<ShopBySubcategorySection>
           ),
           const SizedBox(width: 8),
           Expanded(
-            flex: 4,
+            flex: 5,
             child: AnimatedScale(
               scale: isHovered ? 1.07 : 1.0,
               duration: const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
-              child: imgs.isNotEmpty
+              child: assetPath != null
+                  ? Center(
+                      child: Transform.scale(
+                        scale: 1.2,
+                        child: Image.asset(
+                          assetPath,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    )
+                  : imgs.isNotEmpty
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: imgs.map((url) {
@@ -833,6 +900,7 @@ class _AnimatedBentoCardState extends State<_AnimatedBentoCard> {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           height: widget.height,
+          clipBehavior: Clip.antiAlias,
           transform: Matrix4.translationValues(0, _isHovered ? -4 : 0, 0),
           padding: widget.padding,
           decoration: BoxDecoration(
