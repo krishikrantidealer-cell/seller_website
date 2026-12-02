@@ -408,64 +408,64 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: widget.isMobile ? 185 : 225,
+                    width: widget.isMobile ? 200 : 265,
                     child: RichText(
                       text: TextSpan(
                         children: [
                           TextSpan(
                             text: "Not sure what's\n",
                             style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 18 : 21,
+                              fontSize: widget.isMobile ? 20 : 26,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF111827),
-                              height: 1.15,
+                              height: 1.12,
                             ),
                           ),
                           TextSpan(
                             text: 'affecting your crop?',
                             style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 18 : 21,
+                              fontSize: widget.isMobile ? 20 : 26,
                               fontWeight: FontWeight.w800,
                               color: _brandRed,
-                              height: 1.15,
+                              height: 1.12,
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  SizedBox(height: widget.isMobile ? 8 : 12),
+                  SizedBox(height: widget.isMobile ? 10 : 14),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 28,
-                        height: 28,
+                        width: 32,
+                        height: 32,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 4,
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 6,
                             ),
                           ],
                         ),
                         child: const Icon(
                           Icons.support_agent_rounded,
-                          size: 16,
+                          size: 18,
                           color: _brandRed,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       SizedBox(
-                        width: 175,
+                        width: 205,
                         child: Text(
                           'Get expert guidance from our agri experts.',
                           style: GoogleFonts.mukta(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF1E293B),
                             height: 1.25,
                           ),
                         ),
@@ -475,12 +475,12 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                   if (!widget.isMobile) ...[
                     const SizedBox(height: 18),
                     _buildExpertBullet(Icons.eco_outlined, 'Crop Problem Guidance'),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _buildExpertBullet(
                       Icons.inventory_2_outlined,
                       'Product Selection Help',
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _buildExpertBullet(
                       Icons.science_outlined,
                       'Usage & Application Support',
@@ -519,20 +519,31 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   }
 
   Widget _buildExpertBullet(IconData icon, String text) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 15, color: _brandRed),
-        const SizedBox(width: 7),
-        Text(
-          text,
-          style: GoogleFonts.mukta(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF334155),
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: _brandRed.withValues(alpha: 0.14),
         ),
-      ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: _brandRed),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: GoogleFonts.mukta(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1E293B),
+              height: 1.15,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
