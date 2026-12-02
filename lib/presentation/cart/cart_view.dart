@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
 import '../orders/my_orders_view.dart';
+import '../product_detail/product_detail_view.dart';
 import '../shell/main_shell_view.dart';
 import '../widgets/app_product_image.dart';
 
@@ -116,8 +117,12 @@ class CartView extends StatelessWidget {
                             itemCount: cart.items.length,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 10),
-                            itemBuilder: (context, index) =>
-                                _buildCartCard(cart.items[index], cart),
+                            itemBuilder: (context, index) => _buildCartCard(
+                              context,
+                              cart.items[index],
+                              cart,
+                              isMobile,
+                            ),
                           ),
                   ),
                   if (!cart.isEmpty) _buildSummaryFooter(context, cart, isMobile),
@@ -185,31 +190,95 @@ class CartView extends StatelessWidget {
     );
   }
 
-  Widget _buildCartCard(CartItem item, CartController cart) {
+  Widget _buildCartCard(
+    BuildContext context,
+    CartItem item,
+    CartController cart,
+    bool isMobile,
+  ) {
+    final discount = item.variant.discountPercent;
+    final savings = item.totalMrp - item.totalRate;
+    final eyebrow = item.product.vendor.isNotEmpty
+        ? item.product.vendor
+        : item.product.category;
+
+    void openProduct() {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ProductDetailView(product: item.product),
+        ),
+      );
+    }
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(isMobile ? 10 : 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 68,
-            height: 68,
-            decoration: BoxDecoration(
-              color: AppColors.warmBackground,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: AppProductImage(
-              imageUrl: item.product.imageUrl,
-              fallbackUrls: item.product.imageUrls,
-              fit: BoxFit.contain,
-              fallbackIcon: Icons.eco_rounded,
-              fallbackIconSize: 28,
+          InkWell(
+            onTap: openProduct,
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              children: [
+                Container(
+                  width: isMobile ? 84 : 96,
+                  height: isMobile ? 84 : 96,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFF5F5), Color(0xFFFDE8E8)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFF5D0D0)),
+                  ),
+                  child: AppProductImage(
+                    imageUrl: item.product.imageUrl,
+                    fallbackUrls: item.product.imageUrls,
+                    fit: BoxFit.contain,
+                    fallbackIcon: Icons.eco_rounded,
+                    fallbackIconSize: 28,
+                  ),
+                ),
+                if (discount > 0)
+                  Positioned(
+                    top: 5,
+                    left: 5,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryCrimson,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '$discount% OFF',
+                        style: GoogleFonts.mukta(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: 12),
@@ -217,67 +286,141 @@ class CartView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item.product.title,
-                  style: GoogleFonts.mukta(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                    height: 1.25,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmBackground,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Text(
-                    item.variant.label,
-                    style: GoogleFonts.mukta(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        eyebrow.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
                     ),
+                    InkWell(
+                      onTap: () => cart.removeItem(item.key),
+                      borderRadius: BorderRadius.circular(16),
+                      child: const Padding(
+                        padding: EdgeInsets.all(2),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                InkWell(
+                  onTap: openProduct,
+                  child: Text(
+                    item.product.title,
+                    style: GoogleFonts.mukta(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      height: 1.25,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warmBackground,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Text(
+                        item.variant.label,
+                        style: GoogleFonts.mukta(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '₹${item.variant.displayRate.toStringAsFixed(0)} / pack',
+                      style: GoogleFonts.mukta(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          '₹${item.totalRate.toStringAsFixed(0)}',
-                          style: GoogleFonts.mukta(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryGreen,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        if (item.totalMrp > item.totalRate)
+                    Flexible(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
                           Text(
-                            '₹${item.totalMrp.toStringAsFixed(0)}',
+                            '₹${item.totalRate.toStringAsFixed(0)}',
                             style: GoogleFonts.mukta(
-                              fontSize: 11.5,
-                              color: AppColors.textMuted,
-                              decoration: TextDecoration.lineThrough,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryGreen,
+                              height: 1.1,
                             ),
                           ),
-                      ],
+                          if (item.totalMrp > item.totalRate)
+                            Text(
+                              '₹${item.totalMrp.toStringAsFixed(0)}',
+                              style: GoogleFonts.mukta(
+                                fontSize: 12,
+                                color: AppColors.textMuted,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          if (savings > 0)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGreen,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                'Save ₹${savings.toStringAsFixed(0)}',
+                                style: GoogleFonts.mukta(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primaryDarkGreen,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
@@ -285,6 +428,9 @@ class CartView extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () => cart.decrement(item.key),
+                            borderRadius: const BorderRadius.horizontal(
+                              left: Radius.circular(20),
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 9,
@@ -302,18 +448,21 @@ class CartView extends StatelessWidget {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               '${item.quantity}',
                               style: GoogleFonts.mukta(
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
                               ),
                             ),
                           ),
                           InkWell(
                             onTap: () => cart.increment(item.key),
+                            borderRadius: const BorderRadius.horizontal(
+                              right: Radius.circular(20),
+                            ),
                             child: const Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 9,
@@ -411,9 +560,11 @@ class CartView extends StatelessWidget {
     bool isMobile,
   ) {
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 14 : 20,
-        vertical: isMobile ? 12 : 16,
+      padding: EdgeInsets.fromLTRB(
+        isMobile ? 14 : 20,
+        isMobile ? 12 : 16,
+        isMobile ? 68 : 20,
+        isMobile ? 12 : 16,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
