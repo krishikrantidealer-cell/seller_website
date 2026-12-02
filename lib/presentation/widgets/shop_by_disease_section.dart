@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
+import 'view_all_pill_button.dart';
 
 class ShopByDiseaseSection extends StatefulWidget {
   final StoreCollection collection;
@@ -28,8 +29,6 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-disease';
   static const String _expertCardBgUrl = '$_gcsBase/expert-card-v11.png';
-
-  bool _isViewAllHovered = false;
 
   ({String categoryId, String tagLabel, IconData icon, Color color})
       _classifyProblem(StoreSubCollection sub) {
@@ -202,59 +201,10 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                   ),
                   if (!widget.isMobile) ...[
                     const SizedBox(width: 12),
-                    MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      onEnter: (e) {
-                        if (e.kind == PointerDeviceKind.mouse) {
-                          setState(() => _isViewAllHovered = true);
-                        }
-                      },
-                      onExit: (_) {
-                        if (_isViewAllHovered) {
-                          setState(() => _isViewAllHovered = false);
-                        }
-                      },
-                      child: GestureDetector(
-                        onTap: widget.onViewAllProblems,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _isViewAllHovered ? _brandRed : Colors.white,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: _isViewAllHovered
-                                  ? _brandRed
-                                  : _brandRed.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'View All Problems',
-                                style: GoogleFonts.mukta(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: _isViewAllHovered
-                                      ? Colors.white
-                                      : const Color(0xFF111827),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 15,
-                                color:
-                                    _isViewAllHovered ? Colors.white : _brandRed,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    ViewAllPillButton(
+                      label: 'View All Problems',
+                      compact: true,
+                      onTap: widget.onViewAllProblems,
                     ),
                   ],
                 ],
@@ -296,40 +246,10 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                         problemGrid,
                         const SizedBox(height: 14),
                         Center(
-                          child: GestureDetector(
+                          child: ViewAllPillButton(
+                            label: 'View All',
+                            isMobile: true,
                             onTap: widget.onViewAllProblems,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color: _brandRed.withValues(alpha: 0.4),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'View All',
-                                    style: GoogleFonts.mukta(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF111827),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 15,
-                                    color: _brandRed,
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                       ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
+import 'view_all_pill_button.dart';
 
 /// Dynamic "Seasonal Offers" section powered by the `Seasonal Offers`
 /// collection (`slug: seasonal-offers`) in MongoDB.
@@ -31,7 +32,6 @@ class SeasonalOffersSection extends StatefulWidget {
 class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
   static const Color _brandRed = Color(0xFFC81E1E);
   static const Color _sectionBg = Color(0xFFFAF6F1);
-  bool _isViewAllHovered = false;
   bool _isBannerHovered = false;
 
   @override
@@ -117,65 +117,10 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                   ),
                   if (!widget.isMobile) ...[
                     const SizedBox(width: 12),
-                    MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      onEnter: (e) {
-                        if (e.kind == PointerDeviceKind.mouse) {
-                          setState(() => _isViewAllHovered = true);
-                        }
-                      },
-                      onExit: (_) => setState(() => _isViewAllHovered = false),
-                      child: GestureDetector(
-                        onTap: widget.onViewAllOffers,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _isViewAllHovered
-                                ? _brandRed.withValues(alpha: 0.06)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: _isViewAllHovered
-                                  ? _brandRed
-                                  : const Color(0xFFD6CEC2),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'View All Seasonal Offers',
-                                style: GoogleFonts.mukta(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: _isViewAllHovered
-                                      ? _brandRed
-                                      : const Color(0xFF1F2937),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 15,
-                                color: _isViewAllHovered
-                                    ? _brandRed
-                                    : const Color(0xFF1F2937),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    ViewAllPillButton(
+                      label: 'View All Seasonal Offers',
+                      compact: true,
+                      onTap: widget.onViewAllOffers,
                     ),
                   ],
                 ],
@@ -252,38 +197,10 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
               if (widget.isMobile) ...[
                 const SizedBox(height: 14),
                 Center(
-                  child: GestureDetector(
+                  child: ViewAllPillButton(
+                    label: 'View All',
+                    isMobile: true,
                     onTap: widget.onViewAllOffers,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0xFFD6CEC2)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'View All',
-                            style: GoogleFonts.mukta(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF1F2937),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 15,
-                            color: Color(0xFF1F2937),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
               ],

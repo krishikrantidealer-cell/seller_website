@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
 import 'product_card.dart';
+import 'view_all_pill_button.dart';
 
 /// Dynamic "Fresh on the shelf." New Arrivals section styled identically to
 /// the Best Seller (`FarmerFavouritesSection`) horizontal `ProductCard` carousel.
@@ -170,41 +171,10 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                         ],
                       ),
                       if (!widget.isMobile)
-                        InkWell(
+                        ViewAllPillButton(
+                          label: 'View All',
+                          compact: true,
                           onTap: widget.onViewAll,
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: _brandRed.withValues(alpha: 0.4),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'View All',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _brandRed,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 15,
-                                  color: _brandRed,
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                     ],
                   ),
@@ -270,41 +240,10 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                   if (widget.isMobile) ...[
                     const SizedBox(height: 14),
                     Center(
-                      child: InkWell(
+                      child: ViewAllPillButton(
+                        label: 'View All',
+                        isMobile: true,
                         onTap: widget.onViewAll,
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: _brandRed.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'View All',
-                                style: GoogleFonts.mukta(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _brandRed,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 15,
-                                color: _brandRed,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                     ),
                   ],

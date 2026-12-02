@@ -23,6 +23,7 @@ import '../widgets/main_nav_header.dart';
 import '../widgets/category_ribbon.dart';
 import '../widgets/hero_banner_carousel.dart';
 import '../widgets/product_card.dart';
+import '../widgets/view_all_pill_button.dart';
 import '../widgets/recently_viewed_section.dart';
 import '../widgets/farmer_favourites_section.dart';
 import '../widgets/shop_by_crop_section.dart';
@@ -1104,8 +1105,10 @@ class _HomeViewState extends State<HomeView> {
                               !isCatalogError &&
                               _selectedCategory == 'all' &&
                               _selectedCollectionId == null &&
-                              _searchFilter.isEmpty)
+                              _searchFilter.isEmpty) ...[
                             ..._buildAllLevel0CategorySections(categories, allProducts, isMobile, constraints),
+                            ..._buildFeaturedSubcategorySections(categories, allProducts, isMobile, constraints),
+                          ],
                         ],
                       ),
                     ),
@@ -1243,41 +1246,153 @@ class _HomeViewState extends State<HomeView> {
               if (isMobile) ...[
                 const SizedBox(height: 14),
                 Center(
-                  child: InkWell(
+                  child: ViewAllPillButton(
+                    label: 'View All',
+                    isMobile: true,
                     onTap: () => _openCategoryDetail(category.id, null),
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: const Color(0xFFC81E1E).withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'View All',
-                            style: GoogleFonts.mukta(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFC81E1E),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 15,
-                            color: Color(0xFFC81E1E),
-                          ),
-                        ],
-                      ),
-                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return sections;
+  }
+
+  List<Widget> _buildFeaturedSubcategorySections(
+    List<CategoryItem> categories,
+    List<ProductItem> allProducts,
+    bool isMobile,
+    BoxConstraints constraints,
+  ) {
+    final List<Widget> sections = [];
+    final specs = <({
+      String displayTitle,
+      String eyebrow,
+      bool Function(CategoryGroup g) match,
+    })>[
+      (
+        displayTitle: 'Fertilizers',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return (n == 'fertilizer' || n == 'fertilizers') &&
+              !n.contains('bio') &&
+              !n.contains('npk') &&
+              !n.contains('water soluble');
+        },
+      ),
+      (
+        displayTitle: 'Insecticides',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return n.contains('insecticid') && !n.contains('bio');
+        },
+      ),
+      (
+        displayTitle: 'Plant Growth Regulators (PGR)',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return n.contains('growth regulator') || n.contains('pgr');
+        },
+      ),
+      (
+        displayTitle: 'Fungicides',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return n.contains('fungicid') && !n.contains('bio');
+        },
+      ),
+      (
+        displayTitle: 'Bio Products',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return n.contains('bio pesticide') ||
+              n.contains('bio fertilizer') ||
+              n.contains('bio fertlizer') ||
+              n.contains('bio fungicide') ||
+              n.contains('bio product');
+        },
+      ),
+      (
+        displayTitle: 'NPK & Water Soluble Fertilizers',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return n.contains('water soluble') || n.contains('npk');
+        },
+      ),
+    ];
+
+    final available = ProductItem.sortInStockFirst(
+      allProducts.where((p) => p.isInStock).toList(),
+    );
+
+    for (final spec in specs) {
+      CategoryItem? primaryParent;
+      CategoryGroup? primaryGroup;
+      final matchedIds = <String>{};
+      final matchedProducts = <ProductItem>[];
+
+      for (final cat in categories) {
+        for (final g in cat.groups) {
+          if (!spec.match(g)) continue;
+          primaryParent ??= cat;
+          primaryGroup ??= g;
+          final gId = g.id?.trim().toLowerCase() ?? '';
+          final gName = g.name.trim().toLowerCase();
+          for (final p in available) {
+            if (matchedIds.contains(p.id)) continue;
+            final byId = gId.isNotEmpty &&
+                (p.categoryId?.trim().toLowerCase() == gId ||
+                    p.subCategoryIds.any((id) => id.trim().toLowerCase() == gId));
+            final byName = p.category.trim().toLowerCase() == gName;
+            if (byId || byName) {
+              matchedIds.add(p.id);
+              matchedProducts.add(p);
+            }
+          }
+        }
+      }
+
+      if (primaryParent == null ||
+          primaryGroup == null ||
+          matchedProducts.isEmpty) {
+        continue;
+      }
+
+      final parentId = primaryParent.id;
+      final subName = primaryGroup.name;
+
+      sections.add(
+        Padding(
+          padding: EdgeInsets.only(top: isMobile ? 20 : 30),
+          child: Column(
+            key: ValueKey('home_subcat_section_${spec.displayTitle}'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTwoToneSectionHeading(
+                eyebrow: '${spec.eyebrow} • ${matchedProducts.length} PRODUCTS',
+                title: spec.displayTitle,
+                isMobile: isMobile,
+                onViewAll: () => _openCategoryDetail(parentId, subName),
+              ),
+              SizedBox(height: isMobile ? 10 : 14),
+              _buildProductGrid(matchedProducts, constraints, maxItems: 6),
+              if (isMobile) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: ViewAllPillButton(
+                    label: 'View All',
+                    isMobile: true,
+                    onTap: () => _openCategoryDetail(parentId, subName),
                   ),
                 ),
               ],
@@ -1376,39 +1491,10 @@ class _HomeViewState extends State<HomeView> {
         ),
         if (!isMobile) ...[
           const SizedBox(width: 12),
-          InkWell(
+          ViewAllPillButton(
+            label: 'View All',
+            compact: true,
             onTap: onViewAll,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 7,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: brandRed.withValues(alpha: 0.4)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'View All',
-                    style: GoogleFonts.mukta(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: brandRed,
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 15,
-                    color: brandRed,
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ],
@@ -2018,7 +2104,9 @@ class _HomeViewState extends State<HomeView> {
                 if (isMobile) ...[
                   const SizedBox(height: 14),
                   Center(
-                    child: InkWell(
+                    child: ViewAllPillButton(
+                      label: 'View All',
+                      isMobile: true,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -2028,39 +2116,6 @@ class _HomeViewState extends State<HomeView> {
                           ),
                         );
                       },
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: const Color(0xFFC81E1E).withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'View All',
-                              style: GoogleFonts.mukta(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFC81E1E),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 15,
-                              color: Color(0xFFC81E1E),
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
                   ),
                 ],

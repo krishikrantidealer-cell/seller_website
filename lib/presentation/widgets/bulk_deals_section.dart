@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
 import 'product_card.dart';
+import 'view_all_pill_button.dart';
 
 /// Dynamic "Buying in Bulk? Get Special Offers" section powered by the
 /// `Bulk Deals` collection (`slug: bulk-deals`) in MongoDB.
@@ -34,7 +35,6 @@ class BulkDealsSection extends StatefulWidget {
 class _BulkDealsSectionState extends State<BulkDealsSection> {
   static const Color _brandRed = Color(0xFFC81E1E);
   static const Color _sectionBg = Color(0xFFFDFBF7);
-  bool _isExploreHovered = false;
   bool _isCallHovered = false;
 
   Future<void> _launchExternal(String url) async {
@@ -454,60 +454,11 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
   }
 
   Widget _buildExploreButton({bool compact = false}) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isExploreHovered = true),
-      onExit: (_) => setState(() => _isExploreHovered = false),
-      child: GestureDetector(
-        onTap: widget.onExploreBulkDeals,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 12 : 18,
-            vertical: compact ? 7 : 9,
-          ),
-          decoration: BoxDecoration(
-            color: _isExploreHovered
-                ? _brandRed.withValues(alpha: 0.06)
-                : Colors.white,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: _isExploreHovered
-                  ? _brandRed
-                  : const Color(0xFFD6CEC2),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                compact ? 'Explore All' : 'Explore Bulk Deals',
-                style: GoogleFonts.mukta(
-                  fontSize: compact ? 12 : 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: _isExploreHovered
-                      ? _brandRed
-                      : const Color(0xFF1F2937),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: compact ? 14 : 15,
-                color:
-                    _isExploreHovered ? _brandRed : const Color(0xFF1F2937),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ViewAllPillButton(
+      label: compact ? 'Explore All' : 'Explore Bulk Deals',
+      compact: compact,
+      isMobile: widget.isMobile,
+      onTap: widget.onExploreBulkDeals,
     );
   }
 

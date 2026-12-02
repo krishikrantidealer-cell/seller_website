@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
 import '../../data/models/catalog_models.dart';
 import 'shimmer_skeleton.dart';
+import 'view_all_pill_button.dart';
 
 /// Represents a partner brand merged from the Seller Directory (logos) and
 /// live product catalog (product counts & fallback imagery).
@@ -533,8 +534,9 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                     ),
                     if (!widget.isMobile) ...[
                       const SizedBox(width: 12),
-                      _ViewAllBrandsButton(
-                        isMobile: widget.isMobile,
+                      ViewAllPillButton(
+                        label: 'View All Brands',
+                        compact: true,
                         onTap: () => _showAllBrandsDialog(brands),
                       ),
                     ],
@@ -686,7 +688,8 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
               if (widget.isMobile) ...[
                 const SizedBox(height: 14),
                 Center(
-                  child: _ViewAllBrandsButton(
+                  child: ViewAllPillButton(
+                    label: 'View All',
                     isMobile: true,
                     onTap: () => _showAllBrandsDialog(brands),
                   ),
