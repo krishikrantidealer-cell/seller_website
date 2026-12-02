@@ -601,21 +601,29 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                         const SizedBox(width: 8),
                         // On mobile, Home / Cart / Wishlist / Profile live in MobileBottomNavBar,
                         // keeping the top bar clean with Menu + Logo + Support call icon.
-                        IconButton(
-                          icon: const Icon(
-                            Icons.support_agent_rounded,
-                            color: AppColors.primaryGreen,
-                            size: 22,
+                        Material(
+                          color: AppColors.lightGreen.withValues(alpha: 0.65),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () {
+                              launchUrl(
+                                Uri.parse('tel:${AppConstants.helplineNumber}'),
+                                mode: LaunchMode.externalApplication,
+                              );
+                            },
+                            child: const Tooltip(
+                              message: 'Call Expert Support',
+                              child: Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(
+                                  Icons.support_agent_rounded,
+                                  color: AppColors.primaryGreen,
+                                  size: 27,
+                                ),
+                              ),
+                            ),
                           ),
-                          tooltip: 'Call Expert Support',
-                          padding: const EdgeInsets.all(4),
-                          constraints: const BoxConstraints(),
-                          onPressed: () {
-                            launchUrl(
-                              Uri.parse('tel:${AppConstants.helplineNumber}'),
-                              mode: LaunchMode.externalApplication,
-                            );
-                          },
                         ),
                       ],
                     ),
