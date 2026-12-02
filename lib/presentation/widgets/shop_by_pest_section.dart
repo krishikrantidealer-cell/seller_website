@@ -206,11 +206,80 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                         !widget.isMobile && constraints.maxWidth >= 960;
 
                     if (!showSpotlight) {
-                      // Compact Mobile / Narrow Tablet Horizontal Carousel
+                      if (widget.isMobile) {
+                        final visibleSubs = subs.take(6).toList();
+                        final rows = <Widget>[];
+                        for (int i = 0; i < visibleSubs.length; i += 2) {
+                          final first = visibleSubs[i];
+                          final second = i + 1 < visibleSubs.length
+                              ? visibleSubs[i + 1]
+                              : null;
+                          rows.add(
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 152,
+                                    child: _PestWaveCard(
+                                      sub: first,
+                                      icon: _iconFor(first.name),
+                                      isActive: i == safeIdx,
+                                      isCompact: true,
+                                      onHover: () {},
+                                      onTap: () => widget.onSelectPest(first),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: second != null
+                                      ? SizedBox(
+                                          height: 152,
+                                          child: _PestWaveCard(
+                                            sub: second,
+                                            icon: _iconFor(second.name),
+                                            isActive: (i + 1) == safeIdx,
+                                            isCompact: true,
+                                            onHover: () {},
+                                            onTap: () =>
+                                                widget.onSelectPest(second),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (i + 2 < visibleSubs.length) {
+                            rows.add(const SizedBox(height: 8));
+                          }
+                        }
+
+                        return Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: horizontalPad,
+                          ),
+                          child: Column(
+                            children: [
+                              ...rows,
+                              const SizedBox(height: 14),
+                              Center(
+                                child: ViewAllPillButton(
+                                  label: 'View All',
+                                  isMobile: true,
+                                  onTap: widget.onViewAllPests,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      // Narrow Tablet Horizontal Carousel
                       return Column(
                         children: [
                           SizedBox(
-                            height: widget.isMobile ? 196 : 250,
+                            height: 250,
                             child: ListView.separated(
                               controller: _scrollController,
                               scrollDirection: Axis.horizontal,
@@ -220,16 +289,16 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                               ),
                               itemCount: subs.length,
                               separatorBuilder: (_, _) =>
-                                  SizedBox(width: widget.isMobile ? 10 : 14),
+                                  const SizedBox(width: 14),
                               itemBuilder: (_, idx) {
                                 final sub = subs[idx];
                                 return SizedBox(
-                                  width: widget.isMobile ? 156 : 210,
+                                  width: 210,
                                   child: _PestWaveCard(
                                     sub: sub,
                                     icon: _iconFor(sub.name),
                                     isActive: idx == safeIdx,
-                                    isCompact: widget.isMobile,
+                                    isCompact: false,
                                     onHover: () =>
                                         setState(() => _activePestIndex = idx),
                                     onTap: () => widget.onSelectPest(sub),
@@ -257,16 +326,6 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                               );
                             }),
                           ),
-                          if (widget.isMobile) ...[
-                            const SizedBox(height: 14),
-                            Center(
-                              child: ViewAllPillButton(
-                                label: 'View All',
-                                isMobile: true,
-                                onTap: widget.onViewAllPests,
-                              ),
-                            ),
-                          ],
                         ],
                       );
                     }

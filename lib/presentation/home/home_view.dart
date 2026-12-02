@@ -1242,7 +1242,11 @@ class _HomeViewState extends State<HomeView> {
                 isMobile,
               ),
               SizedBox(height: isMobile ? 10 : 14),
-              _buildProductGrid(categoryProducts, constraints, maxItems: 6),
+              _buildProductGrid(
+                categoryProducts,
+                constraints,
+                maxItems: isMobile ? 4 : 6,
+              ),
               if (isMobile) ...[
                 const SizedBox(height: 14),
                 Center(
