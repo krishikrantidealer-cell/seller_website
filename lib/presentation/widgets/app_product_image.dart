@@ -6,6 +6,9 @@ import '../../core/theme/app_colors.dart';
 /// (`https://storage.googleapis.com/...`) render without CanvasKit CORS errors,
 /// and automatically falls back across [fallbackUrls] (`midUrl`, `lowUrl`, `originalUrl`).
 class AppProductImage extends StatefulWidget {
+  static Route<dynamic>? topNonPopupRoute;
+  static final NavigatorObserver routeObserver = _AppImageRouteObserver();
+
   final String imageUrl;
   final List<String> fallbackUrls;
   final double? width;
@@ -98,9 +101,13 @@ class _AppProductImageState extends State<AppProductImage> {
     }
 
     // Prevent Flutter Web HTML <img> platform views on background routes from
-    // compositing above active modal dialogs / popups.
-    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
-    if (!isCurrentRoute) {
+    // compositing above active modal dialogs / page routes, while keeping
+    // images visible when a PopupRoute (e.g. variant dropdown) is open.
+    final myRoute = ModalRoute.of(context);
+    final isVisibleRoute = myRoute == null ||
+        myRoute.isCurrent ||
+        identical(AppProductImage.topNonPopupRoute, myRoute);
+    if (!isVisibleRoute) {
       return SizedBox(
         width: widget.width,
         height: widget.height,
@@ -145,5 +152,45 @@ class _AppProductImageState extends State<AppProductImage> {
         color: AppColors.textMuted,
       ),
     );
+  }
+}
+
+class _AppImageRouteObserver extends NavigatorObserver {
+  final List<Route<dynamic>> _nonPopupStack = [];
+
+  void _syncTop() {
+    AppProductImage.topNonPopupRoute =
+        _nonPopupStack.isNotEmpty ? _nonPopupStack.last : null;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is! PopupRoute) {
+      _nonPopupStack.add(route);
+      _syncTop();
+    }
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _nonPopupStack.remove(route);
+    _syncTop();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _nonPopupStack.remove(route);
+    _syncTop();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (oldRoute != null) {
+      _nonPopupStack.remove(oldRoute);
+    }
+    if (newRoute != null && newRoute is! PopupRoute) {
+      _nonPopupStack.add(newRoute);
+    }
+    _syncTop();
   }
 }

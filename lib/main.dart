@@ -11,6 +11,7 @@ import 'logic/category/category_event.dart';
 import 'logic/product/product_bloc.dart';
 import 'logic/product/product_event.dart';
 import 'presentation/home/home_view.dart';
+import 'presentation/widgets/app_product_image.dart';
 import 'presentation/widgets/floating_whatsapp_button.dart';
 
 void main() async {
@@ -60,6 +61,7 @@ class SellerWebsiteApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           scrollBehavior: const AppScrollBehavior(),
+          navigatorObservers: [AppProductImage.routeObserver],
           home: const HomeView(),
           builder: (context, child) {
             return Overlay(
