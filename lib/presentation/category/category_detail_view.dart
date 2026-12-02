@@ -244,6 +244,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
               // Scrollable Content
               Expanded(
                 child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
                   child: Column(
                     children: [
                       // Main Content Area

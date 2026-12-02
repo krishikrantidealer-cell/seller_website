@@ -198,6 +198,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
               ),
               Expanded(
                 child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
                   child: Column(
                     children: [
                       Container(

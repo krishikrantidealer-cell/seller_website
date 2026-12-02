@@ -130,6 +130,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
               ),
               Expanded(
                 child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
                   child: Column(
                     children: [
                       Container(
@@ -147,9 +148,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       _buildBreadcrumbBar(col, isMobile),
-                                      SizedBox(height: isMobile ? 12 : 18),
-                                      _buildCollectionBanner(col, isMobile),
-                                      SizedBox(height: isMobile ? 16 : 22),
+                                      SizedBox(height: isMobile ? 12 : 16),
                                       if (col.subCollections.isNotEmpty) ...[
                                         _buildSubCollectionsToolbar(
                                             col, filteredSubs.length, isMobile),
@@ -292,97 +291,6 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildCollectionBanner(StoreCollection col, bool isMobile) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 14 : 22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF0FDF4), Color(0xFFECFDF5)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.primaryGreen.withValues(alpha: 0.22),
-        ),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: isMobile ? 54 : 68,
-              height: isMobile ? 54 : 68,
-              color: Colors.white,
-              child: (col.image != null && col.image!.isNotEmpty)
-                  ? AppProductImage(imageUrl: col.image!, fit: BoxFit.cover)
-                  : const Icon(Icons.category_rounded,
-                      color: AppColors.primaryGreen, size: 30),
-            ),
-          ),
-          SizedBox(width: isMobile ? 12 : 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  col.name,
-                  style: GoogleFonts.mukta(
-                    fontSize: isMobile ? 18 : 24,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (col.description.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    col.description,
-                    style: GoogleFonts.mukta(
-                      fontSize: isMobile ? 12 : 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.primaryGreen.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Text(
-                    '${col.subCollections.length} Sub-Collections',
-                    style: GoogleFonts.mukta(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryDarkGreen,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (!isMobile)
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_rounded, size: 16),
-              label: const Text('Back to Home'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryDarkGreen,
-                side: BorderSide(
-                    color: AppColors.primaryGreen.withValues(alpha: 0.4)),
-              ),
-            ),
-        ],
-      ),
     );
   }
 
@@ -577,28 +485,6 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
       );
     }
 
-    if (isMobile) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: subs
-              .map(
-                (sub) => Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: SizedBox(
-                    width: 84,
-                    child: buildSubCircleTile(sub),
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      );
-    }
-
     if (subs.length <= maxCols) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -621,9 +507,9 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
       itemCount: subs.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: maxCols,
-        mainAxisExtent: isMobile ? 92 : 132,
+        mainAxisExtent: isMobile ? 112 : 132,
         crossAxisSpacing: isMobile ? 8 : 12,
-        mainAxisSpacing: isMobile ? 10 : 14,
+        mainAxisSpacing: isMobile ? 12 : 14,
       ),
       itemBuilder: (context, index) => buildSubCircleTile(subs[index]),
     );
