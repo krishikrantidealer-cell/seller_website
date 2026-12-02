@@ -294,11 +294,14 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
             builder: (context, constraints) {
               final isWide = constraints.maxWidth >= 860;
               if (!isWide) {
-                final circleSize = constraints.maxWidth < 460 ? 96.0 : 114.0;
+                const double hGap = 10.0;
+                final double maxCardWidth =
+                    ((constraints.maxWidth - (hGap * 2)) / 3).floorToDouble();
+                final double circleSize = (maxCardWidth - 12).clamp(68.0, 114.0);
                 return Wrap(
                   alignment: WrapAlignment.center,
-                  spacing: 18,
-                  runSpacing: 26,
+                  spacing: hGap,
+                  runSpacing: 20,
                   children: crops.asMap().entries.map((entry) {
                     final item = entry.value;
                     return _staggeredReveal(
