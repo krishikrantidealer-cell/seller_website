@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
-import 'app_product_image.dart';
+import 'product_card.dart';
 
 /// Dynamic "Buying in Bulk? Get Special Offers" section powered by the
 /// `Bulk Deals` collection (`slug: bulk-deals`) in MongoDB.
@@ -13,6 +13,8 @@ class BulkDealsSection extends StatefulWidget {
   final List<ProductItem> products;
   final bool isMobile;
   final ValueChanged<ProductItem> onSelectProduct;
+  final Function(ProductItem, ProductVariant) onAddToCart;
+  final Function(ProductItem, ProductVariant) onBuyNow;
   final VoidCallback onExploreBulkDeals;
 
   const BulkDealsSection({
@@ -21,6 +23,8 @@ class BulkDealsSection extends StatefulWidget {
     required this.products,
     required this.isMobile,
     required this.onSelectProduct,
+    required this.onAddToCart,
+    required this.onBuyNow,
     required this.onExploreBulkDeals,
   });
 
@@ -89,23 +93,27 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
                         const SizedBox(height: 16),
                         _buildHowItWorksCard(isCompact: false),
                         const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (int i = 0; i < 4; i++) ...[
-                              if (i > 0) const SizedBox(width: 14),
-                              Expanded(
-                                child: i < items.length
-                                    ? _BulkDealProductCard(
-                                        product: items[i],
-                                        isMobile: false,
-                                        onTap: () =>
-                                            widget.onSelectProduct(items[i]),
-                                      )
-                                    : const SizedBox.shrink(),
-                              ),
+                        SizedBox(
+                          height: 375,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (int i = 0; i < 4; i++) ...[
+                                if (i > 0) const SizedBox(width: 14),
+                                Expanded(
+                                  child: i < items.length
+                                      ? ProductCard(
+                                          product: items[i],
+                                          onTap: () =>
+                                              widget.onSelectProduct(items[i]),
+                                          onAddToCart: widget.onAddToCart,
+                                          onBuyNow: widget.onBuyNow,
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                         const SizedBox(height: 14),
                         _buildFootnote(),
@@ -154,29 +162,34 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
         const SizedBox(height: 14),
         _buildHowItWorksCard(isCompact: true),
         const SizedBox(height: 14),
-        // 2-column mobile grid
+        // 2-column mobile grid of regular ProductCards
         for (int i = 0; i < items.length; i += 2) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _BulkDealProductCard(
-                  product: items[i],
-                  isMobile: true,
-                  onTap: () => widget.onSelectProduct(items[i]),
+          SizedBox(
+            height: 320,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ProductCard(
+                    product: items[i],
+                    onTap: () => widget.onSelectProduct(items[i]),
+                    onAddToCart: widget.onAddToCart,
+                    onBuyNow: widget.onBuyNow,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: i + 1 < items.length
-                    ? _BulkDealProductCard(
-                        product: items[i + 1],
-                        isMobile: true,
-                        onTap: () => widget.onSelectProduct(items[i + 1]),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: i + 1 < items.length
+                      ? ProductCard(
+                          product: items[i + 1],
+                          onTap: () => widget.onSelectProduct(items[i + 1]),
+                          onAddToCart: widget.onAddToCart,
+                          onBuyNow: widget.onBuyNow,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
           ),
           if (i + 2 < items.length) const SizedBox(height: 10),
         ],
@@ -707,238 +720,3 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
   }
 }
 
-class _BulkDealProductCard extends StatefulWidget {
-  final ProductItem product;
-  final bool isMobile;
-  final VoidCallback onTap;
-
-  const _BulkDealProductCard({
-    required this.product,
-    required this.isMobile,
-    required this.onTap,
-  });
-
-  @override
-  State<_BulkDealProductCard> createState() => _BulkDealProductCardState();
-}
-
-class _BulkDealProductCardState extends State<_BulkDealProductCard> {
-  static const Color _brandRed = Color(0xFFC81E1E);
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.product;
-    final imgUrl = p.imageUrls.isNotEmpty ? p.imageUrls.first.trim() : '';
-    final subLabel = p.technicalName.trim().isNotEmpty
-        ? p.technicalName.trim()
-        : (p.category.trim().isNotEmpty ? p.category.trim() : 'Crop Care');
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (e) {
-        if (e.kind == PointerDeviceKind.mouse) {
-          setState(() => _isHovered = true);
-        }
-      },
-      onExit: (_) => setState(() => _isHovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          transform: _isHovered
-              ? Matrix4.translationValues(0, -4, 0)
-              : Matrix4.identity(),
-          padding: EdgeInsets.all(widget.isMobile ? 8 : 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: _isHovered
-                  ? _brandRed.withValues(alpha: 0.45)
-                  : const Color(0xFFEDE7DE),
-              width: _isHovered ? 1.4 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black
-                    .withValues(alpha: _isHovered ? 0.09 : 0.04),
-                blurRadius: _isHovered ? 18 : 10,
-                offset: Offset(0, _isHovered ? 7 : 3),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Studio Gradient Image Box + Bulk Offer Available Pill
-              AspectRatio(
-                aspectRatio: 1.02,
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFF0EE), Color(0xFFF3CAC5)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFEFE6D8).withValues(alpha: 0.75),
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            colors: [
-                              Color(0xEBFFFFFF),
-                              Color(0x00FFFFFF),
-                            ],
-                            center: Alignment(0, -0.02),
-                            radius: 0.78,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 8,
-                        child: Center(
-                          child: FractionallySizedBox(
-                            widthFactor: 0.72,
-                            child: Container(
-                              height: 13,
-                              decoration: BoxDecoration(
-                                color: const Color(0xB3FFFFFF),
-                                borderRadius: const BorderRadius.all(
-                                  Radius.elliptical(140, 22),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF262625)
-                                        .withValues(alpha: 0.12),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 26, 10, 12),
-                        child: imgUrl.isNotEmpty
-                            ? AppProductImage(
-                                imageUrl: imgUrl,
-                                fit: BoxFit.contain,
-                                fallbackIcon: Icons.inventory_2_outlined,
-                              )
-                            : const Center(
-                                child: Icon(
-                                  Icons.inventory_2_outlined,
-                                  size: 40,
-                                  color: _brandRed,
-                                ),
-                              ),
-                      ),
-                      Positioned(
-                        top: 8,
-                        left: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _brandRed,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.local_offer_rounded,
-                                  size: 10, color: Colors.white),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Bulk Offer Available',
-                                style: GoogleFonts.mukta(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              // Title + Subtitle + Red Arrow Circle
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          p.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.mukta(
-                            fontSize: widget.isMobile ? 13 : 14,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111827),
-                            height: 1.2,
-                          ),
-                        ),
-                        Text(
-                          subLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.mukta(
-                            fontSize: widget.isMobile ? 11 : 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF64748B),
-                            height: 1.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: _isHovered
-                          ? _brandRed
-                          : const Color(0xFFFDF2F2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 15,
-                      color: _isHovered ? Colors.white : _brandRed,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
