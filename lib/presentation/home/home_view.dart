@@ -29,6 +29,7 @@ import '../widgets/shop_by_subcategory_section.dart';
 import '../widgets/shop_by_crop_section.dart';
 import '../widgets/shop_by_disease_section.dart';
 import '../widgets/shop_by_pest_section.dart';
+import '../widgets/bulk_deals_section.dart';
 import '../widgets/new_arrivals_section.dart';
 import '../widgets/seasonal_offers_section.dart';
 import '../widgets/buy_one_get_one_section.dart';
@@ -797,6 +798,70 @@ class _HomeViewState extends State<HomeView> {
                           MaterialPageRoute(
                             builder: (_) => CollectionDetailView(
                               collection: pestCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+            // Full-Bleed Bulk Deals Section (dynamic from `bulk-deals` collection)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final bulkCol =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('bulk') ||
+                            c.name.toLowerCase().contains('bulk')),
+                    orElse: () => null,
+                  );
+                  if (bulkCol == null) return const SizedBox.shrink();
+                  final bulkProducts = ProductItem.sortInStockFirst(
+                    allProducts
+                        .where((p) => p.isInStock && bulkCol.matchesProduct(p))
+                        .toList()
+                      ..sort((a, b) {
+                        final ao = a.collectionSortOrders[bulkCol.id] ??
+                            a.displayOrder;
+                        final bo = b.collectionSortOrders[bulkCol.id] ??
+                            b.displayOrder;
+                        return ao.compareTo(bo);
+                      }),
+                  );
+                  if (bulkProducts.isEmpty) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: BulkDealsSection(
+                      collection: bulkCol,
+                      products: bulkProducts,
+                      isMobile: isMob,
+                      onSelectProduct: (product) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailView(
+                              product: product,
+                            ),
+                          ),
+                        );
+                      },
+                      onExploreBulkDeals: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: bulkCol,
                             ),
                           ),
                         );
@@ -1662,12 +1727,15 @@ class _HomeViewState extends State<HomeView> {
           slugLower.contains('seasonal') || nameLower.contains('seasonal');
       final isNewArrivalsCollection = slugLower.contains('new-arrival') ||
           nameLower.contains('new arrival');
+      final isBulkDealsCollection =
+          slugLower.contains('bulk') || nameLower.contains('bulk');
       if (isCropCollection ||
           isDiseaseCollection ||
           isPestCollection ||
           isB1g1Collection ||
           isSeasonalCollection ||
-          isNewArrivalsCollection) {
+          isNewArrivalsCollection ||
+          isBulkDealsCollection) {
         continue;
       }
 
