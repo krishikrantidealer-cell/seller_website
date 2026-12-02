@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../core/network/websocket_service.dart';
@@ -58,6 +58,8 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
     ),
   ];
 
+  static const String _bannerCacheKey = 'ebs_cached_hero_banners_v1';
+
   List<BannerData> _banners = _defaultBanners;
   bool _isLoading = true;
 
@@ -67,9 +69,10 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
     _pageController = PageController(initialPage: _initialPage);
     _currentIndex = _initialPage % _banners.length;
 
+    _hydrateCachedBanners();
     _fetchBanners();
     _bannerWsSub = WebSocketService().bannerUpdates.listen((_) {
-      _fetchBanners();
+      _fetchBanners(cacheBust: true);
     });
 
     _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
@@ -82,32 +85,64 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
     });
   }
 
-  Future<void> _fetchBanners() async {
+  Future<void> _hydrateCachedBanners() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_bannerCacheKey);
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List || decoded.isEmpty) return;
+      final cached = _parseBanners(decoded);
+      if (cached.isNotEmpty && mounted && _isLoading) {
+        setState(() {
+          _banners = cached;
+          _isLoading = false;
+          _currentIndex = _initialPage % cached.length;
+        });
+      }
+    } catch (_) {}
+  }
+
+  List<BannerData> _parseBanners(List<dynamic> data) {
+    final live = <BannerData>[];
+    for (var i = 0; i < data.length; i++) {
+      final raw = data[i];
+      if (raw is! Map) continue;
+      final map = Map<String, dynamic>.from(raw);
+      live.add(BannerData(
+        title: (map['title'] ?? '').toString(),
+        subtitle: (map['subtitle'] ?? '').toString(),
+        tag: (map['tag'] ?? '').toString(),
+        buttonText: (map['buttonText'] ?? '').toString(),
+        ctaLink: (map['ctaLink'] ?? '').toString(),
+        imageUrl: (map['imageUrl'] ?? '').toString(),
+        gradient: _fallbackGradients[i % _fallbackGradients.length],
+        icon: Icons.agriculture_rounded,
+      ));
+    }
+    return live;
+  }
+
+  Future<void> _fetchBanners({bool cacheBust = false}) async {
+    try {
+      final base = '${ApiEndpoints.baseUrl}${ApiEndpoints.banners}';
+      final uri = cacheBust
+          ? Uri.parse('$base?_t=${DateTime.now().millisecondsSinceEpoch}')
+          : Uri.parse(base);
       final resp = await http.get(
-        Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.banners}'),
+        uri,
+        headers: cacheBust ? const {'Cache-Control': 'no-cache'} : null,
       );
       if (resp.statusCode != 200) return;
       final decoded = jsonDecode(resp.body);
       final data = decoded is Map<String, dynamic> ? decoded['data'] : null;
       if (data is! List) return;
 
-      final live = <BannerData>[];
-      for (var i = 0; i < data.length; i++) {
-        final raw = data[i];
-        if (raw is! Map) continue;
-        final map = Map<String, dynamic>.from(raw);
-        live.add(BannerData(
-          title: (map['title'] ?? '').toString(),
-          subtitle: (map['subtitle'] ?? '').toString(),
-          tag: (map['tag'] ?? '').toString(),
-          buttonText: (map['buttonText'] ?? '').toString(),
-          ctaLink: (map['ctaLink'] ?? '').toString(),
-          imageUrl: (map['imageUrl'] ?? '').toString(),
-          gradient: _fallbackGradients[i % _fallbackGradients.length],
-          icon: Icons.agriculture_rounded,
-        ));
-      }
+      final live = _parseBanners(data);
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_bannerCacheKey, jsonEncode(data));
+      } catch (_) {}
 
       if (!mounted) return;
       final nextList = live.isNotEmpty ? live : _defaultBanners;
@@ -129,10 +164,12 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
   void _handleBannerTap(BannerData banner) {
     final link = banner.ctaLink.trim();
     if (link.isEmpty) return;
-    if (link.startsWith('/')) {
-      context.go(link);
-    } else if (link.startsWith('http://') || link.startsWith('https://')) {
+    if (link.startsWith('http://') || link.startsWith('https://')) {
       launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
+    } else if (link.startsWith('/')) {
+      try {
+        Navigator.of(context).pushNamed(link);
+      } catch (_) {}
     }
   }
 

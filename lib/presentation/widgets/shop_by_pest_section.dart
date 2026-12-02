@@ -42,14 +42,16 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    _spotlightTimer = Timer.periodic(const Duration(milliseconds: 4500), (_) {
-      if (!mounted || _isHoveringSection) return;
-      final subs = _activeSubs;
-      if (subs.length <= 1) return;
-      setState(() {
-        _activePestIndex = (_activePestIndex + 1) % subs.length;
+    if (!widget.isMobile) {
+      _spotlightTimer = Timer.periodic(const Duration(milliseconds: 4500), (_) {
+        if (!mounted || _isHoveringSection) return;
+        final subs = _activeSubs;
+        if (subs.length <= 1) return;
+        setState(() {
+          _activePestIndex = (_activePestIndex + 1) % subs.length;
+        });
       });
-    });
+    }
   }
 
   @override

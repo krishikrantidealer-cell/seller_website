@@ -255,6 +255,7 @@ class _ContinuousMarqueeState extends State<_ContinuousMarquee>
   final GlobalKey _firstItemKey = GlobalKey();
   late final Ticker _ticker;
   Duration _lastElapsed = Duration.zero;
+  double _cachedItemWidth = 0.0;
   static const double _pixelsPerSecond = 45.0;
 
   @override
@@ -269,18 +270,30 @@ class _ContinuousMarqueeState extends State<_ContinuousMarquee>
       _lastElapsed = elapsed;
       if (dt <= 0 || dt > 0.2) return;
 
-      final box =
-          _firstItemKey.currentContext?.findRenderObject() as RenderBox?;
-      final itemWidth = (box != null && box.hasSize) ? box.size.width : 0.0;
-      if (itemWidth <= 0) return;
+      if (_cachedItemWidth <= 0) {
+        final box =
+            _firstItemKey.currentContext?.findRenderObject() as RenderBox?;
+        if (box != null && box.hasSize) {
+          _cachedItemWidth = box.size.width;
+        }
+      }
+      if (_cachedItemWidth <= 0) return;
 
       var next = _scrollController.offset + (_pixelsPerSecond * dt);
-      if (next >= itemWidth) {
-        next -= itemWidth;
+      if (next >= _cachedItemWidth) {
+        next -= _cachedItemWidth;
       }
       _scrollController.jumpTo(next);
     });
     _ticker.start();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ContinuousMarquee oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text || oldWidget.fontSize != widget.fontSize) {
+      _cachedItemWidth = 0.0;
+    }
   }
 
   @override
@@ -298,18 +311,20 @@ class _ContinuousMarqueeState extends State<_ContinuousMarquee>
       fontWeight: FontWeight.w600,
     );
 
-    return ClipRect(
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(widget.text, key: _firstItemKey, style: style),
-            Text(widget.text, style: style),
-            Text(widget.text, style: style),
-          ],
+    return RepaintBoundary(
+      child: ClipRect(
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.text, key: _firstItemKey, style: style),
+              Text(widget.text, style: style),
+              Text(widget.text, style: style),
+            ],
+          ),
         ),
       ),
     );

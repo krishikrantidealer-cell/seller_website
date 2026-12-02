@@ -93,17 +93,12 @@ class _HomeViewState extends State<HomeView> {
 
     CollectionController.instance.fetchCollections();
 
-    final categoryBloc = context.read<CategoryBloc?>();
-    if (categoryBloc != null) {
-      categoryBloc.add(const InitializeCategories());
-    } else {
+    // CategoryBloc & ProductBloc already dispatch Initialize* on creation in main.dart.
+    // Only fall back to legacy controllers if BLoCs are absent in the widget tree.
+    if (context.read<CategoryBloc?>() == null) {
       CategoryController.instance.fetchCategories();
     }
-
-    final productBloc = context.read<ProductBloc?>();
-    if (productBloc != null) {
-      productBloc.add(const InitializeProducts());
-    } else {
+    if (context.read<ProductBloc?>() == null) {
       ProductController.instance.fetchProducts();
     }
   }
@@ -269,7 +264,10 @@ class _HomeViewState extends State<HomeView> {
         categories.isEmpty &&
         allProducts.isEmpty;
 
-    final isCatalogLoading = categories.isEmpty && !isCatalogError;
+    final isCatalogLoading = (categories.isEmpty ||
+            (allProducts.isEmpty &&
+                productBloc?.state.status == ProductStatus.loading)) &&
+        !isCatalogError;
 
     if (!CollectionController.instance.hasFetched &&
         !CollectionController.instance.isLoading &&
@@ -281,7 +279,9 @@ class _HomeViewState extends State<HomeView> {
       });
     }
 
-    final filtered = _getFilteredProducts(allProducts, categories);
+    final filtered = (_selectedCategory != 'all' || _searchFilter.isNotEmpty)
+        ? _getFilteredProducts(allProducts, categories)
+        : const <ProductItem>[];
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isDesktop = screenWidth >= 768;
 
@@ -349,10 +349,15 @@ class _HomeViewState extends State<HomeView> {
               child: RefreshIndicator(
                 color: AppColors.primaryGreen,
                 onRefresh: () => _refreshCatalog(context),
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                  children: [
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: ClampingScrollPhysics(),
+                  ),
+                  slivers: [
+                    SliverList(
+                      delegate: SliverChildListDelegate(
+                        addAutomaticKeepAlives: false,
+                        [
                   // Hero Promotion Carousel
                   const HeroBannerCarousel(),
 
@@ -1111,14 +1116,16 @@ class _HomeViewState extends State<HomeView> {
 
             // Integrated Footer with Trust Badges
             const WebFooter(),
-          ],
-        ),
-      ),
-      ),
-    ),
-  ),
-  ],
-);
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
         },
       ),
     );

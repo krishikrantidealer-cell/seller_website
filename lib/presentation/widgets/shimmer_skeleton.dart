@@ -1,5 +1,68 @@
 import 'package:flutter/material.dart';
 
+/// Shared single-controller scope so dozens of [ShimmerBox] widgets animate
+/// in lockstep with a single 60fps Ticker instead of spawning 40+ controllers.
+class ShimmerScope extends StatefulWidget {
+  final Widget child;
+  final Duration duration;
+
+  const ShimmerScope({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 1350),
+  });
+
+  static Animation<double>? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<_ShimmerScopeInherited>()
+        ?.animation;
+  }
+
+  @override
+  State<ShimmerScope> createState() => _ShimmerScopeState();
+}
+
+class _ShimmerScopeState extends State<ShimmerScope>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.duration)
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: _ShimmerScopeInherited(
+        animation: _controller,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class _ShimmerScopeInherited extends InheritedWidget {
+  final Animation<double> animation;
+
+  const _ShimmerScopeInherited({
+    required this.animation,
+    required super.child,
+  });
+
+  @override
+  bool updateShouldNotify(covariant _ShimmerScopeInherited oldWidget) =>
+      oldWidget.animation != animation;
+}
+
 /// Smooth animated shimmer placeholder used across loading states on the
 /// storefront (hero banners, product cards, brand strip, and category bento).
 class ShimmerBox extends StatefulWidget {
@@ -24,29 +87,31 @@ class ShimmerBox extends StatefulWidget {
 
 class _ShimmerBoxState extends State<ShimmerBox>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  AnimationController? _localController;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
+  Animation<double> _resolveAnimation(BuildContext context) {
+    final shared = ShimmerScope.maybeOf(context);
+    if (shared != null) return shared;
+    _localController ??= AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1350),
     )..repeat();
+    return _localController!;
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _localController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final anim = _resolveAnimation(context);
     return AnimatedBuilder(
-      animation: _controller,
+      animation: anim,
       builder: (context, _) {
-        final t = _controller.value;
+        final t = anim.value;
         final beginX = -1.5 + (t * 3.0);
         return Container(
           width: widget.width,
@@ -70,6 +135,61 @@ class _ShimmerBoxState extends State<ShimmerBox>
   }
 }
 
+/// Reusable shimmer product grid for search, category, and sub-collection views.
+class ProductGridSkeleton extends StatelessWidget {
+  final int crossAxisCount;
+  final double mainAxisExtent;
+  final int itemCount;
+  final double spacing;
+
+  const ProductGridSkeleton({
+    super.key,
+    required this.crossAxisCount,
+    this.mainAxisExtent = 340,
+    this.itemCount = 8,
+    this.spacing = 16,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerScope(
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: itemCount,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          crossAxisSpacing: spacing,
+          mainAxisSpacing: spacing,
+          mainAxisExtent: mainAxisExtent,
+        ),
+        itemBuilder: (_, _) => Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFEAE6DF)),
+          ),
+          padding: const EdgeInsets.all(10),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: ShimmerBox(borderRadius: 10)),
+              SizedBox(height: 10),
+              ShimmerBox(width: 72, height: 10, borderRadius: 5),
+              SizedBox(height: 6),
+              ShimmerBox(height: 14, borderRadius: 6),
+              SizedBox(height: 6),
+              ShimmerBox(width: 96, height: 16, borderRadius: 6),
+              SizedBox(height: 10),
+              ShimmerBox(height: 32, borderRadius: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Full-page storefront loading skeleton shown while catalog & categories load.
 class HomeLoadingSkeleton extends StatelessWidget {
   final bool isMobile;
@@ -82,9 +202,10 @@ class HomeLoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardCount = isMobile ? 2 : 5;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return ShimmerScope(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         // Section Header Skeleton
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -189,6 +310,7 @@ class HomeLoadingSkeleton extends StatelessWidget {
             ),
           ),
       ],
+      ),
     );
   }
 }

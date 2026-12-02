@@ -565,6 +565,7 @@ class OrdersController extends ChangeNotifier {
   String _selectedFilter = 'all'; // 'all', 'active', 'delivered', 'rto', 'cancelled'
   String _searchQuery = '';
   bool _isLoading = false;
+  bool _pendingRefresh = false;
   String? _errorMessage;
   StreamSubscription<Map<String, dynamic>>? _wsSub;
 
@@ -572,8 +573,12 @@ class OrdersController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> fetchOrders() async {
-    if (_isLoading) return;
+    if (_isLoading) {
+      _pendingRefresh = true;
+      return;
+    }
     _isLoading = true;
+    _pendingRefresh = false;
     _errorMessage = null;
     notifyListeners();
     try {
@@ -595,6 +600,10 @@ class OrdersController extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+      if (_pendingRefresh) {
+        _pendingRefresh = false;
+        fetchOrders();
+      }
     }
   }
 

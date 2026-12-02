@@ -91,8 +91,11 @@ class WebSocketService {
         publicOnly: _isPublicChannel,
       );
 
-      debugPrint('[SellerWebsite WS] Connecting to $wsUri');
-      _channel = WebSocketChannel.connect(wsUri);
+      debugPrint('[SellerWebsite WS] Connecting to $wsUri (auth: $hasAuth)');
+      _channel = WebSocketChannel.connect(
+        wsUri,
+        protocols: hasAuth ? [effectiveToken] : null,
+      );
 
       _subscription = _channel!.stream.listen(
         (message) {
@@ -149,7 +152,6 @@ class WebSocketService {
     final queryParams = <String, String>{};
     if (!publicOnly) {
       if (userId != null && userId.isNotEmpty) queryParams['userId'] = userId;
-      if (token != null && token.isNotEmpty) queryParams['token'] = token;
     }
 
     return Uri(
@@ -210,9 +212,12 @@ class WebSocketService {
       // 2. Handshake ACK from backend (system:connected)
       final event = decoded['event'] as String?;
       if (event == 'system:connected' || type == 'CONNECTION_ACK') {
+        final wasConnected = _isConnected;
         _isConnected = true;
         _isConnecting = false;
-        _connectionStateController.add(true);
+        if (!wasConnected) {
+          _connectionStateController.add(true);
+        }
         _retryCount = 0;
         return;
       }
@@ -245,6 +250,7 @@ class WebSocketService {
   }
 
   void _handleDisconnect() {
+    if (!_isConnected && !_isConnecting) return;
     _isConnected = false;
     _isConnecting = false;
     _connectionStateController.add(false);

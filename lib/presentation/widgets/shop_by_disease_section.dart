@@ -337,8 +337,9 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
             child: Image.network(
               _expertCardBgUrl,
               fit: BoxFit.fill,
-              filterQuality: FilterQuality.high,
-              webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+              filterQuality: FilterQuality.low,
+              gaplessPlayback: true,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (_, _, _) => Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),

@@ -69,8 +69,8 @@ class SellerWebsiteApp extends StatelessWidget {
                 OverlayEntry(
                   builder: (context) => Stack(
                     children: [
-                      if (child != null) SelectionArea(child: child),
-                      const SelectionContainer.disabled(
+                      if (child != null) child,
+                      const RepaintBoundary(
                         child: FloatingWhatsAppButton(),
                       ),
                     ],

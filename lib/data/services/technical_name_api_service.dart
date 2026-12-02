@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/api_endpoints.dart';
-import '../../core/constants/app_constants.dart';
 import '../models/catalog_models.dart';
 
 /// Public storefront controller for dynamic Technical Names (`GET /api/v1/technical-names`).
@@ -33,7 +32,7 @@ class TechnicalNameController extends ChangeNotifier {
     final httpClient = client ?? http.Client();
     try {
       final uri = Uri.parse(
-        '${AppConstants.apiBaseUrl}${ApiEndpoints.technicalNames}',
+        '${ApiEndpoints.baseUrl}${ApiEndpoints.technicalNames}',
       );
       final response = await httpClient.get(
         uri,

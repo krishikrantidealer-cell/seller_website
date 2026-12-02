@@ -114,14 +114,39 @@ class _AppProductImageState extends State<AppProductImage> {
       );
     }
 
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 2.0);
+    final int? memCacheWidth = (widget.width != null &&
+            widget.width!.isFinite &&
+            widget.width! > 0)
+        ? (widget.width! * dpr).round()
+        : null;
+    final int? memCacheHeight = (widget.height != null &&
+            widget.height!.isFinite &&
+            widget.height! > 0)
+        ? (widget.height! * dpr).round()
+        : null;
+
     Widget img = Image.network(
       activeUrl,
       key: ValueKey(activeUrl),
       width: widget.width,
       height: widget.height,
       fit: widget.fit,
-      filterQuality: FilterQuality.medium,
-      webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+      cacheWidth: memCacheWidth,
+      cacheHeight: memCacheHeight,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.low,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || frame != null) {
+          return child;
+        }
+        return Container(
+          width: widget.width,
+          height: widget.height,
+          color: const Color(0xFFF3F4F6),
+        );
+      },
       errorBuilder: (context, error, stackTrace) {
         if (_candidateIndex + 1 < _candidates.length) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _onImageError());

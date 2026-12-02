@@ -206,8 +206,10 @@ class _FarmerFavouritesSectionState extends State<FarmerFavouritesSection> {
               height: cardHeight,
               child: NotificationListener<ScrollMetricsNotification>(
                 onNotification: (notification) {
-                  WidgetsBinding.instance
-                      .addPostFrameCallback((_) => _updateScrollArrows());
+                  if (!widget.isMobile) {
+                    WidgetsBinding.instance
+                        .addPostFrameCallback((_) => _updateScrollArrows());
+                  }
                   return false;
                 },
                 child: Stack(
@@ -216,6 +218,7 @@ class _FarmerFavouritesSectionState extends State<FarmerFavouritesSection> {
                     ListView.separated(
                       controller: _scrollController,
                       scrollDirection: Axis.horizontal,
+                      physics: const ClampingScrollPhysics(),
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       itemCount: products.length,
                       separatorBuilder: (context, index) =>

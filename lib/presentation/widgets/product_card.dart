@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
@@ -79,30 +80,41 @@ class _ProductCardState extends State<ProductCard> {
           builder: (context, cardConstraints) {
             final isCompact = cardConstraints.maxWidth < 210;
 
-            return MouseRegion(
-              onEnter: (_) => setState(() => _isCardHovered = true),
-              onExit: (_) => setState(() => _isCardHovered = false),
-              child: InkWell(
-                onTap: widget.onTap,
-                borderRadius: BorderRadius.circular(16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
+            return RepaintBoundary(
+              child: MouseRegion(
+                onEnter: (e) {
+                  if (!isCompact &&
+                      e.kind == PointerDeviceKind.mouse &&
+                      !_isCardHovered) {
+                    setState(() => _isCardHovered = true);
+                  }
+                },
+                onExit: (_) {
+                  if (_isCardHovered) setState(() => _isCardHovered = false);
+                },
+                child: InkWell(
+                  onTap: widget.onTap,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: currentQty > 0
-                        ? AppColors.primaryGreen.withValues(alpha: 0.7)
-                        : const Color(0xFFEAE6DF),
-                    width: currentQty > 0 ? 1.5 : 1.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.045),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: currentQty > 0
+                          ? AppColors.primaryGreen.withValues(alpha: 0.7)
+                          : const Color(0xFFEAE6DF),
+                      width: currentQty > 0 ? 1.5 : 1.0,
                     ),
-                  ],
-                ),
+                    boxShadow: isCompact
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.045),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                  ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,6 +436,7 @@ class _ProductCardState extends State<ProductCard> {
                     ),
                   ],
                 ),
+              ),
               ),
               ),
             );

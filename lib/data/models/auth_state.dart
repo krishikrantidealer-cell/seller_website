@@ -134,6 +134,11 @@ class AuthController extends ChangeNotifier {
   AuthController._internal({ApiClient? apiClient, TokenStorage? tokenStorage})
       : _apiClient = apiClient ?? ApiClient(),
         _tokenStorage = tokenStorage ?? TokenStorage() {
+    WebSocketService().authRevokedUpdates.listen((_) {
+      if (_currentUser != null) {
+        logout();
+      }
+    });
     restoreSession();
   }
 
@@ -437,16 +442,17 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Log out from session and clear stored tokens
+  /// Log out from session and clear stored tokens, downgrading WS to /ws/public
   void logout() {
     _currentUser = null;
     _pendingPhone = null;
     _errorMessage = null;
     notifyListeners();
-    WebSocketService().disconnect();
     OrdersController.instance.clear();
     try {
       _tokenStorage.clearSession();
     } catch (_) {}
+    // Reconnect on /ws/public so catalog/banner live updates continue after logout
+    WebSocketService().connect(forceReconnect: true);
   }
 }

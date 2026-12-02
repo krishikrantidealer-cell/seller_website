@@ -54,7 +54,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> with WidgetsBindingOb
     if (!_isTestEnvironment) {
       WidgetsBinding.instance.addObserver(this);
       _syncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (!isClosed) {
+        if (!isClosed && !_webSocketService.isConnected) {
           add(const FetchProducts(isRefresh: true, isBackground: true));
         }
       });

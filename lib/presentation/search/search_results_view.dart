@@ -14,6 +14,7 @@ import '../widgets/category_ribbon.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/product_card.dart';
+import '../widgets/shimmer_skeleton.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 
@@ -375,13 +376,11 @@ class _SearchResultsViewState extends State<SearchResultsView> {
 
                                     // Results Grid or Empty State
                                     if (isLoading)
-                                      const Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(48),
-                                          child: CircularProgressIndicator(
-                                            color: Color(0xFFC81E1E),
-                                          ),
-                                        ),
+                                      ProductGridSkeleton(
+                                        crossAxisCount: cols,
+                                        mainAxisExtent: isMobile ? 320 : 375,
+                                        itemCount: isMobile ? 4 : 8,
+                                        spacing: isMobile ? 10 : 16,
                                       )
                                     else if (results.isEmpty)
                                       _buildEmptyState(isMobile)

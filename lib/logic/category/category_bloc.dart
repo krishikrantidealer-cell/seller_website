@@ -47,7 +47,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> with WidgetsBindin
     if (!_isTestEnvironment) {
       WidgetsBinding.instance.addObserver(this);
       _syncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (!isClosed) {
+        if (!isClosed && !_webSocketService.isConnected) {
           add(const FetchCategories(isRefresh: true, isBackground: true));
         }
       });

@@ -183,14 +183,29 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   Timer? _autoScrollTimer;
   bool _isUserInteracting = false;
   int _activeDotIndex = 0;
+  List<PartnerBrandEntry> _cachedBrands = const [];
 
   @override
   void initState() {
     super.initState();
+    _cachedBrands = PartnerBrandController.instance
+        .buildMergedBrands(widget.allProducts);
     _scrollController.addListener(_onScroll);
     PartnerBrandController.instance.addListener(_onBrandsUpdated);
     PartnerBrandController.instance.ensureLoaded();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
+    if (!widget.isMobile) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant PartnerBrandsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.allProducts, widget.allProducts) ||
+        oldWidget.allProducts.length != widget.allProducts.length) {
+      _cachedBrands = PartnerBrandController.instance
+          .buildMergedBrands(widget.allProducts);
+    }
   }
 
   @override
@@ -203,10 +218,13 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   }
 
   void _onBrandsUpdated() {
+    _cachedBrands = PartnerBrandController.instance
+        .buildMergedBrands(widget.allProducts);
     if (mounted) setState(() {});
   }
 
   void _startAutoScroll() {
+    if (widget.isMobile) return;
     _autoScrollTimer?.cancel();
     _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 30), (_) {
       if (!mounted || _isUserInteracting || !_scrollController.hasClients) {
@@ -230,7 +248,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     final max = _scrollController.position.maxScrollExtent;
     if (max <= 0) return;
     final cardStep = widget.isMobile ? 174.0 : 218.0;
-    final brands = _buildMergedBrands();
+    final brands = _cachedBrands;
     if (brands.isEmpty) return;
     final idx = ((_scrollController.offset / cardStep).round()) % brands.length;
     if (idx != _activeDotIndex && mounted) {
@@ -249,8 +267,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
     );
   }
 
-  List<PartnerBrandEntry> _buildMergedBrands() =>
-      PartnerBrandController.instance.buildMergedBrands(widget.allProducts);
+  List<PartnerBrandEntry> _buildMergedBrands() => _cachedBrands;
 
   void _showAllBrandsDialog(List<PartnerBrandEntry> brands) {
     showDialog<void>(
@@ -776,9 +793,10 @@ class _BrandCardState extends State<_BrandCard> {
                         ? Image.network(
                             displayImage,
                             fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
+                            filterQuality: FilterQuality.low,
+                            gaplessPlayback: true,
                             webHtmlElementStrategy:
-                                WebHtmlElementStrategy.prefer,
+                                WebHtmlElementStrategy.fallback,
                             errorBuilder: (_, _, _) => _BrandMonogram(
                               name: widget.brand.displayName,
                             ),
