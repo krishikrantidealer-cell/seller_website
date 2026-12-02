@@ -183,14 +183,39 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
           ),
           if (i + 2 < items.length) const SizedBox(height: 10),
         ],
-        const SizedBox(height: 14),
-        _buildPlanningBox(),
-        const SizedBox(height: 10),
-        _buildCallUsButton(),
-        const SizedBox(height: 10),
-        _buildFootnote(),
-        const SizedBox(height: 14),
-        Center(child: _buildExploreButton(compact: true)),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFF6D5D2)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildPlanningBox(),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: _buildCallUsButton()),
+                  const SizedBox(width: 10),
+                  _buildExploreButton(compact: true),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _buildFootnote(),
+            ],
+          ),
+        ),
       ],
     );
   }

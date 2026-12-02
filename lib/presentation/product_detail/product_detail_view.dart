@@ -316,6 +316,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           // Scrollable Product Detail Content
           Expanded(
             child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
               child: Column(
                 children: [
                   // Breadcrumbs & Back link (Responsive)
@@ -416,7 +417,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   /// Sticky Bottom Bar for Mobile Viewports
   Widget _buildMobileStickyBottomBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -432,29 +433,32 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         top: false,
         child: Row(
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '₹${_selectedVariant.displayRate.toInt()}',
-                  style: GoogleFonts.mukta(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primaryGreen,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 104),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '₹${_selectedVariant.displayRate.toInt()}',
+                    style: GoogleFonts.mukta(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryGreen,
+                    ),
                   ),
-                ),
-                Text(
-                  _selectedVariant.label,
-                  style: GoogleFonts.mukta(
-                    fontSize: 10,
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w500,
+                  Text(
+                    _selectedVariant.label,
+                    style: GoogleFonts.mukta(
+                      fontSize: 10.5,
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -4805,7 +4809,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
             if (constraints.maxWidth < 600) {
               crossAxisCount = 2;
-              childAspectRatio = 0.68;
+              childAspectRatio = 0.58;
               crossAxisSpacing = 8;
               mainAxisSpacing = 8;
             } else if (constraints.maxWidth < 850) {
