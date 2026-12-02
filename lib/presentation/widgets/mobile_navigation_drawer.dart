@@ -35,7 +35,7 @@ class MobileNavigationDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFFDFBF7),
       child: SafeArea(
         top: false,
         child: Column(
@@ -127,13 +127,13 @@ class MobileNavigationDrawer extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF0FDF4),
+                              color: const Color(0xFFFEF2F2),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFBBF7D0)),
+                              border: Border.all(color: const Color(0xFFFECACA)),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.storefront_rounded, size: 18, color: AppColors.primaryDarkGreen),
+                                const Icon(Icons.storefront_rounded, size: 18, color: Color(0xFF991B1B)),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -141,11 +141,11 @@ class MobileNavigationDrawer extends StatelessWidget {
                                     style: GoogleFonts.mukta(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF166534),
+                                      color: const Color(0xFF991B1B),
                                     ),
                                   ),
                                 ),
-                                const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF166534)),
+                                const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF991B1B)),
                               ],
                             ),
                           ),
@@ -197,7 +197,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                             side: BorderSide(
                               color: selectedCategoryId == 'all'
-                                  ? AppColors.primaryGreen.withValues(alpha: 0.4)
+                                  ? Color(0xFFC81E1E).withValues(alpha: 0.4)
                                   : const Color(0xFFE2E8F0),
                             ),
                           ),
@@ -211,13 +211,13 @@ class MobileNavigationDrawer extends StatelessWidget {
                               width: 28,
                               height: 28,
                               decoration: BoxDecoration(
-                                color: selectedCategoryId == 'all' ? AppColors.primaryGreen : const Color(0xFFF1F5F9),
+                                color: selectedCategoryId == 'all' ? Color(0xFFC81E1E) : const Color(0xFFF1F5F9),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Icon(
                                 Icons.grid_view_rounded,
                                 size: 16,
-                                color: selectedCategoryId == 'all' ? Colors.white : AppColors.primaryGreen,
+                                color: selectedCategoryId == 'all' ? Colors.white : Color(0xFFC81E1E),
                               ),
                             ),
                             title: Text(
@@ -225,11 +225,11 @@ class MobileNavigationDrawer extends StatelessWidget {
                               style: GoogleFonts.mukta(
                                 fontWeight: selectedCategoryId == 'all' ? FontWeight.w700 : FontWeight.w600,
                                 fontSize: 12.5,
-                                color: selectedCategoryId == 'all' ? AppColors.primaryDarkGreen : AppColors.textPrimary,
+                                color: selectedCategoryId == 'all' ? Color(0xFF991B1B) : AppColors.textPrimary,
                               ),
                             ),
                             trailing: selectedCategoryId == 'all'
-                                ? const Icon(Icons.check_circle_rounded, color: AppColors.primaryGreen, size: 16)
+                                ? const Icon(Icons.check_circle_rounded, color: Color(0xFFC81E1E), size: 16)
                                 : const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.textMuted),
                             onTap: () {
                               Navigator.pop(context);
@@ -254,7 +254,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                               side: BorderSide(
-                                color: isCatSelected ? AppColors.primaryGreen.withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
+                                color: isCatSelected ? Color(0xFFC81E1E).withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
                                 width: isCatSelected ? 1.2 : 1.0,
                               ),
                             ),
@@ -273,10 +273,10 @@ class MobileNavigationDrawer extends StatelessWidget {
                                   width: 28,
                                   height: 28,
                                   decoration: BoxDecoration(
-                                    color: isCatSelected ? const Color(0xFFF0FDF4) : const Color(0xFFF8FAFC),
+                                    color: isCatSelected ? const Color(0xFFFEF2F2) : const Color(0xFFF8FAFC),
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
-                                      color: isCatSelected ? AppColors.primaryGreen.withValues(alpha: 0.2) : const Color(0xFFE2E8F0),
+                                      color: isCatSelected ? Color(0xFFC81E1E).withValues(alpha: 0.2) : const Color(0xFFE2E8F0),
                                     ),
                                   ),
                                   alignment: Alignment.center,
@@ -295,7 +295,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                               Icons.category_outlined,
                                               size: 14,
                                               color: isCatSelected
-                                                  ? AppColors.primaryGreen
+                                                  ? Color(0xFFC81E1E)
                                                   : AppColors.textSecondary,
                                             )),
                                 ),
@@ -304,7 +304,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                   style: GoogleFonts.mukta(
                                     fontWeight: isCatSelected ? FontWeight.w700 : FontWeight.w600,
                                     fontSize: 12.5,
-                                    color: isCatSelected ? AppColors.primaryDarkGreen : AppColors.textPrimary,
+                                    color: isCatSelected ? Color(0xFF991B1B) : AppColors.textPrimary,
                                   ),
                                 ),
                                 children: [
@@ -325,12 +325,12 @@ class MobileNavigationDrawer extends StatelessWidget {
                                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                               decoration: BoxDecoration(
                                                 color: isCatSelected && selectedSubcategory == null
-                                                    ? AppColors.primaryGreen
+                                                    ? Color(0xFFC81E1E)
                                                     : Colors.white,
                                                 borderRadius: BorderRadius.circular(6),
                                                 border: Border.all(
                                                   color: isCatSelected && selectedSubcategory == null
-                                                      ? AppColors.primaryGreen
+                                                      ? Color(0xFFC81E1E)
                                                       : const Color(0xFFE2E8F0),
                                                 ),
                                               ),
@@ -344,7 +344,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                       fontSize: 11.5,
                                                       color: isCatSelected && selectedSubcategory == null
                                                           ? Colors.white
-                                                          : AppColors.primaryDarkGreen,
+                                                          : Color(0xFF991B1B),
                                                     ),
                                                   ),
                                                   Icon(
@@ -352,7 +352,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                     size: 13,
                                                     color: isCatSelected && selectedSubcategory == null
                                                         ? Colors.white
-                                                        : AppColors.primaryGreen,
+                                                        : Color(0xFFC81E1E),
                                                   ),
                                                 ],
                                               ),
@@ -376,11 +376,11 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                     margin: const EdgeInsets.only(bottom: 2),
                                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                                                     decoration: BoxDecoration(
-                                                      color: isGroupSelected ? const Color(0xFFF0FDF4) : Colors.white,
+                                                      color: isGroupSelected ? const Color(0xFFFEF2F2) : Colors.white,
                                                       borderRadius: BorderRadius.circular(5),
                                                       border: Border.all(
                                                         color: isGroupSelected
-                                                            ? AppColors.primaryGreen.withValues(alpha: 0.35)
+                                                            ? Color(0xFFC81E1E).withValues(alpha: 0.35)
                                                             : const Color(0xFFE2E8F0),
                                                       ),
                                                     ),
@@ -399,7 +399,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                               fontSize: 11.5,
                                                               fontWeight: isGroupSelected ? FontWeight.w700 : FontWeight.w600,
                                                               color: isGroupSelected
-                                                                  ? AppColors.primaryDarkGreen
+                                                                  ? Color(0xFF991B1B)
                                                                   : AppColors.textPrimary,
                                                             ),
                                                           ),
@@ -407,7 +407,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                         Icon(
                                                           isGroupSelected ? Icons.check_rounded : Icons.chevron_right_rounded,
                                                           size: 14,
-                                                          color: isGroupSelected ? AppColors.primaryGreen : const Color(0xFF94A3B8),
+                                                          color: isGroupSelected ? Color(0xFFC81E1E) : const Color(0xFF94A3B8),
                                                         ),
                                                       ],
                                                     ),
@@ -440,7 +440,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                           fontSize: 11.5,
                                                           fontWeight: FontWeight.w600,
                                                           color: selectedSubcategory == group.name
-                                                              ? AppColors.primaryDarkGreen
+                                                              ? Color(0xFF991B1B)
                                                               : AppColors.textPrimary,
                                                         ),
                                                       ),
@@ -465,10 +465,10 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                                         style: GoogleFonts.mukta(
                                                                           fontSize: 11,
                                                                           fontWeight: FontWeight.w700,
-                                                                          color: AppColors.primaryGreen,
+                                                                          color: Color(0xFFC81E1E),
                                                                         ),
                                                                       ),
-                                                                      const Icon(Icons.arrow_forward_rounded, size: 12, color: AppColors.primaryGreen),
+                                                                      const Icon(Icons.arrow_forward_rounded, size: 12, color: Color(0xFFC81E1E)),
                                                                     ],
                                                                   ),
                                                                 ),
@@ -491,14 +491,14 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                                             style: GoogleFonts.mukta(
                                                                               fontSize: 11,
                                                                               fontWeight: isSubSelected ? FontWeight.w700 : FontWeight.w500,
-                                                                              color: isSubSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                                                                              color: isSubSelected ? Color(0xFF991B1B) : AppColors.textSecondary,
                                                                             ),
                                                                           ),
                                                                         ),
                                                                         Icon(
                                                                           isSubSelected ? Icons.check : Icons.chevron_right_rounded,
                                                                           size: 13,
-                                                                          color: isSubSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                                                                          color: isSubSelected ? Color(0xFFC81E1E) : const Color(0xFFCBD5E1),
                                                                         ),
                                                                       ],
                                                                     ),
@@ -527,11 +527,11 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                   margin: const EdgeInsets.only(bottom: 2),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                                                   decoration: BoxDecoration(
-                                                    color: isSubSelected ? const Color(0xFFF0FDF4) : Colors.white,
+                                                    color: isSubSelected ? const Color(0xFFFEF2F2) : Colors.white,
                                                     borderRadius: BorderRadius.circular(5),
                                                     border: Border.all(
                                                       color: isSubSelected
-                                                          ? AppColors.primaryGreen.withValues(alpha: 0.35)
+                                                          ? Color(0xFFC81E1E).withValues(alpha: 0.35)
                                                           : const Color(0xFFE2E8F0),
                                                     ),
                                                   ),
@@ -546,14 +546,14 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                           style: GoogleFonts.mukta(
                                                             fontSize: 11.5,
                                                             fontWeight: isSubSelected ? FontWeight.w700 : FontWeight.w500,
-                                                            color: isSubSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                                                            color: isSubSelected ? Color(0xFF991B1B) : AppColors.textSecondary,
                                                           ),
                                                         ),
                                                       ),
                                                       Icon(
                                                         isSubSelected ? Icons.check : Icons.chevron_right_rounded,
                                                         size: 13,
-                                                        color: isSubSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                                                        color: isSubSelected ? Color(0xFFC81E1E) : const Color(0xFFCBD5E1),
                                                       ),
                                                     ],
                                                   ),
@@ -587,7 +587,7 @@ class MobileNavigationDrawer extends StatelessWidget {
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF0F3E17), Color(0xFF1E5B29)],
+          colors: [Color(0xFFC81E1E), Color(0xFF991B1B)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -625,7 +625,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                           style: GoogleFonts.mukta(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primaryGreen,
+                            color: Color(0xFFC81E1E),
                           ),
                         ),
                       ),
@@ -636,7 +636,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                       style: GoogleFonts.mukta(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFFBBF7D0),
+                        color: const Color(0xFFFEE2E2),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -692,7 +692,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.person_rounded, size: 14, color: AppColors.primaryGreen),
+                          child: const Icon(Icons.person_rounded, size: 14, color: Color(0xFFC81E1E)),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -711,7 +711,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                               Text(
                                 'Verified Farmer • Tap for profile & orders',
                                 style: GoogleFonts.mukta(
-                                  color: const Color(0xFFBBF7D0),
+                                  color: const Color(0xFFFECACA),
                                   fontSize: 9,
                                 ),
                                 maxLines: 1,
@@ -761,7 +761,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                             Text(
                               'Get Kisan discounts & live order tracking',
                               style: GoogleFonts.mukta(
-                                color: const Color(0xFFBBF7D0),
+                                color: const Color(0xFFFECACA),
                                 fontSize: 9,
                               ),
                               maxLines: 1,
@@ -782,7 +782,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                           style: GoogleFonts.mukta(
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primaryDarkGreen,
+                            color: Color(0xFF991B1B),
                           ),
                         ),
                       ),
@@ -888,7 +888,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                 style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold),
               ),
               backgroundColor: AppColors.primaryCrimson,
-              child: Icon(icon, size: 19, color: AppColors.primaryDarkGreen),
+              child: Icon(icon, size: 19, color: Color(0xFF991B1B)),
             ),
             const SizedBox(height: 2),
             Text(

@@ -85,20 +85,27 @@ class WebFooter extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _brandColumn(context),
-                        const SizedBox(height: 24),
+                        _brandColumn(context, compact: true),
+                        const SizedBox(height: 20),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(child: _shopColumn(context)),
                             const SizedBox(width: 16),
-                            Expanded(child: _supportLinksColumn(context)),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _supportLinksColumn(context),
+                                  const SizedBox(height: 20),
+                                  _companyColumn(context),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 22),
-                        _companyColumn(context),
-                        const SizedBox(height: 24),
-                        _supportColumn(context),
+                        const SizedBox(height: 20),
+                        _supportColumn(context, compact: true),
                       ],
                     );
                   },
@@ -177,9 +184,9 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _brandColumn(BuildContext context) {
+  Widget _brandColumn(BuildContext context, {bool compact = false}) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(compact ? 16 : 22),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         gradient: const LinearGradient(
@@ -453,9 +460,9 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _supportColumn(BuildContext context) {
+  Widget _supportColumn(BuildContext context, {bool compact = false}) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(compact ? 16 : 20),
       decoration: BoxDecoration(
         color: const Color(0xFF262322),
         borderRadius: BorderRadius.circular(18),
