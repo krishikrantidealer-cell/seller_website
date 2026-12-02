@@ -6,10 +6,13 @@ import '../../data/services/collection_api_service.dart';
 import '../../data/services/product_api_service.dart';
 import '../widgets/app_product_image.dart';
 import '../widgets/cart_drawer.dart';
+import '../widgets/cart_toast.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/mobile_navigation_drawer.dart';
+import '../widgets/product_card.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
+import '../product_detail/product_detail_view.dart';
 import 'sub_collection_detail_view.dart';
 
 /// Dedicated detail screen for a Collection (e.g. "Shop by Crop") displaying
@@ -129,50 +132,192 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                 ),
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isMobile ? 8 : 20,
-                          vertical: isMobile ? 12 : 24,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1680),
-                            child: _isCollectionUnavailable
-                                ? _buildCollectionUnavailableState(isMobile)
-                                : Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                child: Builder(
+                  builder: (context) {
+                    final directProducts = ProductItem.sortInStockFirst(
+                      availableProducts.where((p) {
+                        if (!col.matchesProduct(p)) return false;
+                        if (_searchQuery.isNotEmpty) {
+                          final q = _searchQuery.toLowerCase();
+                          return p.title.toLowerCase().contains(q) ||
+                              p.category.toLowerCase().contains(q) ||
+                              p.brandName.toLowerCase().contains(q);
+                        }
+                        return true;
+                      }).toList()
+                        ..sort((a, b) {
+                          final ao = a.collectionSortOrders[col.id] ??
+                              a.displayOrder;
+                          final bo = b.collectionSortOrders[col.id] ??
+                              b.displayOrder;
+                          return ao.compareTo(bo);
+                        }),
+                    );
+
+                    final hPad = isMobile ? 8.0 : 20.0;
+                    final maxSidePad = constraints.maxWidth > 1680 + (hPad * 2)
+                        ? (constraints.maxWidth - 1680) / 2
+                        : hPad;
+
+                    int cols = 6;
+                    double aspect = 0.66;
+                    double spacing = 16;
+                    if (constraints.maxWidth < 600) {
+                      cols = 2;
+                      aspect = 0.58;
+                      spacing = 8;
+                    } else if (constraints.maxWidth < 850) {
+                      cols = 3;
+                      aspect = 0.62;
+                      spacing = 10;
+                    } else if (constraints.maxWidth < 1180) {
+                      cols = 4;
+                      aspect = 0.64;
+                      spacing = 12;
+                    } else if (constraints.maxWidth < 1520) {
+                      cols = 5;
+                      aspect = 0.65;
+                      spacing = 14;
+                    }
+
+                    if (_isCollectionUnavailable) {
+                      return CustomScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: maxSidePad,
+                              vertical: isMobile ? 12 : 24,
+                            ),
+                            sliver: SliverToBoxAdapter(
+                              child: _buildCollectionUnavailableState(isMobile),
+                            ),
+                          ),
+                          const SliverToBoxAdapter(child: WebFooter()),
+                        ],
+                      );
+                    }
+
+                    return CustomScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            maxSidePad,
+                            isMobile ? 12 : 24,
+                            maxSidePad,
+                            isMobile ? 14 : 18,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildBreadcrumbBar(col, isMobile),
+                                SizedBox(height: isMobile ? 12 : 16),
+                                if (col.subCollections.isNotEmpty) ...[
+                                  _buildSubCollectionsToolbar(
+                                      col, filteredSubs.length, isMobile),
+                                  SizedBox(height: isMobile ? 12 : 16),
+                                  if (filteredSubs.isEmpty)
+                                    _buildNoMatchingSubCollections()
+                                  else
+                                    _buildSubCollectionsGrid(
+                                      col,
+                                      filteredSubs,
+                                      availableProducts,
+                                      constraints,
+                                      isMobile,
+                                    ),
+                                ] else ...[
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      _buildBreadcrumbBar(col, isMobile),
-                                      SizedBox(height: isMobile ? 12 : 16),
-                                      if (col.subCollections.isNotEmpty) ...[
-                                        _buildSubCollectionsToolbar(
-                                            col, filteredSubs.length, isMobile),
-                                        SizedBox(height: isMobile ? 12 : 16),
-                                        if (filteredSubs.isEmpty)
-                                          _buildNoMatchingSubCollections()
-                                        else
-                                          _buildSubCollectionsGrid(
-                                            col,
-                                            filteredSubs,
-                                            availableProducts,
-                                            constraints,
-                                            isMobile,
-                                          ),
-                                      ],
+                                      Text(
+                                        '${col.name} (${directProducts.length})',
+                                        style: GoogleFonts.mukta(
+                                          fontSize: isMobile ? 17 : 21,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
                                     ],
                                   ),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      const WebFooter(),
-                    ],
-                  ),
+                        if (col.subCollections.isEmpty) ...[
+                          if (directProducts.isEmpty)
+                            SliverPadding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: maxSidePad,
+                                vertical: 32,
+                              ),
+                              sliver: SliverToBoxAdapter(
+                                child: Center(
+                                  child: Text(
+                                    'No products in ${col.name} yet.',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: 15,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(
+                                maxSidePad,
+                                0,
+                                maxSidePad,
+                                28,
+                              ),
+                              sliver: SliverGrid(
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: cols,
+                                  crossAxisSpacing: spacing,
+                                  mainAxisSpacing: spacing,
+                                  childAspectRatio: aspect,
+                                ),
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    final prod = directProducts[index];
+                                    return ProductCard(
+                                      product: prod,
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ProductDetailView(product: prod),
+                                        ),
+                                      ),
+                                      onAddToCart: (p, v) => CartToast.show(
+                                        context,
+                                        message:
+                                            'Added ${p.title} (${v.label}) to cart',
+                                        onViewCart: () => _scaffoldKey
+                                            .currentState
+                                            ?.openEndDrawer(),
+                                      ),
+                                      onBuyNow: (p, v) => _scaffoldKey
+                                          .currentState
+                                          ?.openEndDrawer(),
+                                    );
+                                  },
+                                  childCount: directProducts.length,
+                                  addAutomaticKeepAlives: false,
+                                ),
+                              ),
+                            ),
+                        ],
+                        const SliverToBoxAdapter(child: WebFooter()),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],

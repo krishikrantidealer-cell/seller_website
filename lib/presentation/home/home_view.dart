@@ -42,6 +42,7 @@ import '../widgets/web_footer.dart';
 import '../product_detail/product_detail_view.dart';
 import '../search/search_results_view.dart';
 import '../collection/collection_detail_view.dart';
+import '../collection/recently_viewed_view.dart';
 import '../collection/sub_collection_detail_view.dart';
 import '../category/category_detail_view.dart';
 import '../orders/my_orders_view.dart';
@@ -536,11 +537,13 @@ class _HomeViewState extends State<HomeView> {
                                     onClearHistory: () =>
                                         RecentlyViewedController.instance.clear(),
                                     onViewAll: () {
-                                      setState(() {
-                                        _selectedCategory = 'all';
-                                        _selectedCollectionId = null;
-                                        _searchFilter = '';
-                                      });
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const RecentlyViewedView(),
+                                        ),
+                                      );
                                     },
                                     onProductTap: (product) {
                                       Navigator.push(

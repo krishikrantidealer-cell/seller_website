@@ -241,69 +241,129 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
                 ),
               ),
 
-              // Scrollable Content
+              // Scrollable Content (Lazy SliverGrid so large categories like Crop Protection open instantly)
               Expanded(
-                child: SingleChildScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      // Main Content Area
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final isMobile = constraints.maxWidth < 650;
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isMobile = constraints.maxWidth < 650;
+                    final hPad = isMobile ? 8.0 : 24.0;
+                    final maxSidePad = constraints.maxWidth > 1680 + (hPad * 2)
+                        ? (constraints.maxWidth - 1680) / 2
+                        : hPad;
 
-                          return Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isMobile ? 8 : 24,
-                              vertical: isMobile ? 8 : 20,
-                            ),
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 1680),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Top Action Bar: Clean Back button on left, Filter/Sort button on right (zero wasted card space)
-                                    _buildTopActionBar(isMobile),
-                                    const SizedBox(height: 8),
+                    int crossAxisCount = 6;
+                    double childAspectRatio = 0.66;
+                    double spacing = 16;
+                    if (constraints.maxWidth < 600) {
+                      crossAxisCount = 2;
+                      childAspectRatio = 0.58;
+                      spacing = 8;
+                    } else if (constraints.maxWidth < 850) {
+                      crossAxisCount = 3;
+                      childAspectRatio = 0.62;
+                      spacing = 10;
+                    } else if (constraints.maxWidth < 1180) {
+                      crossAxisCount = 4;
+                      childAspectRatio = 0.64;
+                      spacing = 12;
+                    } else if (constraints.maxWidth < 1520) {
+                      crossAxisCount = 5;
+                      childAspectRatio = 0.65;
+                      spacing = 14;
+                    }
 
-                                    // Active Technical Formulation Filter Pill
-                                    if (_selectedTechnicalName != null) ...[
-                                      _buildTechnicalActivePill(),
-                                      const SizedBox(height: 8),
-                                    ],
-
-                                    // Categories of this Major Category (Rendered in both Mobile & Desktop)
-                                    if (!_isBestSellersMode && _selectedTechnicalName == null) ...[
-                                      _buildCategoryPills(isMobile),
-                                      // Subcategories row (Desktop ONLY: !isMobile)
-                                      if (!isMobile && currentSubcategories.isNotEmpty) ...[
-                                        const SizedBox(height: 6),
-                                        _buildSubcategoriesRow(currentSubcategories, isMobile: isMobile),
-                                      ],
-                                      const SizedBox(height: 10),
-                                    ],
-
-                                    // Product Grid
-                                    if (filtered.isEmpty)
-                                      _buildEmptyState(isMobile)
-                                    else
-                                      _buildProductGrid(filtered, constraints),
-
-                                    const SizedBox(height: 48),
+                    return CustomScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            maxSidePad,
+                            isMobile ? 8 : 20,
+                            maxSidePad,
+                            0,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildTopActionBar(isMobile),
+                                const SizedBox(height: 8),
+                                if (_selectedTechnicalName != null) ...[
+                                  _buildTechnicalActivePill(),
+                                  const SizedBox(height: 8),
+                                ],
+                                if (!_isBestSellersMode &&
+                                    _selectedTechnicalName == null) ...[
+                                  _buildCategoryPills(isMobile),
+                                  if (!isMobile &&
+                                      currentSubcategories.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    _buildSubcategoriesRow(
+                                      currentSubcategories,
+                                      isMobile: isMobile,
+                                    ),
                                   ],
-                                ),
+                                  const SizedBox(height: 10),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (filtered.isEmpty)
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              maxSidePad,
+                              0,
+                              maxSidePad,
+                              48,
+                            ),
+                            sliver: SliverToBoxAdapter(
+                              child: _buildEmptyState(isMobile),
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              maxSidePad,
+                              0,
+                              maxSidePad,
+                              48,
+                            ),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                crossAxisSpacing: spacing,
+                                mainAxisSpacing: spacing,
+                                childAspectRatio: childAspectRatio,
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) {
+                                  final product = filtered[index];
+                                  return ProductCard(
+                                    product: product,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ProductDetailView(product: product),
+                                        ),
+                                      );
+                                    },
+                                    onAddToCart: _onAddToCart,
+                                    onBuyNow: _onBuyNow,
+                                  );
+                                },
+                                childCount: filtered.length,
+                                addAutomaticKeepAlives: false,
                               ),
                             ),
-                          );
-                        },
-                      ),
-
-                      // Integrated Footer
-                      const WebFooter(),
-                    ],
-                  ),
+                          ),
+                        const SliverToBoxAdapter(child: WebFooter()),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
@@ -794,68 +854,6 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildProductGrid(List<ProductItem> filtered, BoxConstraints constraints) {
-    int crossAxisCount = 5;
-    double childAspectRatio = 0.76;
-    double crossAxisSpacing = 14;
-    double mainAxisSpacing = 14;
-
-    if (constraints.maxWidth < 600) {
-      crossAxisCount = 2;
-      childAspectRatio = 0.58;
-      crossAxisSpacing = 8;
-      mainAxisSpacing = 8;
-    } else if (constraints.maxWidth < 850) {
-      crossAxisCount = 3;
-      childAspectRatio = 0.62;
-      crossAxisSpacing = 10;
-      mainAxisSpacing = 10;
-    } else if (constraints.maxWidth < 1180) {
-      crossAxisCount = 4;
-      childAspectRatio = 0.64;
-      crossAxisSpacing = 12;
-      mainAxisSpacing = 12;
-    } else if (constraints.maxWidth < 1520) {
-      crossAxisCount = 5;
-      childAspectRatio = 0.65;
-      crossAxisSpacing = 14;
-      mainAxisSpacing = 14;
-    } else {
-      crossAxisCount = 6;
-      childAspectRatio = 0.66;
-      crossAxisSpacing = 16;
-      mainAxisSpacing = 16;
-    }
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: crossAxisSpacing,
-        mainAxisSpacing: mainAxisSpacing,
-        childAspectRatio: childAspectRatio,
-      ),
-      itemCount: filtered.length,
-      itemBuilder: (context, index) {
-        final product = filtered[index];
-        return ProductCard(
-          product: product,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ProductDetailView(product: product),
-              ),
-            );
-          },
-          onAddToCart: (p, v) => _onAddToCart(p, v),
-          onBuyNow: (p, v) => _onBuyNow(p, v),
-        );
-      },
     );
   }
 
