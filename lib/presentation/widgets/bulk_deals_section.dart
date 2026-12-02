@@ -70,56 +70,58 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
               if (!isWide) {
                 return _buildMobileLayout(items, subtitle);
               }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Info + Planning Box + Call Us CTA
-                  Expanded(
-                    flex: 31,
-                    child: _buildLeftColumn(subtitle),
-                  ),
-                  const SizedBox(width: 28),
-                  // Right How It Works + 4 Product Cards + Footnote
-                  Expanded(
-                    flex: 69,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [_buildExploreButton()],
-                        ),
-                        const SizedBox(height: 16),
-                        _buildHowItWorksCard(isCompact: false),
-                        const SizedBox(height: 18),
-                        SizedBox(
-                          height: 375,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (int i = 0; i < 4; i++) ...[
-                                if (i > 0) const SizedBox(width: 14),
-                                Expanded(
-                                  child: i < items.length
-                                      ? ProductCard(
-                                          product: items[i],
-                                          onTap: () =>
-                                              widget.onSelectProduct(items[i]),
-                                          onAddToCart: widget.onAddToCart,
-                                          onBuyNow: widget.onBuyNow,
-                                        )
-                                      : const SizedBox.shrink(),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        _buildFootnote(),
-                      ],
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Left Info + Planning Box + Call Us CTA
+                    Expanded(
+                      flex: 31,
+                      child: _buildLeftColumn(subtitle),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 28),
+                    // Right How It Works + 4 Product Cards + Footnote
+                    Expanded(
+                      flex: 69,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [_buildExploreButton()],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildHowItWorksCard(isCompact: false),
+                          const SizedBox(height: 18),
+                          SizedBox(
+                            height: 375,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (int i = 0; i < 4; i++) ...[
+                                  if (i > 0) const SizedBox(width: 14),
+                                  Expanded(
+                                    child: i < items.length
+                                        ? ProductCard(
+                                            product: items[i],
+                                            onTap: () => widget
+                                                .onSelectProduct(items[i]),
+                                            onAddToCart: widget.onAddToCart,
+                                            onBuyNow: widget.onBuyNow,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _buildFootnote(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
           ),
@@ -242,42 +244,56 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
   Widget _buildLeftColumn(String subtitle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _buildEyebrow(),
-        const SizedBox(height: 4),
-        _buildHeading(fontSize: 30),
-        const SizedBox(height: 8),
-        Text(
-          subtitle,
-          style: GoogleFonts.mukta(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
-            color: const Color(0xFF64748B),
-            height: 1.4,
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildEyebrow(),
+            const SizedBox(height: 6),
+            _buildHeading(fontSize: 32),
+            const SizedBox(height: 10),
+            Text(
+              subtitle,
+              style: GoogleFonts.mukta(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF64748B),
+                height: 1.45,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 18),
-        _buildBenefitRow(
-          icon: Icons.inventory_2_outlined,
-          title: 'Selected Products',
-          subtitle: 'Handpicked products for bulk orders',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildBenefitRow(
+              icon: Icons.inventory_2_outlined,
+              title: 'Selected Products',
+              subtitle: 'Handpicked products for bulk orders',
+            ),
+            const SizedBox(height: 16),
+            _buildBenefitRow(
+              icon: Icons.local_offer_outlined,
+              title: 'Special Bulk Pricing',
+              subtitle: 'Exclusive offers on larger quantities',
+            ),
+            const SizedBox(height: 16),
+            _buildBenefitRow(
+              icon: Icons.support_agent_rounded,
+              title: 'Team Assistance',
+              subtitle: 'Get quick support from our experts',
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        _buildBenefitRow(
-          icon: Icons.local_offer_outlined,
-          title: 'Special Bulk Pricing',
-          subtitle: 'Exclusive offers on larger quantities',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildPlanningBox(),
+            const SizedBox(height: 14),
+            _buildCallUsButton(),
+          ],
         ),
-        const SizedBox(height: 12),
-        _buildBenefitRow(
-          icon: Icons.support_agent_rounded,
-          title: 'Team Assistance',
-          subtitle: 'Get quick support from our experts',
-        ),
-        const SizedBox(height: 18),
-        _buildPlanningBox(),
-        const SizedBox(height: 12),
-        _buildCallUsButton(),
       ],
     );
   }

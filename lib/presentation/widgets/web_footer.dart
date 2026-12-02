@@ -25,43 +25,38 @@ class WebFooter extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.footerBackground,
+      color: const Color(0xFF1F1D1B),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1440),
+          constraints: const BoxConstraints(maxWidth: 1680),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 16 : 32,
-              vertical: isMobile ? 24 : 36,
+              horizontal: isMobile ? 16 : 36,
+              vertical: isMobile ? 28 : 44,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildTrustBadgesSection(context),
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: isMobile ? 20 : 28),
-                  child: const Divider(color: _borderHairline, height: 1),
-                ),
-
-                // Main Footer Columns (Desktop 4-col, Tablet 2x2, Mobile Brand + 2-col links + Support)
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final w = constraints.maxWidth;
-                    if (w >= 960) {
+                    if (w >= 1060) {
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(flex: 3, child: _brandColumn(context)),
-                          const SizedBox(width: 40),
-                          Expanded(flex: 2, child: _categoriesColumn(context)),
+                          Expanded(flex: 32, child: _brandColumn(context)),
                           const SizedBox(width: 32),
-                          Expanded(flex: 2, child: _quickLinksColumn(context)),
-                          const SizedBox(width: 40),
-                          Expanded(flex: 3, child: _supportColumn(context)),
+                          Expanded(flex: 17, child: _shopColumn(context)),
+                          const SizedBox(width: 20),
+                          Expanded(flex: 18, child: _supportLinksColumn(context)),
+                          const SizedBox(width: 20),
+                          Expanded(flex: 15, child: _companyColumn(context)),
+                          const SizedBox(width: 28),
+                          Expanded(flex: 30, child: _supportColumn(context)),
                         ],
                       );
                     }
-                    if (w >= 600) {
+                    if (w >= 640) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -69,19 +64,19 @@ class WebFooter extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(child: _brandColumn(context)),
-                              const SizedBox(width: 32),
+                              const SizedBox(width: 24),
                               Expanded(child: _supportColumn(context)),
                             ],
                           ),
                           const SizedBox(height: 28),
-                          const Divider(color: _borderHairline, height: 1),
-                          const SizedBox(height: 24),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(child: _categoriesColumn(context)),
-                              const SizedBox(width: 32),
-                              Expanded(child: _quickLinksColumn(context)),
+                              Expanded(child: _shopColumn(context)),
+                              const SizedBox(width: 20),
+                              Expanded(child: _supportLinksColumn(context)),
+                              const SizedBox(width: 20),
+                              Expanded(child: _companyColumn(context)),
                             ],
                           ),
                         ],
@@ -92,19 +87,17 @@ class WebFooter extends StatelessWidget {
                       children: [
                         _brandColumn(context),
                         const SizedBox(height: 24),
-                        const Divider(color: _borderHairline, height: 1),
-                        const SizedBox(height: 20),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: _categoriesColumn(context)),
+                            Expanded(child: _shopColumn(context)),
                             const SizedBox(width: 16),
-                            Expanded(child: _quickLinksColumn(context)),
+                            Expanded(child: _supportLinksColumn(context)),
                           ],
                         ),
+                        const SizedBox(height: 22),
+                        _companyColumn(context),
                         const SizedBox(height: 24),
-                        const Divider(color: _borderHairline, height: 1),
-                        const SizedBox(height: 20),
                         _supportColumn(context),
                       ],
                     );
@@ -113,7 +106,7 @@ class WebFooter extends StatelessWidget {
 
                 Padding(
                   padding: EdgeInsets.only(
-                    top: isMobile ? 24 : 36,
+                    top: isMobile ? 26 : 40,
                     bottom: isMobile ? 16 : 20,
                   ),
                   child: const Divider(color: _borderHairline, height: 1),
@@ -125,135 +118,6 @@ class WebFooter extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  /// Minimal horizontal trust strip (no heavy card boxes)
-  Widget _buildTrustBadgesSection(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final badges = [
-          const _TrustBadgeItem(
-            icon: Icons.verified_outlined,
-            iconColor: AppColors.primaryGreen,
-            iconBgColor: Colors.transparent,
-            title: 'Guaranteed Authentic Value',
-            subtitle: 'Direct from ${AppConstants.appName}',
-          ),
-          const _TrustBadgeItem(
-            icon: Icons.local_shipping_outlined,
-            iconColor: AppColors.primaryGreen,
-            iconBgColor: Colors.transparent,
-            title: 'FREE Pan-India Shipping',
-            subtitle: 'Reliable doorstep parcel dispatch',
-          ),
-          const _TrustBadgeItem(
-            icon: Icons.science_outlined,
-            iconColor: AppColors.primaryGreen,
-            iconBgColor: Colors.transparent,
-            title: 'CERTIFIED Lab Quality',
-            subtitle: '100% genuine agri-inputs verified',
-          ),
-          const _TrustBadgeItem(
-            icon: Icons.support_agent_outlined,
-            iconColor: AppColors.primaryGreen,
-            iconBgColor: Colors.transparent,
-            title: 'EASY Returns & Advisory',
-            subtitle: 'Agronomist consultation included',
-          ),
-        ];
-
-        if (constraints.maxWidth < 560) {
-          return Column(
-            children: [
-              for (int i = 0; i < badges.length; i++) ...[
-                if (i > 0)
-                  const Divider(color: _borderHairline, height: 16),
-                _buildBadgeItem(badges[i]),
-              ],
-            ],
-          );
-        }
-
-        if (constraints.maxWidth < 1024) {
-          return Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: _buildBadgeItem(badges[0])),
-                  const SizedBox(width: 20),
-                  Expanded(child: _buildBadgeItem(badges[1])),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: _buildBadgeItem(badges[2])),
-                  const SizedBox(width: 20),
-                  Expanded(child: _buildBadgeItem(badges[3])),
-                ],
-              ),
-            ],
-          );
-        }
-
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              for (int i = 0; i < badges.length; i++) ...[
-                if (i > 0)
-                  const VerticalDivider(
-                    color: _borderHairline,
-                    width: 28,
-                    thickness: 1,
-                  ),
-                Expanded(child: _buildBadgeItem(badges[i])),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildBadgeItem(_TrustBadgeItem item) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(item.icon, color: item.iconColor, size: 22),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                item.title,
-                style: GoogleFonts.mukta(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                item.subtitle,
-                style: GoogleFonts.mukta(
-                  fontSize: 11.5,
-                  color: _mutedText,
-                  height: 1.25,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
@@ -291,11 +155,19 @@ class WebFooter extends StatelessWidget {
                 ),
               ),
               _footerLink(
-                'Refund & Cancellation',
+                'Refund Policy',
                 onTap: () => _showPolicyDialog(
                   context,
                   'Refund & Cancellation Policy',
                   'We ensure complete peace of mind with our 7-day Easy Replacement & Refund guarantee for damaged, leaked, or incorrect shipments. Orders can be cancelled prior to warehouse dispatch through My Orders or by contacting our Farmer Support Helpline at ${AppConstants.helplineNumber}.',
+                ),
+              ),
+              _footerLink(
+                'Shipping Policy',
+                onTap: () => _showPolicyDialog(
+                  context,
+                  'Shipping Policy',
+                  'Orders placed on ${AppConstants.appName} are dispatched from verified agricultural warehouses across India. Most orders ship within 24–48 business hours with live tracking available in My Orders.',
                 ),
               ),
             ],
@@ -306,16 +178,29 @@ class WebFooter extends StatelessWidget {
   }
 
   Widget _brandColumn(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            Color(0xFF3A1D20),
+            Color(0xFF262322),
+            Color(0xFF242120),
+          ],
+        ),
+        border: Border.all(color: const Color(0xFF382F2E)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: SvgPicture.asset(
               'assets/images/ebs_logo.svg',
@@ -324,7 +209,8 @@ class WebFooter extends StatelessWidget {
               errorBuilder: (_, _, _) => Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.eco_rounded, color: AppColors.primaryGreen, size: 22),
+                  const Icon(Icons.eco_rounded,
+                      color: AppColors.primaryGreen, size: 22),
                   const SizedBox(width: 8),
                   RichText(
                     text: TextSpan(
@@ -352,38 +238,62 @@ class WebFooter extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Science-backed crop nutrition, certified organic inputs, and genuine agricultural supplies delivered across India.',
-          style: GoogleFonts.mukta(
-            color: _mutedText,
-            fontSize: 13,
-            height: 1.5,
+          const SizedBox(height: 18),
+          Text(
+            'Everything your crops need, in one place.',
+            style: GoogleFonts.mukta(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          'Connect With Us:',
-          style: GoogleFonts.mukta(
-            color: Colors.white,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+          const SizedBox(height: 8),
+          Text(
+            'Explore crop-care products, compare pack sizes and find solutions for your farming needs.',
+            style: GoogleFonts.mukta(
+              color: _mutedText,
+              fontSize: 12.5,
+              height: 1.45,
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        _buildSocialMediaRow(context),
-      ],
+          const SizedBox(height: 20),
+          Text(
+            'FOLLOW US',
+            style: GoogleFonts.mukta(
+              color: const Color(0xFF9CA3AF),
+              fontSize: 10.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _buildSocialMediaRow(context),
+        ],
+      ),
     );
   }
 
-  Widget _categoriesColumn(BuildContext context) {
+  Widget _shopColumn(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _columnTitle('Categories'),
+        _columnTitle('SHOP'),
         _footerLink(
-          'Insecticides & Pesticides',
+          'Shop All Products',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CategoryDetailView(
+                  initialCategoryId: 'all',
+                ),
+              ),
+            );
+          },
+        ),
+        _footerLink(
+          'Insecticides',
           onTap: () {
             Navigator.push(
               context,
@@ -391,6 +301,20 @@ class WebFooter extends StatelessWidget {
                 builder: (_) => const CategoryDetailView(
                   initialCategoryId: 'crop-protection',
                   initialSubcategory: 'Insecticides',
+                ),
+              ),
+            );
+          },
+        ),
+        _footerLink(
+          'Fungicides',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CategoryDetailView(
+                  initialCategoryId: 'crop-protection',
+                  initialSubcategory: 'Fungicides',
                 ),
               ),
             );
@@ -424,44 +348,11 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Fungicides & Bactericides',
+          'Research & Formulations',
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const CategoryDetailView(
-                  initialCategoryId: 'crop-protection',
-                  initialSubcategory: 'Fungicides',
-                ),
-              ),
-            );
-          },
-        ),
-        _footerLink(
-          'Agricultural Sprayers',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const CategoryDetailView(
-                  initialCategoryId: 'equipments',
-                  initialSubcategory: 'Sprayers & Pumps',
-                ),
-              ),
-            );
-          },
-        ),
-        _footerLink(
-          'Drip Irrigation Equipment',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const CategoryDetailView(
-                  initialCategoryId: 'irrigation',
-                  initialSubcategory: 'Drip Lateral & Emitters',
-                ),
-              ),
+              MaterialPageRoute(builder: (_) => const TechnicalSearchView()),
             );
           },
         ),
@@ -469,11 +360,11 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _quickLinksColumn(BuildContext context) {
+  Widget _supportLinksColumn(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _columnTitle('Quick Links'),
+        _columnTitle('CUSTOMER SUPPORT'),
         _footerLink(
           'My Saved Wishlist',
           onTap: () {
@@ -493,11 +384,51 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'About EBS Essential BioCrop Science',
+          'Returns & Refunds',
           onTap: () => _showPolicyDialog(
             context,
-            'About EBS Essential BioCrop Science',
-            'EBS Essential BioCrop Science is dedicated to pioneering agricultural biotechnology, high-yield crop nutrition, certified organic inputs, and verified hybrid seeds for farmers across India. With scientific rigor and farmer-first values, we deliver lab-certified solutions directly to your farm.',
+            'Returns & Refunds',
+            'We offer a 7-day Easy Replacement & Refund guarantee for damaged, leaked, or incorrect shipments. Contact our support helpline at ${AppConstants.helplineNumber}.',
+          ),
+        ),
+        _footerLink(
+          'Agronomist Consultation',
+          onTap: () async {
+            final clean =
+                AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');
+            final uri = Uri.parse(
+                'https://wa.me/$clean?text=Hello%20EBS%20Agronomist%2C%20I%20need%20expert%20consultation%20for%20my%20crops.');
+            try {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            } catch (_) {}
+          },
+        ),
+        _footerLink(
+          'Contact Support',
+          onTap: () async {
+            final clean =
+                AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');
+            final uri = Uri.parse('tel:$clean');
+            try {
+              await launchUrl(uri);
+            } catch (_) {}
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _companyColumn(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _columnTitle('COMPANY'),
+        _footerLink(
+          'About Us',
+          onTap: () => _showPolicyDialog(
+            context,
+            'About ${AppConstants.appName}',
+            'EBS Essential BioCrop Science is dedicated to pioneering agricultural biotechnology, high-yield crop nutrition, certified organic inputs, and verified hybrid seeds for farmers across India.',
           ),
         ),
         _footerLink(
@@ -510,30 +441,11 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Sell with Us (Seller Hub)',
+          'Sell with Us',
           onTap: () {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const SellWithUsView()),
-            );
-          },
-        ),
-        _footerLink(
-          'Agronomist Consultation',
-          onTap: () async {
-            final clean = AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');
-            final uri = Uri.parse('https://wa.me/$clean?text=Hello%20EBS%20Agronomist%2C%20I%20need%20expert%20consultation%20for%20my%20crops.');
-            try {
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            } catch (_) {}
-          },
-        ),
-        _footerLink(
-          'Research & Formulations',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const TechnicalSearchView()),
             );
           },
         ),
@@ -542,135 +454,142 @@ class WebFooter extends StatelessWidget {
   }
 
   Widget _supportColumn(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF262322),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF35312F)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _columnTitle('GET IN TOUCH'),
+          _contactTile(
+            iconBg: const Color(0xFF3A1F23),
+            icon: const Icon(Icons.call_outlined,
+                color: Color(0xFFF87171), size: 15),
+            label: 'Call',
+            value: AppConstants.helplineNumber,
+            onTap: () async {
+              final clean = AppConstants.helplineNumber
+                  .replaceAll(RegExp(r'[^0-9]'), '');
+              try {
+                await launchUrl(Uri.parse('tel:$clean'));
+              } catch (_) {}
+            },
+          ),
+          const SizedBox(height: 12),
+          _contactTile(
+            iconBg: const Color(0xFF193224),
+            icon: const CustomPaint(
+              size: Size(15, 15),
+              painter: WhatsAppIconPainter(color: Color(0xFF4ADE80)),
+            ),
+            label: 'WhatsApp',
+            value: AppConstants.helplineNumber,
+            onTap: () async {
+              final clean = AppConstants.helplineNumber
+                  .replaceAll(RegExp(r'[^0-9]'), '');
+              final uri = Uri.parse(
+                'https://wa.me/$clean?text=Hello%20EBS%20Krishi%20Dukaan%2C%20I%20need%20support%20with%20my%20order%20or%20products.',
+              );
+              try {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } catch (_) {}
+            },
+          ),
+          const SizedBox(height: 12),
+          _contactTile(
+            iconBg: const Color(0xFF2F2B29),
+            icon: const Icon(Icons.mail_outline_rounded,
+                color: Color(0xFFD1D5DB), size: 15),
+            label: 'Email',
+            value: AppConstants.supportEmail,
+            onTap: () async {
+              final uri = Uri.parse(
+                'mailto:${AppConstants.supportEmail}?subject=EBS%20Krishi%20Dukaan%20Inquiry',
+              );
+              try {
+                await launchUrl(uri);
+              } catch (_) {}
+            },
+          ),
+          const SizedBox(height: 12),
+          _contactTile(
+            iconBg: const Color(0xFF2F2B29),
+            icon: const Icon(Icons.location_on_outlined,
+                color: Color(0xFFD1D5DB), size: 15),
+            label: 'Registered address',
+            value: 'EBS Essential BioCrop Science, India',
+          ),
+          const SizedBox(height: 12),
+          _contactTile(
+            iconBg: const Color(0xFF2F2B29),
+            icon: const Icon(Icons.access_time_rounded,
+                color: Color(0xFFD1D5DB), size: 15),
+            label: 'Business hours',
+            value: 'Mon – Sat, 9:00 AM – 7:00 PM',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _contactTile({
+    required Color iconBg,
+    required Widget icon,
+    required String label,
+    required String value,
+    VoidCallback? onTap,
+  }) {
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        _columnTitle('Farmer & Dealer Support'),
-        // Click-to-call Phone Row
-        InkWell(
-          onTap: () async {
-            final clean = AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');
-            final uri = Uri.parse('tel:$clean');
-            try {
-              await launchUrl(uri);
-            } catch (_) {}
-          },
-          borderRadius: BorderRadius.circular(6),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
-                  child: Icon(Icons.phone_outlined, color: AppColors.primaryGreen, size: 16),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppConstants.helplineNumber,
-                        style: GoogleFonts.mukta(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        'Mon – Sat, 9:00 AM – 7:00 PM',
-                        style: GoogleFonts.mukta(color: _mutedText, fontSize: 11.5),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: iconBg,
+            shape: BoxShape.circle,
           ),
+          child: Center(child: icon),
         ),
-        const SizedBox(height: 8),
-
-        // WhatsApp Support Row (clean list style matching other contact rows)
-        InkWell(
-          onTap: () async {
-            final clean = AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');
-            final uri = Uri.parse(
-              'https://wa.me/$clean?text=Hello%20EBS%20Krishi%20Dukaan%2C%20I%20need%20support%20with%20my%20order%20or%20products.',
-            );
-            try {
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            } catch (_) {}
-          },
-          borderRadius: BorderRadius.circular(6),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const CustomPaint(
-                  size: Size(16, 16),
-                  painter: WhatsAppIconPainter(color: Color(0xFF25D366)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.mukta(
+                  color: const Color(0xFF9CA3AF),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.1,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'WhatsApp Advisory',
-                        style: GoogleFonts.mukta(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        'Quick crop & order support',
-                        style: GoogleFonts.mukta(color: _mutedText, fontSize: 11.5),
-                      ),
-                    ],
-                  ),
+              ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.mukta(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  height: 1.25,
                 ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Click-to-email Row
-        InkWell(
-          onTap: () async {
-            final uri = Uri.parse(
-              'mailto:${AppConstants.supportEmail}?subject=EBS%20Krishi%20Dukaan%20Inquiry',
-            );
-            try {
-              await launchUrl(uri);
-            } catch (_) {}
-          },
-          borderRadius: BorderRadius.circular(6),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                const Icon(Icons.mail_outline_rounded, color: _mutedText, size: 16),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    AppConstants.supportEmail,
-                    style: GoogleFonts.mukta(
-                      color: const Color(0xFFD1D5DB),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],
+    );
+    if (onTap == null) return content;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: content,
     );
   }
 
@@ -749,13 +668,25 @@ class WebFooter extends StatelessWidget {
   Widget _columnTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Text(
-        title,
-        style: GoogleFonts.mukta(
-          color: Colors.white,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.mukta(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.0,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Container(
+            width: 20,
+            height: 2,
+            color: const Color(0xFFC81E1E),
+          ),
+        ],
       ),
     );
   }
@@ -1070,18 +1001,3 @@ class YouTubeLogoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _TrustBadgeItem {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBgColor;
-  final String title;
-  final String subtitle;
-
-  const _TrustBadgeItem({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBgColor,
-    required this.title,
-    required this.subtitle,
-  });
-}
