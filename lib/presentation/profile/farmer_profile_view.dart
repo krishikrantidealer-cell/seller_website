@@ -13,8 +13,9 @@ import '../widgets/main_nav_header.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 
-/// Clean Account & Delivery Address screen with regular Address, PIN auto-fetch,
-/// and State & City dropdowns (modeled after Seller Hub's Create Seller).
+/// Clean Account & Delivery Address screen with View/Edit mode toggle,
+/// cross-device backend persistence (`/api/v1/user/profile`), PIN auto-fetch,
+/// and State & City dropdowns.
 class FarmerProfileView extends StatefulWidget {
   final bool embeddedInShell;
 
@@ -39,10 +40,20 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   String? _selectedState;
   String? _selectedCity;
 
+  bool _isEditing = true;
   bool _isLoadingCities = false;
   bool _isLookingUpPin = false;
   String? _pincodeStatusText;
   bool _isSaving = false;
+
+  bool _hasCompleteProfile(UserModel? user) {
+    if (user == null) return false;
+    final hasName = user.name != null && user.name!.trim().isNotEmpty;
+    final hasAddr = user.addressLine1 != null && user.addressLine1!.trim().isNotEmpty;
+    final hasPin = user.pinCode != null && user.pinCode!.trim().isNotEmpty;
+    final hasState = user.state != null && user.state!.trim().isNotEmpty;
+    return hasName && hasAddr && hasPin && hasState;
+  }
 
   @override
   void initState() {
@@ -51,11 +62,34 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       WebUrlHelper.pushRoute('/profile');
     }
     final user = AuthController.instance.currentUser;
-    _nameController = TextEditingController(text: user?.name ?? '');
-    _altPhoneController = TextEditingController(text: user?.alternatePhone ?? '');
-    _emailController = TextEditingController(text: user?.email ?? '');
-    _addressController = TextEditingController(text: user?.addressLine1 ?? '');
-    _pinCodeController = TextEditingController(text: user?.pinCode ?? '');
+    _nameController = TextEditingController();
+    _altPhoneController = TextEditingController();
+    _emailController = TextEditingController();
+    _addressController = TextEditingController();
+    _pinCodeController = TextEditingController();
+
+    _syncFromUser(user, forceEditState: true);
+    AuthController.instance.addListener(_onAuthChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AuthController.instance.fetchRemoteProfile();
+    });
+  }
+
+  void _onAuthChanged() {
+    if (!mounted) return;
+    final user = AuthController.instance.currentUser;
+    if (!_isEditing || (_nameController.text.isEmpty && _addressController.text.isEmpty)) {
+      _syncFromUser(user, forceEditState: _nameController.text.isEmpty);
+    }
+    setState(() {});
+  }
+
+  void _syncFromUser(UserModel? user, {bool forceEditState = false}) {
+    _nameController.text = user?.name ?? '';
+    _altPhoneController.text = user?.alternatePhone ?? '';
+    _emailController.text = user?.email ?? '';
+    _addressController.text = user?.addressLine1 ?? '';
+    _pinCodeController.text = user?.pinCode ?? '';
 
     final initialState = IndiaLocationHelper.normalizeState(user?.state ?? '');
     final initialCity = (user?.district?.trim().isNotEmpty == true)
@@ -64,7 +98,9 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
 
     _selectedState = initialState.isNotEmpty ? initialState : null;
     _selectedCity = initialCity.isNotEmpty ? initialCity : null;
-
+    if (forceEditState) {
+      _isEditing = !_hasCompleteProfile(user);
+    }
     _initLocationData(initialState: _selectedState, initialCity: _selectedCity);
   }
 
@@ -146,6 +182,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
 
   @override
   void dispose() {
+    AuthController.instance.removeListener(_onAuthChanged);
     if (!widget.embeddedInShell) {
       WebUrlHelper.popRoute('/profile');
     }
@@ -170,9 +207,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     }
 
     setState(() => _isSaving = true);
-    await Future.delayed(const Duration(milliseconds: 250));
-
-    AuthController.instance.updateProfile(
+    final err = await AuthController.instance.updateProfile(
       name: _nameController.text.trim(),
       alternatePhone: _altPhoneController.text.trim(),
       email: _emailController.text.trim(),
@@ -184,23 +219,32 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
 
     if (!mounted) return;
-    setState(() => _isSaving = false);
+    setState(() {
+      _isSaving = false;
+      if (err == null) {
+        _isEditing = false;
+      }
+    });
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+            Icon(
+              err == null ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Profile and delivery address saved!',
+                err ?? 'Profile and delivery address saved!',
                 style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ],
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: err == null ? AppColors.primaryGreen : const Color(0xFFDC2626),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -256,13 +300,12 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Compact Account Quick-Actions Strip
                           _buildAccountQuickStrip(context, user, isMobile),
                           const SizedBox(height: 14),
-
-                          // Profile & Regular Address Form Card
-                          _buildProfileFormCard(user, isMobile),
-
+                          if (_isEditing)
+                            _buildProfileFormCard(user, isMobile)
+                          else
+                            _buildSavedSummaryCard(user, isMobile),
                           if (!isMobile) ...[
                             const SizedBox(height: 36),
                             const WebFooter(),
@@ -277,6 +320,112 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildSavedSummaryCard(UserModel? user, bool isMobile) {
+    final fullName = (user?.name ?? '').trim();
+    final phone = user?.formattedPhone ?? '';
+    final altPhone = (user?.alternatePhone ?? '').trim();
+    final email = (user?.email ?? '').trim();
+    final addr = (user?.addressLine1 ?? '').trim();
+    final city = (user?.district?.trim().isNotEmpty == true)
+        ? user!.district!.trim()
+        : (user?.villageOrTown ?? '').trim();
+    final state = (user?.state ?? '').trim();
+    final pin = (user?.pinCode ?? '').trim();
+
+    return Container(
+      padding: EdgeInsets.all(isMobile ? 14 : 22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _sectionTitle(Icons.verified_user_outlined, 'Saved Profile & Delivery Address'),
+              OutlinedButton.icon(
+                onPressed: () {
+                  _syncFromUser(user, forceEditState: false);
+                  setState(() => _isEditing = true);
+                },
+                icon: const Icon(Icons.edit_outlined, size: 15),
+                label: Text('Edit', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryDarkGreen,
+                  side: const BorderSide(color: Color(0xFFBBF7D0)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(color: Color(0xFFE2E8F0), height: 1),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 28,
+            runSpacing: 14,
+            children: [
+              _summaryItem('FULL NAME', fullName.isNotEmpty ? fullName : '—'),
+              _summaryItem('MOBILE NUMBER', phone.isNotEmpty ? phone : '—'),
+              if (altPhone.isNotEmpty) _summaryItem('ALTERNATE PHONE', altPhone),
+              if (email.isNotEmpty) _summaryItem('EMAIL', email),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'DELIVERY ADDRESS',
+                  style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  addr.isNotEmpty ? addr : '—',
+                  style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [city, state, if (pin.isNotEmpty) 'PIN - $pin'].where((s) => s.isNotEmpty).join(', '),
+                  style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+        ),
+      ],
     );
   }
 
@@ -471,6 +620,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   }
 
   Widget _buildProfileFormCard(UserModel? user, bool isMobile) {
+    final canCancelEdit = _hasCompleteProfile(user);
     return Container(
       padding: EdgeInsets.all(isMobile ? 14 : 22),
       decoration: BoxDecoration(
@@ -483,8 +633,20 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Section 1: Personal Details
-            _sectionTitle(Icons.person_outline_rounded, 'Personal Details'),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _sectionTitle(Icons.person_outline_rounded, 'Personal Details'),
+                if (canCancelEdit)
+                  TextButton(
+                    onPressed: () {
+                      _syncFromUser(user, forceEditState: false);
+                      setState(() => _isEditing = false);
+                    },
+                    child: Text('Cancel', style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  ),
+              ],
+            ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _nameController,
@@ -555,7 +717,6 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
             const Divider(color: Color(0xFFE2E8F0), height: 1),
             const SizedBox(height: 18),
 
-            // Section 2: Regular Delivery Address (Address, PIN, State Dropdown, City Dropdown)
             _sectionTitle(Icons.location_on_outlined, 'Delivery Address'),
             const SizedBox(height: 12),
 
@@ -569,7 +730,6 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
             ),
             const SizedBox(height: 12),
 
-            // PIN Code, State Dropdown, City Dropdown
             if (isMobile) ...[
               _buildPinCodeField(),
               const SizedBox(height: 12),
@@ -657,7 +817,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
               style: GoogleFonts.mukta(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: _pincodeStatusText!.contains('not found') ? const Color(0xFFD97706) : AppColors.primaryGreen,
+                color: _pincodeStatusText!.contains('Select') ? const Color(0xFFD97706) : AppColors.primaryGreen,
               ),
             ),
           ),

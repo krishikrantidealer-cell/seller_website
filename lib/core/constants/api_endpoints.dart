@@ -26,6 +26,7 @@ class ApiEndpoints {
   static const String banners = '/api/v1/banners';
 
   /// Customer Cart, Wishlist & Orders
+  static const String userProfile = '/api/v1/user/profile';
   static const String cart = '/api/v1/cart';
   static const String wishlist = '/api/v1/wishlist';
   static const String orders = '/api/v1/orders';

@@ -164,17 +164,37 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     bool requiresAuth = false,
+  }) =>
+      _sendJsonRequest(
+        (uri, headers, encoded) => _client.post(uri, headers: headers, body: encoded),
+        path,
+        body: body,
+        requiresAuth: requiresAuth,
+      );
+
+  Future<Map<String, dynamic>> put(
+    String path, {
+    Map<String, dynamic>? body,
+    bool requiresAuth = false,
+  }) =>
+      _sendJsonRequest(
+        (uri, headers, encoded) => _client.put(uri, headers: headers, body: encoded),
+        path,
+        body: body,
+        requiresAuth: requiresAuth,
+      );
+
+  Future<Map<String, dynamic>> _sendJsonRequest(
+    Future<http.Response> Function(Uri uri, Map<String, String> headers, String? encodedBody) fn,
+    String path, {
+    Map<String, dynamic>? body,
+    bool requiresAuth = false,
   }) async {
     try {
       final uri = _buildUri(path);
+      final encoded = body != null ? jsonEncode(body) : null;
       final response = await _sendWithAuthRetry(
-        (headers) => _client
-            .post(
-              uri,
-              headers: headers,
-              body: body != null ? jsonEncode(body) : null,
-            )
-            .timeout(_timeout),
+        (headers) => fn(uri, headers, encoded).timeout(_timeout),
         requiresAuth,
       );
 

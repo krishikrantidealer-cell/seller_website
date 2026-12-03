@@ -170,6 +170,7 @@ class AuthController extends ChangeNotifier {
                   location: 'Karnal, Haryana',
                 );
           notifyListeners();
+          fetchRemoteProfile();
         }
       }
     } catch (_) {
@@ -272,6 +273,7 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
       WebSocketService().connect(forceReconnect: true);
       OrdersController.instance.fetchOrders();
+      fetchRemoteProfile();
       return true;
     }
 
@@ -317,6 +319,7 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
       WebSocketService().connect(forceReconnect: true);
       OrdersController.instance.fetchOrders();
+      fetchRemoteProfile();
       return true;
     } on ApiException catch (e) {
       _errorMessage = e.message;
@@ -344,8 +347,50 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Update Profile information (Name, Farm Address, Crop Details, etc.)
-  void updateProfile({
+  /// Fetches the authenticated user's profile & delivery address from the backend
+  /// so profile data stays synced across all devices.
+  Future<void> fetchRemoteProfile() async {
+    if (_currentUser == null) return;
+    try {
+      final res = await _apiClient.get(
+        ApiEndpoints.userProfile,
+        requiresAuth: true,
+      );
+      final data = res['data'];
+      if (data is! Map) return;
+      final map = Map<String, dynamic>.from(data);
+      final first = (map['firstName'] ?? '').toString().trim();
+      final last = (map['lastName'] ?? '').toString().trim();
+      final cleanLast = (last == '--' || last == '.') ? '' : last;
+      final fullName = [first, cleanLast].where((s) => s.isNotEmpty).join(' ').trim();
+
+      final addr = map['address'] is Map
+          ? Map<String, dynamic>.from(map['address'] as Map)
+          : const <String, dynamic>{};
+      final addressLine1 = (addr['villageArea'] ?? '').toString().trim();
+      final city = (addr['cityTehsil'] ?? '').toString().trim();
+      final state = (addr['state'] ?? '').toString().trim();
+      final pincode = (addr['pincode'] ?? '').toString().trim();
+
+      final current = _currentUser!;
+      _currentUser = current.copyWith(
+        name: fullName.isNotEmpty ? fullName : current.name,
+        addressLine1: addressLine1.isNotEmpty ? addressLine1 : current.addressLine1,
+        villageOrTown: city.isNotEmpty ? city : current.villageOrTown,
+        district: city.isNotEmpty ? city : current.district,
+        state: state.isNotEmpty ? state : current.state,
+        pinCode: pincode.isNotEmpty ? pincode : current.pinCode,
+        location: (city.isNotEmpty && state.isNotEmpty) ? '$city, $state' : current.location,
+      );
+      await _saveProfileLocally(_currentUser!);
+      notifyListeners();
+    } catch (_) {
+      // Keep local profile on transient error
+    }
+  }
+
+  /// Update Profile information (Name, Delivery Address, etc.) and persist to backend.
+  Future<String?> updateProfile({
     String? name,
     String? alternatePhone,
     String? email,
@@ -359,8 +404,41 @@ class AuthController extends ChangeNotifier {
     String? farmerType,
     String? primaryCrops,
     String? landholdingAcres,
-  }) {
+  }) async {
     final current = _currentUser ?? const UserModel(phoneNumber: '');
+    final cityVal = (district != null && district.trim().isNotEmpty)
+        ? district.trim()
+        : (villageOrTown?.trim() ?? current.district ?? '');
+    final stateVal = state?.trim() ?? current.state ?? '';
+    final addressVal = addressLine1?.trim() ?? current.addressLine1 ?? '';
+    final pinVal = pinCode?.trim() ?? current.pinCode ?? '';
+    final fullName = (name?.trim().isNotEmpty == true) ? name!.trim() : (current.name ?? '');
+
+    if (fullName.isNotEmpty && addressVal.isNotEmpty && cityVal.isNotEmpty && stateVal.isNotEmpty && pinVal.isNotEmpty) {
+      final parts = fullName.split(RegExp(r'\s+'));
+      final firstName = parts.first.length >= 2 ? parts.first : fullName.padRight(2, '.');
+      final rawLast = parts.length > 1 ? parts.sublist(1).join(' ').trim() : '';
+      final lastName = rawLast.length >= 2 ? rawLast : '--';
+      try {
+        await _apiClient.put(
+          ApiEndpoints.userProfile,
+          body: {
+            'firstName': firstName,
+            'lastName': lastName,
+            'address': {
+              'villageArea': addressVal,
+              'cityTehsil': cityVal,
+              'state': stateVal,
+              'pincode': pinVal,
+            },
+          },
+          requiresAuth: true,
+        );
+      } catch (e) {
+        return e.toString().replaceFirst('Exception: ', '');
+      }
+    }
+
     _currentUser = current.copyWith(
       name: name,
       alternatePhone: alternatePhone,
@@ -375,12 +453,13 @@ class AuthController extends ChangeNotifier {
       farmerType: farmerType,
       primaryCrops: primaryCrops,
       landholdingAcres: landholdingAcres,
-      location: (district != null && state != null && district.isNotEmpty && state.isNotEmpty)
-          ? '$district, $state'
+      location: (cityVal.isNotEmpty && stateVal.isNotEmpty)
+          ? '$cityVal, $stateVal'
           : current.location,
     );
-    _saveProfileLocally(_currentUser!);
+    await _saveProfileLocally(_currentUser!);
     notifyListeners();
+    return null;
   }
 
   Future<void> _saveProfileLocally(UserModel user) async {
