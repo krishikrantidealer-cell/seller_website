@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/models/wishlist_state.dart';
 import '../cart/cart_view.dart';
@@ -25,6 +26,22 @@ class WishlistView extends StatefulWidget {
 
 class _WishlistViewState extends State<WishlistView> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.embeddedInShell) {
+      WebUrlHelper.pushRoute('/wishlist');
+    }
+  }
+
+  @override
+  void dispose() {
+    if (!widget.embeddedInShell) {
+      WebUrlHelper.popRoute('/wishlist');
+    }
+    super.dispose();
+  }
 
   void _confirmClearWishlist() {
     showDialog(

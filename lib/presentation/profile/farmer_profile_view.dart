@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/india_location_helper.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
 import '../orders/my_orders_view.dart';
 import '../shell/main_shell_view.dart';
@@ -46,6 +47,9 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   @override
   void initState() {
     super.initState();
+    if (!widget.embeddedInShell) {
+      WebUrlHelper.pushRoute('/profile');
+    }
     final user = AuthController.instance.currentUser;
     _nameController = TextEditingController(text: user?.name ?? '');
     _altPhoneController = TextEditingController(text: user?.alternatePhone ?? '');
@@ -142,6 +146,9 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
 
   @override
   void dispose() {
+    if (!widget.embeddedInShell) {
+      WebUrlHelper.popRoute('/profile');
+    }
     _nameController.dispose();
     _altPhoneController.dispose();
     _emailController.dispose();

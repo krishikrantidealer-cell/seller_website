@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/order_models.dart';
 import '../product_detail/product_detail_view.dart';
@@ -43,9 +44,16 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   @override
   void initState() {
     super.initState();
+    WebUrlHelper.pushRoute('/orders/${Uri.encodeComponent(widget.order.id)}');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshOrder();
     });
+  }
+
+  @override
+  void dispose() {
+    WebUrlHelper.popRoute('/orders/${Uri.encodeComponent(widget.order.id)}');
+    super.dispose();
   }
 
   Future<void> _refreshOrder() async {

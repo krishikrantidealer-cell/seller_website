@@ -6,6 +6,7 @@ import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/recently_viewed_state.dart';
@@ -82,6 +83,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     _selectedVariant = widget.product.defaultVariant;
     _initReviews();
     ProductController.instance.addListener(_onCatalogUpdated);
+    if (widget.product.id.trim().isNotEmpty) {
+      WebUrlHelper.pushRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       RecentlyViewedController.instance.recordView(widget.product);
     });
@@ -97,6 +101,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   void didUpdateWidget(covariant ProductDetailView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.product.id != widget.product.id) {
+      if (oldWidget.product.id.trim().isNotEmpty) {
+        WebUrlHelper.popRoute('/product/${Uri.encodeComponent(oldWidget.product.id)}');
+      }
+      if (widget.product.id.trim().isNotEmpty) {
+        WebUrlHelper.pushRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+      }
       setState(() {
         _selectedVariant = widget.product.defaultVariant;
         _selectedImageIndex = 0;
@@ -117,6 +127,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
   @override
   void dispose() {
+    if (widget.product.id.trim().isNotEmpty) {
+      WebUrlHelper.popRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+    }
     ProductController.instance.removeListener(_onCatalogUpdated);
     _tabsScrollController.dispose();
     _reviewAuthorController.dispose();

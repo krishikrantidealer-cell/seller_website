@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../core/di/injection_container.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
 import '../cart/cart_view.dart';
 import '../home/home_view.dart';
+import '../orders/my_orders_view.dart';
+import '../product_detail/product_detail_view.dart';
 import '../profile/farmer_profile_view.dart';
 import '../widgets/auth_modal.dart';
 import '../widgets/mobile_bottom_nav.dart';
@@ -35,12 +39,104 @@ class MainShellView extends StatefulWidget {
 
 class _MainShellViewState extends State<MainShellView> {
   bool _pendingProfileAfterLogin = false;
+  bool _initialDeepLinkHandled = false;
 
   @override
   void initState() {
     super.initState();
     MainShellController.instance.addListener(_onTabChanged);
     AuthController.instance.addListener(_onAuthChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _handleInitialUrlAndRedirect();
+    });
+  }
+
+  Future<void> _handleInitialUrlAndRedirect() async {
+    if (_initialDeepLinkHandled || !mounted) return;
+    _initialDeepLinkHandled = true;
+
+    final hadFastrrRedirect = WebUrlHelper.hasFastrrRedirect;
+    final isFastrrSuccess = WebUrlHelper.isFastrrSuccess;
+    final initialPath = WebUrlHelper.initialRoutePath;
+
+    if (hadFastrrRedirect) {
+      WebUrlHelper.clearQueryParams();
+      if (isFastrrSuccess && AuthController.instance.isLoggedIn && mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const MyOrdersView()),
+        );
+      }
+      return;
+    }
+
+    if (initialPath.startsWith('/product/')) {
+      final productId = Uri.decodeComponent(initialPath.substring('/product/'.length).split('?').first.trim());
+      if (productId.isNotEmpty) {
+        try {
+          final product = await InjectionContainer.instance.productRepository.getProductById(productId);
+          if (mounted) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ProductDetailView(product: product)),
+            );
+          }
+        } catch (_) {
+          WebUrlHelper.setBaseRoute('/');
+        }
+      }
+      return;
+    }
+
+    if (initialPath.startsWith('/orders/')) {
+      final orderId = Uri.decodeComponent(initialPath.substring('/orders/'.length).split('?').first.trim());
+      if (orderId.isNotEmpty && mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => MyOrdersView(initialOrderId: orderId)),
+        );
+      }
+      return;
+    }
+
+    if (initialPath == '/orders' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MyOrdersView()),
+      );
+      return;
+    }
+
+    final isDesktop = MediaQuery.sizeOf(context).width >= 768;
+    if (initialPath == '/cart' && mounted) {
+      if (isDesktop) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const CartView()));
+      } else {
+        MainShellController.instance.selectTab(1);
+      }
+      return;
+    }
+
+    if (initialPath == '/wishlist' && mounted) {
+      if (isDesktop) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const WishlistView()));
+      } else {
+        MainShellController.instance.selectTab(2);
+      }
+      return;
+    }
+
+    if (initialPath == '/profile' && mounted) {
+      if (AuthController.instance.isLoggedIn) {
+        if (isDesktop) {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const FarmerProfileView()));
+        } else {
+          MainShellController.instance.selectTab(3);
+        }
+      } else {
+        WebUrlHelper.setBaseRoute('/');
+      }
+    }
   }
 
   @override
@@ -51,7 +147,11 @@ class _MainShellViewState extends State<MainShellView> {
   }
 
   void _onTabChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    const tabRoutes = ['/', '/cart', '/wishlist', '/profile'];
+    final idx = MainShellController.instance.currentIndex.clamp(0, 3);
+    WebUrlHelper.setBaseRoute(tabRoutes[idx]);
+    setState(() {});
   }
 
   void _onAuthChanged() {

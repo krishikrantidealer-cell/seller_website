@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/order_models.dart';
 import 'order_detail_view.dart';
@@ -31,6 +32,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
   @override
   void initState() {
     super.initState();
+    WebUrlHelper.pushRoute('/orders');
     _searchController = TextEditingController(text: OrdersController.instance.searchQuery);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await OrdersController.instance.fetchOrders();
@@ -48,6 +50,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
 
   @override
   void dispose() {
+    WebUrlHelper.popRoute('/orders');
     _searchController.dispose();
     super.dispose();
   }
