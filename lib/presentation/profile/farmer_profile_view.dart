@@ -5,8 +5,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/india_location_helper.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
+import '../../data/models/order_models.dart';
+import '../../data/models/wishlist_state.dart';
 import '../orders/my_orders_view.dart';
 import '../shell/main_shell_view.dart';
+import '../wishlist/wishlist_view.dart';
 import '../widgets/auth_modal.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/main_nav_header.dart';
@@ -258,7 +261,11 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     final sidePadding = isMobile ? 12.0 : 28.0;
 
     return AnimatedBuilder(
-      animation: AuthController.instance,
+      animation: Listenable.merge([
+        AuthController.instance,
+        OrdersController.instance,
+        WishlistController.instance,
+      ]),
       builder: (context, _) {
         final user = AuthController.instance.currentUser;
 
@@ -293,26 +300,53 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
 
               Expanded(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(sidePadding, isMobile ? 12 : 18, sidePadding, isMobile ? 84 : 36),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 960),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildAccountQuickStrip(context, user, isMobile),
-                          const SizedBox(height: 14),
-                          if (_isEditing)
-                            _buildProfileFormCard(user, isMobile)
-                          else
-                            _buildSavedSummaryCard(user, isMobile),
-                          if (!isMobile) ...[
-                            const SizedBox(height: 36),
-                            const WebFooter(),
-                          ],
-                        ],
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          sidePadding,
+                          isMobile ? 14 : 26,
+                          sidePadding,
+                          isMobile ? 84 : 44,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1320),
+                            child: isMobile
+                                ? Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      _buildMobileHeroCard(context, user),
+                                      const SizedBox(height: 12),
+                                      _buildMobileQuickActions(context),
+                                      const SizedBox(height: 12),
+                                      if (_isEditing)
+                                        _buildProfileFormCard(user, isMobile)
+                                      else
+                                        _buildSavedSummaryCard(user, isMobile),
+                                    ],
+                                  )
+                                : Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        flex: 4,
+                                        child: _buildDesktopSidebarCard(context, user),
+                                      ),
+                                      const SizedBox(width: 24),
+                                      Expanded(
+                                        flex: 8,
+                                        child: _isEditing
+                                            ? _buildProfileFormCard(user, isMobile)
+                                            : _buildSavedSummaryCard(user, isMobile),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (!isMobile) const WebFooter(),
+                    ],
                   ),
                 ),
               ),
@@ -336,11 +370,18 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     final pin = (user?.pinCode ?? '').trim();
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 14 : 22),
+      padding: EdgeInsets.all(isMobile ? 16 : 26),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,76 +389,149 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
           Row(
             children: [
               Expanded(
-                child: _sectionTitle(Icons.verified_user_outlined, 'Saved Profile & Address'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sectionTitle(Icons.verified_user_outlined, 'Profile & Delivery Address'),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Used automatically for fast checkout and order updates',
+                      style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
+              const SizedBox(width: 10),
+              ElevatedButton.icon(
                 onPressed: () {
                   _syncFromUser(user, forceEditState: false);
                   setState(() => _isEditing = true);
                 },
                 icon: const Icon(Icons.edit_outlined, size: 15),
-                label: Text('Edit', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                style: OutlinedButton.styleFrom(
+                label: Text('Edit Profile', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF0FDF4),
                   foregroundColor: AppColors.primaryDarkGreen,
+                  elevation: 0,
                   side: const BorderSide(color: Color(0xFFBBF7D0)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           const Divider(color: Color(0xFFE2E8F0), height: 1),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 28,
-            runSpacing: 14,
-            children: [
-              _summaryItem('FULL NAME', fullName.isNotEmpty ? fullName : '—'),
-              _summaryItem('MOBILE NUMBER', phone.isNotEmpty ? phone : '—'),
-              if (altPhone.isNotEmpty) _summaryItem('ALTERNATE PHONE', altPhone),
-              if (email.isNotEmpty) _summaryItem('EMAIL', email),
-            ],
+          const SizedBox(height: 18),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final twoCol = constraints.maxWidth >= 520;
+              final tiles = [
+                _infoTile(
+                  icon: Icons.person_outline_rounded,
+                  label: 'FULL NAME',
+                  value: fullName.isNotEmpty ? fullName : '—',
+                ),
+                _infoTile(
+                  icon: Icons.phone_android_rounded,
+                  label: 'MOBILE NUMBER',
+                  value: phone.isNotEmpty ? phone : '—',
+                ),
+                if (altPhone.isNotEmpty)
+                  _infoTile(
+                    icon: Icons.phone_outlined,
+                    label: 'ALTERNATE PHONE',
+                    value: altPhone,
+                  ),
+                if (email.isNotEmpty)
+                  _infoTile(
+                    icon: Icons.email_outlined,
+                    label: 'EMAIL ADDRESS',
+                    value: email,
+                  ),
+              ];
+              if (!twoCol) {
+                return Column(
+                  children: [
+                    for (int i = 0; i < tiles.length; i++) ...[
+                      tiles[i],
+                      if (i < tiles.length - 1) const SizedBox(height: 10),
+                    ],
+                  ],
+                );
+              }
+              return Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                children: tiles
+                    .map((t) => SizedBox(
+                          width: (constraints.maxWidth - 14) / 2,
+                          child: t,
+                        ))
+                    .toList(),
+              );
+            },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(isMobile ? 14 : 18),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              gradient: const LinearGradient(
+                colors: [Color(0xFFF8FAFC), Color(0xFFF0FDF4)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFD1FAE5)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(8),
+                    color: AppColors.primaryDarkGreen,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.location_on_rounded, size: 18, color: AppColors.primaryDarkGreen),
+                  child: const Icon(Icons.location_on_rounded, size: 20, color: Colors.white),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'DELIVERY ADDRESS',
-                        style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                      Row(
+                        children: [
+                          Text(
+                            'DEFAULT DELIVERY ADDRESS',
+                            style: GoogleFonts.mukta(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryDarkGreen,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
                         addr.isNotEmpty ? addr : '—',
-                        style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                        style: GoogleFonts.mukta(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        [city, state, if (pin.isNotEmpty) 'PIN - $pin'].where((s) => s.isNotEmpty).join(', '),
-                        style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          if (city.isNotEmpty) _addressChip(Icons.location_city_rounded, city),
+                          if (state.isNotEmpty) _addressChip(Icons.map_outlined, state),
+                          if (pin.isNotEmpty) _addressChip(Icons.pin_drop_outlined, 'PIN $pin'),
+                        ],
                       ),
                     ],
                   ),
@@ -430,20 +544,84 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
   }
 
-  Widget _summaryItem(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-        ),
-      ],
+  Widget _infoTile({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Icon(icon, size: 17, color: AppColors.primaryDarkGreen),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.mukta(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textMuted,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.mukta(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _addressChip(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFBBF7D0)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.primaryDarkGreen),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: GoogleFonts.mukta(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primaryDarkGreen,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -546,109 +724,172 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
   }
 
-  Widget _buildAccountQuickStrip(BuildContext context, UserModel? user, bool isMobile) {
+  Widget _buildDesktopSidebarCard(BuildContext context, UserModel? user) {
     final displayName = (user?.name != null && user!.name!.trim().isNotEmpty)
         ? user.name!.trim()
         : 'Account';
     final displayPhone = user?.formattedPhone ?? '';
     final initial = user?.avatarInitial ?? 'A';
+    final cityState = [
+      if (user?.district != null && user!.district!.trim().isNotEmpty) user.district!.trim(),
+      if (user?.state != null && user!.state!.trim().isNotEmpty) user.state!.trim(),
+    ].join(', ');
+    final orderCount = OrdersController.instance.allOrders.length;
+    final wishlistCount = WishlistController.instance.items.length;
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x08000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
         ],
       ),
-      child: Row(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            width: isMobile ? 46 : 50,
-            height: isMobile ? 46 : 50,
+            padding: const EdgeInsets.all(22),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF2F7D32), Color(0xFF1B5E20)],
+                colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              shape: BoxShape.circle,
             ),
-            alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: GoogleFonts.mukta(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.mukta(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
-                ),
-                if (displayPhone.isNotEmpty)
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          displayPhone,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+                Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        initial,
+                        style: GoogleFonts.mukta(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          'VERIFIED',
-                          style: GoogleFonts.mukta(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryDarkGreen,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.mukta(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
                           ),
+                          if (displayPhone.isNotEmpty)
+                            Text(
+                              displayPhone,
+                              style: GoogleFonts.mukta(
+                                fontSize: 13,
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.verified_rounded, size: 13, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Verified Account',
+                            style: GoogleFonts.mukta(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (cityState.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.location_on_outlined, size: 13, color: Colors.white),
+                            const SizedBox(width: 4),
+                            Text(
+                              cityState,
+                              style: GoogleFonts.mukta(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                  ],
+                ),
               ],
             ),
           ),
-          if (!isMobile) ...[
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView()));
-              },
-              icon: const Icon(Icons.local_shipping_outlined, size: 15),
-              label: Text('My Orders', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryDarkGreen,
-                side: const BorderSide(color: Color(0xFFBBF7D0)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
-          OutlinedButton.icon(
-            onPressed: () async {
+          _sidebarNavTile(
+            icon: Icons.local_shipping_outlined,
+            iconBg: const Color(0xFFEFF6FF),
+            iconColor: const Color(0xFF2563EB),
+            title: 'My Orders',
+            subtitle: 'Track packages & order history',
+            badgeCount: orderCount,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView())),
+          ),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          _sidebarNavTile(
+            icon: Icons.favorite_outline_rounded,
+            iconBg: const Color(0xFFFEF2F2),
+            iconColor: const Color(0xFFDC2626),
+            title: 'My Wishlist',
+            subtitle: 'Saved products for later',
+            badgeCount: wishlistCount,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WishlistView())),
+          ),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          _sidebarNavTile(
+            icon: Icons.logout_rounded,
+            iconBg: const Color(0xFFFEF2F2),
+            iconColor: const Color(0xFFDC2626),
+            title: 'Sign Out',
+            subtitle: 'Switch or disconnect mobile number',
+            isDestructive: true,
+            onTap: () async {
               final confirmed = await showSignOutConfirmationDialog(context);
               if (confirmed == true && context.mounted) {
                 AuthController.instance.logout();
@@ -657,16 +898,241 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                 }
               }
             },
-            icon: const Icon(Icons.logout_rounded, size: 15),
-            label: Text('Sign Out', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFFDC2626),
-              side: const BorderSide(color: Color(0xFFFCA5A5)),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sidebarNavTile({
+    required IconData icon,
+    required Color iconBg,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    int? badgeCount,
+    bool isDestructive = false,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      hoverColor: const Color(0xFFF8FAFC),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: iconColor),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.mukta(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: isDestructive ? const Color(0xFFDC2626) : AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            if (badgeCount != null && badgeCount > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                margin: const EdgeInsets.only(right: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '$badgeCount',
+                  style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                ),
+              ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: isDestructive ? const Color(0xFFFCA5A5) : AppColors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileHeroCard(BuildContext context, UserModel? user) {
+    final displayName = (user?.name != null && user!.name!.trim().isNotEmpty)
+        ? user.name!.trim()
+        : 'Account';
+    final displayPhone = user?.formattedPhone ?? '';
+    final initial = user?.avatarInitial ?? 'A';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x181B5E20),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              initial,
+              style: GoogleFonts.mukta(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.mukta(fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white),
+                ),
+                if (displayPhone.isNotEmpty)
+                  Text(
+                    displayPhone,
+                    style: GoogleFonts.mukta(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w600),
+                  ),
+              ],
+            ),
+          ),
+          InkWell(
+            onTap: () async {
+              final confirmed = await showSignOutConfirmationDialog(context);
+              if (confirmed == true && context.mounted) {
+                AuthController.instance.logout();
+                if (!widget.embeddedInShell) {
+                  Navigator.pop(context);
+                }
+              }
+            },
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.logout_rounded, size: 15, color: Colors.white),
+                  const SizedBox(width: 5),
+                  Text('Sign Out', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                ],
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMobileQuickActions(BuildContext context) {
+    final orderCount = OrdersController.instance.allOrders.length;
+    final wishlistCount = WishlistController.instance.items.length;
+
+    return Row(
+      children: [
+        Expanded(
+          child: _mobileActionTile(
+            icon: Icons.local_shipping_outlined,
+            iconColor: const Color(0xFF2563EB),
+            iconBg: const Color(0xFFEFF6FF),
+            title: 'My Orders',
+            subtitle: orderCount > 0 ? '$orderCount ${orderCount == 1 ? 'order' : 'orders'}' : 'Track orders',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView())),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _mobileActionTile(
+            icon: Icons.favorite_outline_rounded,
+            iconColor: const Color(0xFFDC2626),
+            iconBg: const Color(0xFFFEF2F2),
+            title: 'Wishlist',
+            subtitle: wishlistCount > 0 ? '$wishlistCount saved' : 'Saved items',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WishlistView())),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _mobileActionTile({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, size: 18, color: iconColor),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  Text(subtitle, style: GoogleFonts.mukta(fontSize: 11, color: AppColors.textMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
