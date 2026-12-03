@@ -459,12 +459,30 @@ class OrderModel {
     final trackUrl = rawTrackUrl.isNotEmpty
         ? rawTrackUrl
         : (awb.isNotEmpty ? 'https://shiprocket.co/tracking/$awb' : '');
-    final etd = (shipment['estimatedDeliveryDate'] ?? '').toString().trim();
-    final estDelivery = etd.isNotEmpty
-        ? etd
+    final rawEtd = (shipment['estimatedDeliveryDate'] ?? '').toString().trim();
+    String formatEtd(String raw) {
+      final parsed = DateTime.tryParse(raw.replaceFirst(' ', 'T'));
+      if (parsed != null) return formatDate(parsed);
+      return raw;
+    }
+    String fallbackDateWindow(DateTime placed) {
+      final start = placed.add(const Duration(days: 4));
+      final end = placed.add(const Duration(days: 6));
+      if (start.month == end.month && start.year == end.year) {
+        final m = (start.month >= 1 && start.month <= 12) ? _months[start.month - 1] : 'Jan';
+        return '${start.day}–${end.day} $m ${start.year}';
+      }
+      return '${formatDate(start)} – ${formatDate(end)}';
+    }
+    final estDelivery = rawEtd.isNotEmpty
+        ? formatEtd(rawEtd)
         : (status == OrderStatus.delivered
             ? 'Delivered'
-            : (status == OrderStatus.rtoDelivered ? 'Returned to Origin' : '3–5 Business Days'));
+            : (status == OrderStatus.rtoDelivered
+                ? 'Returned to Origin'
+                : (status == OrderStatus.cancelled
+                    ? 'Cancelled'
+                    : fallbackDateWindow(orderDate))));
 
     return OrderModel(
       id: orderNumber,

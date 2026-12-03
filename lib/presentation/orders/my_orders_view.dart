@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
@@ -106,9 +105,8 @@ class _MyOrdersViewState extends State<MyOrdersView> {
               }
 
               final isMobile = constraints.maxWidth < 860;
-              final horizontalPadding = isMobile ? 12.0 : 24.0;
-              final sidePadding = math.max(horizontalPadding, (constraints.maxWidth - 1160) / 2);
-              final filterBarHeight = isMobile ? 104.0 : 62.0;
+              final sidePadding = isMobile ? 12.0 : 28.0;
+              final filterBarHeight = isMobile ? 96.0 : 54.0;
 
               return Column(
                 children: [
@@ -504,9 +502,9 @@ class _MyOrdersViewState extends State<MyOrdersView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Metadata Strip
+          // Top Metadata Strip (Compact)
           Container(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 18, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: isMobile ? 8 : 7),
             decoration: const BoxDecoration(
               color: Color(0xFFF8FAFC),
               border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
@@ -515,7 +513,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 10,
-              runSpacing: 6,
+              runSpacing: 4,
               children: [
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -530,7 +528,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                         Text(
                           order.id,
                           style: GoogleFonts.mukta(
-                            fontSize: 13.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
                           ),
@@ -539,7 +537,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                     ),
                     Text(
                       '• ${order.formattedPlacedDateTime}',
-                      style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
+                      style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted),
                     ),
                   ],
                 ),
@@ -548,55 +546,54 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             ),
           ),
 
-          // Clickable Order Body
+          // Clickable Order Body (Compact on Desktop: actions inline on the right)
           InkWell(
             onTap: () => _openDetail(order),
             child: Padding(
-              padding: EdgeInsets.all(isMobile ? 12 : 18),
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: isMobile ? 10 : 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       OrderProductThumbnail(
                         imageUrl: firstItem?.product.imageUrl ?? '',
-                        size: isMobile ? 64 : 74,
+                        size: isMobile ? 58 : 60,
                         extraCount: extraItems,
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               firstItem?.product.title ?? 'Agricultural Order',
-                              maxLines: 2,
+                              maxLines: isMobile ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.mukta(
-                                fontSize: isMobile ? 13.5 : 15,
+                                fontSize: isMobile ? 13.5 : 14.5,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
-                                height: 1.25,
+                                height: 1.2,
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              extraItems > 0
-                                  ? '${firstItem?.variant.label ?? ''} × ${firstItem?.quantity ?? 1}  •  +$extraItems more item${extraItems > 1 ? 's' : ''}'
-                                  : '${firstItem?.variant.label ?? 'Standard'}  •  Qty: ${order.totalItemCount}',
-                              style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
-                            ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 2),
                             Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
                               spacing: 8,
-                              runSpacing: 4,
+                              runSpacing: 2,
                               children: [
+                                Text(
+                                  extraItems > 0
+                                      ? '${firstItem?.variant.label ?? ''} × ${firstItem?.quantity ?? 1} • +$extraItems more'
+                                      : '${firstItem?.variant.label ?? 'Standard'} • Qty: ${order.totalItemCount}',
+                                  style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted),
+                                ),
                                 Text(
                                   '₹${order.totalAmount.toStringAsFixed(0)}',
                                   style: GoogleFonts.mukta(
-                                    fontSize: isMobile ? 15.5 : 17,
+                                    fontSize: isMobile ? 14.5 : 15.5,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.textPrimary,
                                   ),
@@ -604,153 +601,144 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                                 OrderPaymentBadge(order: order),
                               ],
                             ),
+                            if (!isMobile) ...[
+                              const SizedBox(height: 6),
+                              _buildShipmentStrip(order, false),
+                            ],
                           ],
                         ),
                       ),
-                      if (!isMobile)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 18, left: 8),
-                          child: Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 22),
+                      if (!isMobile) ...[
+                        const SizedBox(width: 16),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (order.hasAwb)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ElevatedButton.icon(
+                                  onPressed: () => launchShiprocketTracking(context, order),
+                                  icon: const Icon(Icons.open_in_new_rounded, size: 13.5),
+                                  label: Text('Track Live', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF2563EB),
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                ),
+                              ),
+                            ElevatedButton.icon(
+                              onPressed: () => _openDetail(order),
+                              icon: const Icon(Icons.arrow_forward_rounded, size: 13.5),
+                              label: Text('Details', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryGreen,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            OutlinedButton.icon(
+                              onPressed: () => _repeatOrder(order),
+                              icon: const Icon(Icons.repeat_rounded, size: 13.5),
+                              label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600)),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.textPrimary,
+                                side: const BorderSide(color: Color(0xFFCBD5E1)),
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            IconButton(
+                              onPressed: () => showOrderInvoiceDialog(context, order),
+                              tooltip: 'Tax Invoice',
+                              icon: const Icon(Icons.receipt_outlined, size: 18, color: AppColors.textSecondary),
+                            ),
+                          ],
                         ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 12),
-
-                  // Contextual Shipment Strip
-                  _buildShipmentStrip(order, isMobile),
+                  if (isMobile) ...[
+                    const SizedBox(height: 8),
+                    _buildShipmentStrip(order, true),
+                  ],
                 ],
               ),
             ),
           ),
 
-          // Clean Action Footer
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 18, vertical: 10),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
-            ),
-            child: isMobile
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () => (order.hasAwb && order.isInTransit)
-                              ? launchShiprocketTracking(context, order)
-                              : _openDetail(order),
-                          icon: Icon(
-                            (order.hasAwb && order.isInTransit)
-                                ? Icons.open_in_new_rounded
-                                : Icons.arrow_forward_rounded,
-                            size: 14,
-                          ),
-                          label: Text(
-                            (order.hasAwb && order.isInTransit) ? 'Track Live' : 'View Details',
-                            style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: (order.hasAwb && order.isInTransit)
-                                ? const Color(0xFF2563EB)
-                                : AppColors.primaryGreen,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                        ),
+          // Mobile-Only Action Footer (Desktop actions are inline above for compact height)
+          if (isMobile)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () => (order.hasAwb && order.isInTransit)
+                          ? launchShiprocketTracking(context, order)
+                          : _openDetail(order),
+                      icon: Icon(
+                        (order.hasAwb && order.isInTransit)
+                            ? Icons.open_in_new_rounded
+                            : Icons.arrow_forward_rounded,
+                        size: 14,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _repeatOrder(order),
-                          icon: const Icon(Icons.repeat_rounded, size: 14),
-                          label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textPrimary,
-                            side: const BorderSide(color: Color(0xFFCBD5E1)),
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                        ),
+                      label: Text(
+                        (order.hasAwb && order.isInTransit) ? 'Track Live' : 'View Details',
+                        style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(width: 6),
-                      InkWell(
-                        onTap: () => showOrderInvoiceDialog(context, order),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(9),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                          ),
-                          child: const Icon(Icons.receipt_outlined, size: 17, color: AppColors.textSecondary),
-                        ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: (order.hasAwb && order.isInTransit)
+                            ? const Color(0xFF2563EB)
+                            : AppColors.primaryGreen,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                    ],
-                  )
-                : Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          if (order.hasAwb && order.isInTransit)
-                            ElevatedButton.icon(
-                              onPressed: () => launchShiprocketTracking(context, order),
-                              icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                              label: Text('Track Live', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF2563EB),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                              ),
-                            ),
-                          ElevatedButton.icon(
-                            onPressed: () => _openDetail(order),
-                            icon: const Icon(Icons.arrow_forward_rounded, size: 14),
-                            label: Text('View Details', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: (order.hasAwb && order.isInTransit)
-                                  ? const Color(0xFFF1F5F9)
-                                  : AppColors.primaryGreen,
-                              foregroundColor: (order.hasAwb && order.isInTransit)
-                                  ? AppColors.textPrimary
-                                  : Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            ),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: () => _repeatOrder(order),
-                            icon: const Icon(Icons.repeat_rounded, size: 14),
-                            label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.textPrimary,
-                              side: const BorderSide(color: Color(0xFFCBD5E1)),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            ),
-                          ),
-                        ],
-                      ),
-                      TextButton.icon(
-                        onPressed: () => showOrderInvoiceDialog(context, order),
-                        icon: const Icon(Icons.receipt_outlined, size: 15, color: AppColors.textSecondary),
-                        label: Text(
-                          'Invoice',
-                          style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-          ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _repeatOrder(order),
+                      icon: const Icon(Icons.repeat_rounded, size: 14),
+                      label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  InkWell(
+                    onTap: () => showOrderInvoiceDialog(context, order),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: const Icon(Icons.receipt_outlined, size: 17, color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

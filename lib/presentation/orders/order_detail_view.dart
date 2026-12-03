@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -179,8 +178,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               }
 
               final isMobile = constraints.maxWidth < 900;
-              final horizontalPadding = isMobile ? 12.0 : 24.0;
-              final sidePadding = math.max(horizontalPadding, (constraints.maxWidth - 1160) / 2);
+              final sidePadding = isMobile ? 12.0 : 28.0;
 
               return Column(
                 children: [
@@ -220,47 +218,47 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       onRefresh: _refreshOrder,
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(sidePadding, isMobile ? 14 : 20, sidePadding, 0),
+                        padding: EdgeInsets.fromLTRB(sidePadding, isMobile ? 12 : 14, sidePadding, 0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // Order Header Summary Card
                             _buildOrderHeaderCard(context, order, isMobile),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 12),
 
                             if (isMobile) ...[
                               _buildLiveTrackingCard(context, order, true),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               _buildOrderedItemsCard(context, order, true),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               _buildDeliveryAddressCard(order, true),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               _buildPaymentBreakdownCard(order, true),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               _buildSupportCard(context, order, true),
                             ] else ...[
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                    flex: 65,
+                                    flex: 68,
                                     child: Column(
                                       children: [
                                         _buildLiveTrackingCard(context, order, false),
-                                        const SizedBox(height: 18),
+                                        const SizedBox(height: 14),
                                         _buildOrderedItemsCard(context, order, false),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 18),
+                                  const SizedBox(width: 14),
                                   Expanded(
-                                    flex: 35,
+                                    flex: 32,
                                     child: Column(
                                       children: [
                                         _buildDeliveryAddressCard(order, false),
-                                        const SizedBox(height: 16),
+                                        const SizedBox(height: 12),
                                         _buildPaymentBreakdownCard(order, false),
-                                        const SizedBox(height: 16),
+                                        const SizedBox(height: 12),
                                         _buildSupportCard(context, order, false),
                                       ],
                                     ),
@@ -567,122 +565,119 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               ),
             ],
           ] else ...[
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 10,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFCBD5E1)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.receipt_long_rounded, size: 15, color: AppColors.textPrimary),
-                              const SizedBox(width: 6),
-                              Text(
-                                order.id,
-                                style: GoogleFonts.mukta(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(7),
+                              border: Border.all(color: const Color(0xFFCBD5E1)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.receipt_long_rounded, size: 14, color: AppColors.textPrimary),
+                                const SizedBox(width: 5),
+                                Text(
+                                  order.id,
+                                  style: GoogleFonts.mukta(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              InkWell(
-                                onTap: () => _copyToClipboard(order.id, 'Order ID copied!'),
-                                child: const Icon(Icons.copy_rounded, size: 14, color: AppColors.textMuted),
-                              ),
-                            ],
+                                const SizedBox(width: 5),
+                                InkWell(
+                                  onTap: () => _copyToClipboard(order.id, 'Order ID copied!'),
+                                  child: const Icon(Icons.copy_rounded, size: 13.5, color: AppColors.textMuted),
+                                ),
+                              ],
+                            ),
                           ),
+                          OrderStatusBadge(status: order.status, compact: true),
+                          OrderPaymentBadge(order: order),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Placed on ${order.formattedPlacedDateTime}  •  ${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}  •  ₹${order.totalAmount.toStringAsFixed(0)}',
+                        style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (order.hasAwb)
+                      ElevatedButton.icon(
+                        onPressed: () => launchShiprocketTracking(context, order),
+                        icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                        label: Text('Track Live', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2563EB),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
-                        OrderPaymentBadge(order: order),
-                      ],
+                      ),
+                    ElevatedButton.icon(
+                      onPressed: () => _repeatOrder(order),
+                      icon: const Icon(Icons.repeat_rounded, size: 14),
+                      label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryGreen,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Placed on ${order.formattedPlacedDateTime}  •  ${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}  •  ₹${order.totalAmount.toStringAsFixed(0)}',
-                      style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
+                    OutlinedButton.icon(
+                      onPressed: () => showOrderInvoiceDialog(context, order),
+                      icon: const Icon(Icons.receipt_outlined, size: 14),
+                      label: Text('Invoice', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
                     ),
+                    if (order.canCancel)
+                      OutlinedButton.icon(
+                        onPressed: _isCancelling ? null : () => _confirmCancelOrder(order),
+                        icon: _isCancelling
+                            ? const SizedBox(
+                                width: 13,
+                                height: 13,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFDC2626)),
+                              )
+                            : const Icon(Icons.cancel_outlined, size: 14),
+                        label: Text('Cancel', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFDC2626),
+                          side: const BorderSide(color: Color(0xFFFCA5A5)),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
                   ],
                 ),
-                OrderStatusBadge(status: order.status),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const Divider(color: Color(0xFFE2E8F0), height: 1),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                if (order.hasAwb)
-                  ElevatedButton.icon(
-                    onPressed: () => launchShiprocketTracking(context, order),
-                    icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                    label: Text('Track on Shiprocket', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                  ),
-                ElevatedButton.icon(
-                  onPressed: () => _repeatOrder(order),
-                  icon: const Icon(Icons.repeat_rounded, size: 15),
-                  label: Text('Buy All Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryGreen,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => showOrderInvoiceDialog(context, order),
-                  icon: const Icon(Icons.receipt_outlined, size: 15),
-                  label: Text('Tax Invoice', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textPrimary,
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
-                if (order.canCancel)
-                  OutlinedButton.icon(
-                    onPressed: _isCancelling ? null : () => _confirmCancelOrder(order),
-                    icon: _isCancelling
-                        ? const SizedBox(
-                            width: 13,
-                            height: 13,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFDC2626)),
-                          )
-                        : const Icon(Icons.cancel_outlined, size: 15),
-                    label: Text('Cancel Order', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFDC2626),
-                      side: const BorderSide(color: Color(0xFFFCA5A5)),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                  ),
               ],
             ),
           ],
