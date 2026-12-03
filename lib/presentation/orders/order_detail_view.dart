@@ -184,31 +184,34 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
               return Column(
                 children: [
-                  // Sticky Nav Header
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x10000000),
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
+                  if (isMobile)
+                    _buildMobileAppBar(context, order)
+                  else ...[
+                    // Sticky Desktop Nav Header
+                    Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x10000000),
+                            blurRadius: 6,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const TopInfoBar(),
+                          MainNavHeader(
+                            onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const TopInfoBar(),
-                        MainNavHeader(
-                          onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Pinned Breadcrumb Bar
-                  _buildPinnedBreadcrumb(context, order, sidePadding, isMobile),
+                    // Pinned Desktop Breadcrumb Bar
+                    _buildPinnedBreadcrumb(context, order, sidePadding, false),
+                  ],
 
                   // Main Scrollable Body
                   Expanded(
@@ -266,8 +269,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                               ),
                             ],
 
-                            const SizedBox(height: 36),
-                            const WebFooter(),
+                            SizedBox(height: isMobile ? 76 : 36),
+                            if (!isMobile) const WebFooter(),
                           ],
                         ),
                       ),
@@ -279,6 +282,84 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMobileAppBar(BuildContext context, OrderModel order) {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+        boxShadow: [
+          BoxShadow(color: Color(0x0A000000), blurRadius: 4, offset: Offset(0, 2)),
+        ],
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 54,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 22, color: AppColors.textPrimary),
+                  tooltip: 'Back to My Orders',
+                ),
+                const SizedBox(width: 2),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Order #${order.id}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                          height: 1.15,
+                        ),
+                      ),
+                      Text(
+                        order.status.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: order.status.color,
+                          height: 1.1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: _isRefreshing ? null : _refreshOrder,
+                  tooltip: 'Refresh live tracking',
+                  icon: _isRefreshing
+                      ? const SizedBox(
+                          width: 17,
+                          height: 17,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                        )
+                      : const Icon(Icons.refresh_rounded, size: 21, color: AppColors.primaryDarkGreen),
+                ),
+                IconButton(
+                  onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+                  tooltip: 'Cart',
+                  icon: const Icon(Icons.shopping_bag_outlined, size: 21, color: AppColors.textPrimary),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -361,106 +442,112 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 10,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 4,
+          if (isMobile) ...[
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.receipt_long_rounded, size: 15, color: AppColors.textPrimary),
-                            const SizedBox(width: 6),
-                            Text(
-                              order.id,
-                              style: GoogleFonts.mukta(
-                                fontSize: isMobile ? 13.5 : 15,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            InkWell(
-                              onTap: () => _copyToClipboard(order.id, 'Order ID copied!'),
-                              child: const Icon(Icons.copy_rounded, size: 14, color: AppColors.textMuted),
-                            ),
-                          ],
+                      const Icon(Icons.receipt_long_rounded, size: 14, color: AppColors.textPrimary),
+                      const SizedBox(width: 5),
+                      Text(
+                        order.id,
+                        style: GoogleFonts.mukta(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      OrderPaymentBadge(order: order),
+                      const SizedBox(width: 5),
+                      InkWell(
+                        onTap: () => _copyToClipboard(order.id, 'Order ID copied!'),
+                        child: const Icon(Icons.copy_rounded, size: 13.5, color: AppColors.textMuted),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Placed on ${order.formattedPlacedDateTime}  •  ${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}  •  ₹${order.totalAmount.toStringAsFixed(0)}',
+                ),
+                const Spacer(),
+                OrderStatusBadge(status: order.status, compact: true),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Placed ${order.formattedPlacedDateTime} • ${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}',
                     style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
                   ),
-                ],
-              ),
-              OrderStatusBadge(status: order.status),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const Divider(color: Color(0xFFE2E8F0), height: 1),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            children: [
-              if (order.hasAwb)
-                ElevatedButton.icon(
+                ),
+                const SizedBox(width: 6),
+                OrderPaymentBadge(order: order),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Divider(color: Color(0xFFE2E8F0), height: 1),
+            const SizedBox(height: 12),
+            if (order.hasAwb) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
                   onPressed: () => launchShiprocketTracking(context, order),
                   icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                  label: Text('Track on Shiprocket', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  label: Text('Track Live on Shiprocket', style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                 ),
-              ElevatedButton.icon(
-                onPressed: () => _repeatOrder(order),
-                icon: const Icon(Icons.repeat_rounded, size: 15),
-                label: Text('Buy All Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
               ),
-              OutlinedButton.icon(
-                onPressed: () => showOrderInvoiceDialog(context, order),
-                icon: const Icon(Icons.receipt_outlined, size: 15),
-                label: Text('Tax Invoice', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.textPrimary,
-                  side: const BorderSide(color: Color(0xFFCBD5E1)),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              const SizedBox(height: 8),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => _repeatOrder(order),
+                    icon: const Icon(Icons.repeat_rounded, size: 15),
+                    label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryGreen,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
                 ),
-              ),
-              if (order.canCancel)
-                OutlinedButton.icon(
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => showOrderInvoiceDialog(context, order),
+                    icon: const Icon(Icons.receipt_outlined, size: 15),
+                    label: Text('Tax Invoice', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textPrimary,
+                      side: const BorderSide(color: Color(0xFFCBD5E1)),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (order.canCancel) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
                   onPressed: _isCancelling ? null : () => _confirmCancelOrder(order),
                   icon: _isCancelling
                       ? const SizedBox(
@@ -473,12 +560,132 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFDC2626),
                     side: const BorderSide(color: Color(0xFFFCA5A5)),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+              ),
+            ],
+          ] else ...[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 10,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFCBD5E1)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.receipt_long_rounded, size: 15, color: AppColors.textPrimary),
+                              const SizedBox(width: 6),
+                              Text(
+                                order.id,
+                                style: GoogleFonts.mukta(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              InkWell(
+                                onTap: () => _copyToClipboard(order.id, 'Order ID copied!'),
+                                child: const Icon(Icons.copy_rounded, size: 14, color: AppColors.textMuted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        OrderPaymentBadge(order: order),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Placed on ${order.formattedPlacedDateTime}  •  ${order.totalItemCount} item${order.totalItemCount == 1 ? '' : 's'}  •  ₹${order.totalAmount.toStringAsFixed(0)}',
+                      style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+                OrderStatusBadge(status: order.status),
+              ],
+            ),
+            const SizedBox(height: 14),
+            const Divider(color: Color(0xFFE2E8F0), height: 1),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                if (order.hasAwb)
+                  ElevatedButton.icon(
+                    onPressed: () => launchShiprocketTracking(context, order),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                    label: Text('Track on Shiprocket', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2563EB),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ElevatedButton.icon(
+                  onPressed: () => _repeatOrder(order),
+                  icon: const Icon(Icons.repeat_rounded, size: 15),
+                  label: Text('Buy All Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryGreen,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                 ),
-            ],
-          ),
+                OutlinedButton.icon(
+                  onPressed: () => showOrderInvoiceDialog(context, order),
+                  icon: const Icon(Icons.receipt_outlined, size: 15),
+                  label: Text('Tax Invoice', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                if (order.canCancel)
+                  OutlinedButton.icon(
+                    onPressed: _isCancelling ? null : () => _confirmCancelOrder(order),
+                    icon: _isCancelling
+                        ? const SizedBox(
+                            width: 13,
+                            height: 13,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFDC2626)),
+                          )
+                        : const Icon(Icons.cancel_outlined, size: 15),
+                    label: Text('Cancel Order', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFDC2626),
+                      side: const BorderSide(color: Color(0xFFFCA5A5)),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -578,7 +785,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               final cp = timelineItems[index];
               final isLatest = index == 0;
               final isLast = index == timelineItems.length - 1;
-              return _buildTimelineRow(cp, isLatest: isLatest, isLast: isLast);
+              return _buildTimelineRow(cp, isLatest: isLatest, isLast: isLast, isMobile: isMobile);
             }),
           ],
         ],
@@ -830,7 +1037,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     );
   }
 
-  Widget _buildTimelineRow(TrackingCheckpoint cp, {required bool isLatest, required bool isLast}) {
+  Widget _buildTimelineRow(TrackingCheckpoint cp, {required bool isLatest, required bool isLast, required bool isMobile}) {
     final timestamp = [cp.date, cp.time].where((s) => s.trim().isNotEmpty).join(' • ');
     return IntrinsicHeight(
       child: Row(
@@ -876,26 +1083,41 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          cp.title,
-                          style: GoogleFonts.mukta(
-                            fontSize: 13,
-                            fontWeight: isLatest ? FontWeight.w800 : FontWeight.w700,
-                            color: isLatest ? AppColors.primaryDarkGreen : AppColors.textPrimary,
+                  if (isMobile) ...[
+                    Text(
+                      cp.title,
+                      style: GoogleFonts.mukta(
+                        fontSize: 13,
+                        fontWeight: isLatest ? FontWeight.w800 : FontWeight.w700,
+                        color: isLatest ? AppColors.primaryDarkGreen : AppColors.textPrimary,
+                      ),
+                    ),
+                    if (timestamp.isNotEmpty)
+                      Text(
+                        timestamp,
+                        style: GoogleFonts.mukta(fontSize: 11, color: AppColors.textMuted),
+                      ),
+                  ] else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            cp.title,
+                            style: GoogleFonts.mukta(
+                              fontSize: 13,
+                              fontWeight: isLatest ? FontWeight.w800 : FontWeight.w700,
+                              color: isLatest ? AppColors.primaryDarkGreen : AppColors.textPrimary,
+                            ),
                           ),
                         ),
-                      ),
-                      if (timestamp.isNotEmpty)
-                        Text(
-                          timestamp,
-                          style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted),
-                        ),
-                    ],
-                  ),
+                        if (timestamp.isNotEmpty)
+                          Text(
+                            timestamp,
+                            style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted),
+                          ),
+                      ],
+                    ),
                   if (cp.location.trim().isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
