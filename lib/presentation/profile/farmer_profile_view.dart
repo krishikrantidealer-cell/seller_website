@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/india_location_helper.dart';
 import '../../data/models/auth_state.dart';
+import '../orders/my_orders_view.dart';
+import '../shell/main_shell_view.dart';
+import '../widgets/auth_modal.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/main_nav_header.dart';
-import '../shell/main_shell_view.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/web_footer.dart';
 
+/// Clean Account & Delivery Address screen with regular Address, PIN auto-fetch,
+/// and State & City dropdowns (modeled after Seller Hub's Create Seller).
 class FarmerProfileView extends StatefulWidget {
   final bool embeddedInShell;
 
@@ -20,112 +25,110 @@ class FarmerProfileView extends StatefulWidget {
 
 class _FarmerProfileViewState extends State<FarmerProfileView> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
   late TextEditingController _altPhoneController;
   late TextEditingController _emailController;
-  late TextEditingController _address1Controller;
-  late TextEditingController _villageController;
-  late TextEditingController _talukaController;
-  late TextEditingController _districtController;
+  late TextEditingController _addressController;
   late TextEditingController _pinCodeController;
 
-  late String _selectedState;
-  late String _selectedAddressType;
-  late String _selectedFarmerType;
-  late String _selectedLandholding;
-  final Set<String> _selectedCrops = {};
+  List<String> _states = List<String>.from(IndiaLocationHelper.fallbackStates);
+  List<String> _cities = [];
+  String? _selectedState;
+  String? _selectedCity;
+
+  bool _isLoadingCities = false;
+  bool _isLookingUpPin = false;
+  String? _pincodeStatusText;
   bool _isSaving = false;
-
-  static const List<String> _indianStates = [
-    'Haryana',
-    'Punjab',
-    'Uttar Pradesh',
-    'Rajasthan',
-    'Madhya Pradesh',
-    'Gujarat',
-    'Maharashtra',
-    'Karnataka',
-    'Andhra Pradesh',
-    'Telangana',
-    'Bihar',
-    'West Bengal',
-    'Tamil Nadu',
-    'Odisha',
-    'Chhattisgarh',
-    'Jharkhand',
-    'Uttarakhand',
-    'Himachal Pradesh',
-    'Assam',
-    'Kerala',
-  ];
-
-  static const List<String> _farmerTypeOptions = [
-    'Individual Farmer',
-    'Commercial Farm Owner',
-    'Agri Retailer / Dealer',
-    'Agronomist / Consultant',
-    'FPO / Cooperative Member',
-  ];
-
-  static const List<String> _landholdingOptions = [
-    '< 2 Acres (Small Holder)',
-    '2 - 5 Acres (Medium Holder)',
-    '5 - 10 Acres (Commercial)',
-    '10 - 25 Acres (Large Scale)',
-    '25+ Acres (Enterprise Farm)',
-  ];
-
-  static const List<String> _commonCrops = [
-    'Wheat',
-    'Paddy / Rice',
-    'Cotton',
-    'Sugarcane',
-    'Mustard',
-    'Soybean',
-    'Potato & Onion',
-    'Chilli & Vegetables',
-    'Maize / Corn',
-    'Fruits & Orchards',
-  ];
 
   @override
   void initState() {
     super.initState();
     final user = AuthController.instance.currentUser;
-
     _nameController = TextEditingController(text: user?.name ?? '');
     _altPhoneController = TextEditingController(text: user?.alternatePhone ?? '');
     _emailController = TextEditingController(text: user?.email ?? '');
-    _address1Controller = TextEditingController(text: user?.addressLine1 ?? '');
-    _villageController = TextEditingController(text: user?.villageOrTown ?? '');
-    _talukaController = TextEditingController(text: user?.talukaOrTehsil ?? '');
-    _districtController = TextEditingController(text: user?.district ?? 'Karnal');
-    _pinCodeController = TextEditingController(text: user?.pinCode ?? '132001');
+    _addressController = TextEditingController(text: user?.addressLine1 ?? '');
+    _pinCodeController = TextEditingController(text: user?.pinCode ?? '');
 
-    _selectedState = (user?.state != null && _indianStates.contains(user!.state))
-        ? user.state!
-        : 'Haryana';
-    _selectedAddressType = user?.addressType ?? 'Farm Depot';
+    final initialState = IndiaLocationHelper.normalizeState(user?.state ?? '');
+    final initialCity = (user?.district?.trim().isNotEmpty == true)
+        ? user!.district!.trim()
+        : (user?.villageOrTown?.trim() ?? '');
 
-    final savedFarmerType = user?.farmerType;
-    _selectedFarmerType = (savedFarmerType != null && _farmerTypeOptions.contains(savedFarmerType))
-        ? savedFarmerType
-        : _farmerTypeOptions[0];
+    _selectedState = initialState.isNotEmpty ? initialState : null;
+    _selectedCity = initialCity.isNotEmpty ? initialCity : null;
 
-    final savedLand = user?.landholdingAcres;
-    _selectedLandholding = (savedLand != null && _landholdingOptions.contains(savedLand))
-        ? savedLand
-        : _landholdingOptions[2]; // '5 - 10 Acres (Commercial)'
+    _initLocationData(initialState: _selectedState, initialCity: _selectedCity);
+  }
 
-    if (user?.primaryCrops != null && user!.primaryCrops!.isNotEmpty) {
-      _selectedCrops.addAll(
-        user.primaryCrops!.split(',').map((c) => c.trim()).where((c) => c.isNotEmpty),
-      );
-    } else {
-      _selectedCrops.addAll(['Wheat', 'Paddy / Rice']);
+  Future<void> _initLocationData({String? initialState, String? initialCity}) async {
+    final loadedStates = await IndiaLocationHelper.fetchStates();
+    if (!mounted) return;
+    setState(() {
+      _states = loadedStates;
+      if (initialState != null && initialState.isNotEmpty) {
+        final norm = IndiaLocationHelper.normalizeState(initialState);
+        if (_states.contains(norm)) {
+          _selectedState = norm;
+        }
+      }
+    });
+    if (_selectedState != null && _selectedState!.isNotEmpty) {
+      await _loadCitiesForState(_selectedState!, preserveCity: initialCity);
     }
+  }
+
+  Future<void> _loadCitiesForState(String state, {String? preserveCity}) async {
+    setState(() => _isLoadingCities = true);
+    final loaded = await IndiaLocationHelper.fetchCitiesForState(
+      state,
+      extraCities: preserveCity != null && preserveCity.isNotEmpty ? [preserveCity] : const [],
+    );
+    if (!mounted) return;
+    setState(() {
+      _cities = loaded;
+      _isLoadingCities = false;
+      if (preserveCity != null && loaded.contains(preserveCity)) {
+        _selectedCity = preserveCity;
+      } else if (_selectedCity != null && !loaded.contains(_selectedCity)) {
+        _selectedCity = null;
+      }
+    });
+  }
+
+  Future<void> _onPinCodeChanged(String raw) async {
+    final clean = raw.trim();
+    if (clean.length != 6 || !RegExp(r'^[1-9][0-9]{5}$').hasMatch(clean)) {
+      if (_pincodeStatusText != null) {
+        setState(() => _pincodeStatusText = null);
+      }
+      return;
+    }
+    setState(() {
+      _isLookingUpPin = true;
+      _pincodeStatusText = 'Looking up PIN...';
+    });
+    final result = await IndiaLocationHelper.lookupPincode(clean);
+    if (!mounted) return;
+    if (result == null) {
+      setState(() {
+        _isLookingUpPin = false;
+        _pincodeStatusText = 'PIN not found — select State & City manually';
+      });
+      return;
+    }
+    final mergedStates = _states.contains(result.state) ? _states : [..._states, result.state]..sort();
+    setState(() {
+      _states = mergedStates;
+      _selectedState = result.state;
+      _cities = result.cities;
+      _selectedCity = result.primaryCity.isNotEmpty ? result.primaryCity : null;
+      _isLookingUpPin = false;
+      _pincodeStatusText = '${result.primaryCity}, ${result.state}';
+    });
   }
 
   @override
@@ -133,10 +136,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     _nameController.dispose();
     _altPhoneController.dispose();
     _emailController.dispose();
-    _address1Controller.dispose();
-    _villageController.dispose();
-    _talukaController.dispose();
-    _districtController.dispose();
+    _addressController.dispose();
     _pinCodeController.dispose();
     super.dispose();
   }
@@ -144,9 +144,9 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all required address fields correctly.'),
-          backgroundColor: AppColors.primaryCrimson,
+        SnackBar(
+          content: Text('Please fill all required fields correctly.', style: GoogleFonts.mukta(fontSize: 13)),
+          backgroundColor: const Color(0xFFDC2626),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -154,22 +154,17 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     }
 
     setState(() => _isSaving = true);
-    await Future.delayed(const Duration(milliseconds: 400));
+    await Future.delayed(const Duration(milliseconds: 250));
 
     AuthController.instance.updateProfile(
       name: _nameController.text.trim(),
       alternatePhone: _altPhoneController.text.trim(),
       email: _emailController.text.trim(),
-      addressLine1: _address1Controller.text.trim(),
-      villageOrTown: _villageController.text.trim(),
-      talukaOrTehsil: _talukaController.text.trim(),
-      district: _districtController.text.trim(),
-      state: _selectedState,
+      addressLine1: _addressController.text.trim(),
+      villageOrTown: _selectedCity ?? '',
+      district: _selectedCity ?? '',
+      state: _selectedState ?? '',
       pinCode: _pinCodeController.text.trim(),
-      addressType: _selectedAddressType,
-      farmerType: _selectedFarmerType,
-      primaryCrops: _selectedCrops.join(', '),
-      landholdingAcres: _selectedLandholding,
     );
 
     if (!mounted) return;
@@ -179,11 +174,11 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
+            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Farmer profile and farm delivery address saved successfully!',
+                'Profile and delivery address saved!',
                 style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
@@ -192,123 +187,73 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         backgroundColor: AppColors.primaryGreen,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        duration: const Duration(seconds: 3),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isMobile = screenWidth < 860;
+    final sidePadding = isMobile ? 12.0 : 28.0;
+
     return AnimatedBuilder(
       animation: AuthController.instance,
       builder: (context, _) {
-        final auth = AuthController.instance;
-        final user = auth.currentUser;
-
-        final isMobile = MediaQuery.sizeOf(context).width < 768;
+        final user = AuthController.instance.currentUser;
 
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: AppColors.background,
+          backgroundColor: const Color(0xFFF6F8F7),
           endDrawer: const QuickCartDrawer(),
           body: Column(
             children: [
-              // Sticky Header
-              Container(
-                decoration: const BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x14000000),
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
+              if (isMobile)
+                _buildMobileAppBar(context)
+              else ...[
+                Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(color: Color(0x10000000), blurRadius: 6, offset: Offset(0, 2)),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const TopInfoBar(),
+                      MainNavHeader(
+                        onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const TopInfoBar(),
-                    MainNavHeader(
-                      onCartTap: () {
-                        if (isMobile && widget.embeddedInShell) {
-                          MainShellController.instance.selectTab(1);
-                        } else {
-                          _scaffoldKey.currentState?.openEndDrawer();
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
+                _buildDesktopBreadcrumb(context, sidePadding),
+              ],
 
-              // Scrollable Profile Page Content
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final isMobile = constraints.maxWidth < 900;
+                  padding: EdgeInsets.fromLTRB(sidePadding, isMobile ? 12 : 18, sidePadding, isMobile ? 84 : 36),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Compact Account Quick-Actions Strip
+                          _buildAccountQuickStrip(context, user, isMobile),
+                          const SizedBox(height: 14),
 
-                          return Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isMobile ? 12 : 24,
-                              vertical: isMobile ? 12 : 24,
-                            ),
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 1400),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Breadcrumb Bar
-                                    _buildBreadcrumb(context),
-                                    const SizedBox(height: 14),
+                          // Profile & Regular Address Form Card
+                          _buildProfileFormCard(user, isMobile),
 
-                                    // Hero Farmer Account Banner Card
-                                    _buildAccountBanner(user, isMobile),
-                                    const SizedBox(height: 20),
-
-                                    // Main Two-Column or Single-Column Content
-                                    if (isMobile)
-                                      Column(
-                                        children: [
-                                          _buildFormCard(context, isMobile),
-                                          const SizedBox(height: 20),
-                                          _buildSideInfoCard(user),
-                                        ],
-                                      )
-                                    else
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          // Main Edit Form (65%)
-                                          Expanded(
-                                            flex: 65,
-                                            child: _buildFormCard(context, isMobile),
-                                          ),
-                                          const SizedBox(width: 24),
-                                          // Side Shipping Preview & Perks (35%)
-                                          Expanded(
-                                            flex: 35,
-                                            child: _buildSideInfoCard(user),
-                                          ),
-                                        ],
-                                      ),
-
-                                    const SizedBox(height: 48),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                          if (!isMobile) ...[
+                            const SizedBox(height: 36),
+                            const WebFooter(),
+                          ],
+                        ],
                       ),
-
-                      // Footer
-                      const WebFooter(),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -319,191 +264,189 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
   }
 
-  Widget _buildBreadcrumb(BuildContext context) {
-    final hideBack = widget.embeddedInShell;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+  Widget _buildMobileAppBar(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 52,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                if (!widget.embeddedInShell)
+                  IconButton(
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(Icons.arrow_back_rounded, size: 22, color: AppColors.textPrimary),
+                  ),
+                Expanded(
+                  child: Text(
+                    'My Account & Address',
+                    style: GoogleFonts.mukta(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView()));
+                  },
+                  icon: const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.primaryGreen),
+                  label: Text(
+                    'My Orders',
+                    style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primaryGreen),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopBreadcrumb(BuildContext context, double sidePadding) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: sidePadding, vertical: 10),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
       child: Row(
         children: [
-          if (!hideBack) ...[
-            InkWell(
-              onTap: () => Navigator.pop(context),
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.textPrimary),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Back',
-                      style: GoogleFonts.mukta(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Text('/', style: GoogleFonts.mukta(color: AppColors.textMuted, fontSize: 13)),
-            const SizedBox(width: 10),
-          ],
           InkWell(
             onTap: () {
               if (widget.embeddedInShell) {
                 MainShellController.instance.selectTab(0);
               } else {
-                Navigator.pop(context);
+                Navigator.maybePop(context);
               }
             },
-            child: Text(
-              'Home',
-              style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textSecondary),
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryDarkGreen),
+                  const SizedBox(width: 5),
+                  Text('Back', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen)),
+                ],
+              ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text('/', style: GoogleFonts.mukta(color: AppColors.textMuted, fontSize: 13)),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
+          Text('Home', style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted)),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 6),
+            child: Icon(Icons.chevron_right_rounded, size: 15, color: AppColors.textMuted),
+          ),
           Text(
-            'Farmer Profile & Delivery Address',
-            style: GoogleFonts.mukta(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryGreen,
-            ),
+            'My Account & Delivery Address',
+            style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAccountBanner(UserModel? user, bool isMobile) {
+  Widget _buildAccountQuickStrip(BuildContext context, UserModel? user, bool isMobile) {
     final displayName = (user?.name != null && user!.name!.trim().isNotEmpty)
         ? user.name!.trim()
-        : 'Farmer Partner';
-    final displayPhone = user?.formattedPhone ?? '+91 98765 43210';
-    final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : 'F';
+        : 'Customer Account';
+    final displayPhone = user?.formattedPhone ?? '';
+    final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : 'C';
 
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      padding: EdgeInsets.all(isMobile ? 12 : 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1B5E20).withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(
         children: [
-          // Avatar with initial
           Container(
-            width: isMobile ? 54 : 68,
-            height: isMobile ? 54 : 68,
-            decoration: BoxDecoration(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: Color(0xFFF0FDF4),
               shape: BoxShape.circle,
-              color: Colors.white,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
             ),
             alignment: Alignment.center,
             child: Text(
               initial,
               style: GoogleFonts.mukta(
-                fontSize: isMobile ? 24 : 30,
+                fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primaryDarkGreen,
               ),
             ),
           ),
-          const SizedBox(width: 16),
-
-          // User details
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      displayName,
-                      style: GoogleFonts.mukta(
-                        color: Colors.white,
-                        fontSize: isMobile ? 18 : 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.verified_rounded, size: 12, color: Colors.white),
-                          const SizedBox(width: 4),
-                          Text(
-                            'VERIFIED FARMER',
-                            style: GoogleFonts.mukta(
-                              color: Colors.white,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
                 Text(
-                  'Primary Mobile: $displayPhone • Member Since ${user?.memberSince ?? 'Oct 2026'}',
-                  style: GoogleFonts.mukta(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    fontSize: isMobile ? 11.5 : 13,
-                    fontWeight: FontWeight.w400,
-                  ),
+                  displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Farm Depot: ${user?.location ?? 'Punjab & Haryana Agricultural Belt'}',
-                  style: GoogleFonts.mukta(
-                    color: Colors.white.withValues(alpha: 0.82),
-                    fontSize: isMobile ? 11 : 12,
+                if (displayPhone.isNotEmpty)
+                  Text(
+                    displayPhone,
+                    style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w600),
                   ),
-                ),
               ],
+            ),
+          ),
+          if (!isMobile) ...[
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView()));
+              },
+              icon: const Icon(Icons.local_shipping_outlined, size: 15),
+              label: Text('My Orders', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primaryDarkGreen,
+                side: const BorderSide(color: Color(0xFFBBF7D0)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          OutlinedButton.icon(
+            onPressed: () async {
+              final confirmed = await showSignOutConfirmationDialog(context);
+              if (confirmed == true && context.mounted) {
+                AuthController.instance.logout();
+                if (!widget.embeddedInShell) {
+                  Navigator.pop(context);
+                }
+              }
+            },
+            icon: const Icon(Icons.logout_rounded, size: 15),
+            label: Text('Sign Out', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFFDC2626),
+              side: const BorderSide(color: Color(0xFFFCA5A5)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           ),
         ],
@@ -511,390 +454,149 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
   }
 
-  Widget _buildFormCard(BuildContext context, bool isMobile) {
+  Widget _buildProfileFormCard(UserModel? user, bool isMobile) {
     return Container(
+      padding: EdgeInsets.all(isMobile ? 14 : 22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
-      padding: EdgeInsets.all(isMobile ? 18 : 28),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Section 1: Farmer Identity
-            _buildSectionHeader(
-              icon: Icons.person_outline_rounded,
-              title: 'Personal & Contact Details',
-              subtitle: 'Ensure your name matches your identity for smooth parcel delivery',
-            ),
-            const SizedBox(height: 18),
-
-            // Full Name Input
+            // Section 1: Personal Details
+            _sectionTitle(Icons.person_outline_rounded, 'Personal Details'),
+            const SizedBox(height: 12),
             _buildTextField(
               controller: _nameController,
-              label: 'Farmer / Customer Full Name *',
-              hint: 'e.g. Ramesh Kumar Patel',
+              label: 'Full Name *',
+              hint: 'Enter your full name',
               icon: Icons.badge_outlined,
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'Please enter your full name';
-                }
-                return null;
-              },
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            if (isMobile) ...[
+              _buildReadOnlyField(
+                label: 'Mobile Number',
+                value: user?.formattedPhone ?? '',
+                icon: Icons.phone_android_rounded,
+              ),
+              const SizedBox(height: 12),
+              _buildTextField(
+                controller: _altPhoneController,
+                label: 'Alternate Phone (Optional)',
+                hint: '10-digit mobile number',
+                icon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+              ),
+              const SizedBox(height: 12),
+              _buildTextField(
+                controller: _emailController,
+                label: 'Email (Optional)',
+                hint: 'you@example.com',
+                icon: Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+              ),
+            ] else
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildReadOnlyField(
+                      label: 'Mobile Number',
+                      value: user?.formattedPhone ?? '',
+                      icon: Icons.phone_android_rounded,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _buildTextField(
+                      controller: _altPhoneController,
+                      label: 'Alternate Phone (Optional)',
+                      hint: '10-digit mobile number',
+                      icon: Icons.phone_outlined,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _buildTextField(
+                      controller: _emailController,
+                      label: 'Email (Optional)',
+                      hint: 'you@example.com',
+                      icon: Icons.email_outlined,
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                  ),
+                ],
+              ),
 
-            // Phone Numbers Row
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isNarrow = constraints.maxWidth < 600;
-                final phoneField = _buildReadOnlyField(
-                  label: 'Registered Mobile Number (Verified via OTP)',
-                  value: AuthController.instance.currentUser?.formattedPhone ?? '+91 98765 43210',
-                  icon: Icons.phone_android_rounded,
-                  badge: 'Verified',
-                );
-
-                final altPhoneField = _buildTextField(
-                  controller: _altPhoneController,
-                  label: 'Alternate Mobile (Optional)',
-                  hint: 'e.g. 9876543211 (For farm delivery rider)',
-                  icon: Icons.phone_forwarded_outlined,
-                  keyboardType: TextInputType.phone,
-                );
-
-                if (isNarrow) {
-                  return Column(
-                    children: [
-                      phoneField,
-                      const SizedBox(height: 16),
-                      altPhoneField,
-                    ],
-                  );
-                }
-
-                return Row(
-                  children: [
-                    Expanded(child: phoneField),
-                    const SizedBox(width: 16),
-                    Expanded(child: altPhoneField),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // Email & Role
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isNarrow = constraints.maxWidth < 600;
-                final emailField = _buildTextField(
-                  controller: _emailController,
-                  label: 'Email Address (Optional)',
-                  hint: 'e.g. ramesh.patel@gmail.com (For invoice & GST)',
-                  icon: Icons.mail_outline_rounded,
-                  keyboardType: TextInputType.emailAddress,
-                );
-
-                final farmerTypeField = _buildDropdownField<String>(
-                  label: 'Farmer / Buyer Category',
-                  value: _selectedFarmerType,
-                  items: _farmerTypeOptions,
-                  icon: Icons.agriculture_rounded,
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedFarmerType = val);
-                  },
-                );
-
-                if (isNarrow) {
-                  return Column(
-                    children: [
-                      emailField,
-                      const SizedBox(height: 16),
-                      farmerTypeField,
-                    ],
-                  );
-                }
-
-                return Row(
-                  children: [
-                    Expanded(child: emailField),
-                    const SizedBox(width: 16),
-                    Expanded(child: farmerTypeField),
-                  ],
-                );
-              },
-            ),
-
-            const SizedBox(height: 32),
+            const SizedBox(height: 20),
             const Divider(color: Color(0xFFE2E8F0), height: 1),
-            const SizedBox(height: 28),
-
-            // Section 2: Farm & Delivery Address
-            _buildSectionHeader(
-              icon: Icons.location_on_outlined,
-              title: 'Farm Depot & Delivery Address',
-              subtitle: 'EBS logistics delivers certified fertilizers & protection right to your farm',
-            ),
             const SizedBox(height: 18),
 
-            // Address Line 1
+            // Section 2: Regular Delivery Address (Address, PIN, State Dropdown, City Dropdown)
+            _sectionTitle(Icons.location_on_outlined, 'Delivery Address'),
+            const SizedBox(height: 12),
+
             _buildTextField(
-              controller: _address1Controller,
-              label: 'House / Plot / Khasra No. & Street / Farm Depot Landmark *',
-              hint: 'e.g. Farm Depot 14, Near Village Canal Gate, Grand Trunk Road',
-              icon: Icons.home_work_outlined,
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'Please enter street, farm depot or landmark address';
-                }
-                return null;
-              },
+              controller: _addressController,
+              label: 'Address *',
+              hint: 'House / Flat No., Street, Area, Landmark',
+              icon: Icons.home_outlined,
+              maxLines: 2,
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your delivery address' : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
-            // Village & Taluka Row
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isNarrow = constraints.maxWidth < 600;
-                final villageField = _buildTextField(
-                  controller: _villageController,
-                  label: 'Village / Gram Panchayat / Town *',
-                  hint: 'e.g. Nilokheri / Taraori',
-                  icon: Icons.holiday_village_outlined,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Please enter your village or town name';
-                    }
-                    return null;
-                  },
-                );
-
-                final talukaField = _buildTextField(
-                  controller: _talukaController,
-                  label: 'Tehsil / Taluka / Block *',
-                  hint: 'e.g. Karnal Tehsil',
-                  icon: Icons.account_balance_outlined,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Please enter your tehsil or taluka';
-                    }
-                    return null;
-                  },
-                );
-
-                if (isNarrow) {
-                  return Column(
-                    children: [
-                      villageField,
-                      const SizedBox(height: 16),
-                      talukaField,
-                    ],
-                  );
-                }
-
-                return Row(
-                  children: [
-                    Expanded(child: villageField),
-                    const SizedBox(width: 16),
-                    Expanded(child: talukaField),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // District, State & Pincode Row
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isNarrow = constraints.maxWidth < 650;
-                final districtField = _buildTextField(
-                  controller: _districtController,
-                  label: 'District *',
-                  hint: 'e.g. Karnal',
-                  icon: Icons.map_outlined,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Please enter district';
-                    }
-                    return null;
-                  },
-                );
-
-                final stateField = _buildDropdownField<String>(
-                  label: 'State *',
-                  value: _selectedState,
-                  items: _indianStates,
-                  icon: Icons.location_city_outlined,
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedState = val);
-                  },
-                );
-
-                final pinCodeField = _buildTextField(
-                  controller: _pinCodeController,
-                  label: 'PIN Code *',
-                  hint: 'e.g. 132001',
-                  icon: Icons.pin_drop_outlined,
-                  keyboardType: TextInputType.number,
-                  validator: (v) {
-                    if (v == null || v.trim().length != 6 || int.tryParse(v.trim()) == null) {
-                      return 'Enter 6-digit PIN';
-                    }
-                    return null;
-                  },
-                );
-
-                if (isNarrow) {
-                  return Column(
-                    children: [
-                      districtField,
-                      const SizedBox(height: 16),
-                      stateField,
-                      const SizedBox(height: 16),
-                      pinCodeField,
-                    ],
-                  );
-                }
-
-                return Row(
-                  children: [
-                    Expanded(flex: 35, child: districtField),
-                    const SizedBox(width: 14),
-                    Expanded(flex: 38, child: stateField),
-                    const SizedBox(width: 14),
-                    Expanded(flex: 27, child: pinCodeField),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // Address Type selector
-            Text(
-              'Delivery Address Tag:',
-              style: GoogleFonts.mukta(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+            // PIN Code, State Dropdown, City Dropdown
+            if (isMobile) ...[
+              _buildPinCodeField(),
+              const SizedBox(height: 12),
+              _buildStateDropdown(),
+              const SizedBox(height: 12),
+              _buildCityDropdown(),
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 26, child: _buildPinCodeField()),
+                  const SizedBox(width: 14),
+                  Expanded(flex: 37, child: _buildStateDropdown()),
+                  const SizedBox(width: 14),
+                  Expanded(flex: 37, child: _buildCityDropdown()),
+                ],
               ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                _buildAddressTypeChip('🌾 Farm Depot / Khet'),
-                _buildAddressTypeChip('🏡 Village Residence'),
-                _buildAddressTypeChip('🏪 Agri Shop / Godown'),
-              ],
-            ),
 
-            const SizedBox(height: 32),
-            const Divider(color: Color(0xFFE2E8F0), height: 1),
-            const SizedBox(height: 28),
+            const SizedBox(height: 22),
 
-            // Section 3: Agricultural Crop Details
-            _buildSectionHeader(
-              icon: Icons.eco_outlined,
-              title: 'Farm Land & Crop Cultivation (Optional)',
-              subtitle: 'Allows EBS scientific agronomists to recommend the ideal dosage for your soil',
-            ),
-            const SizedBox(height: 18),
-
-            // Landholding
-            _buildDropdownField<String>(
-              label: 'Total Farm Landholding (in Acres)',
-              value: _selectedLandholding,
-              items: _landholdingOptions,
-              icon: Icons.landscape_outlined,
-              onChanged: (val) {
-                if (val != null) setState(() => _selectedLandholding = val);
-              },
-            ),
-            const SizedBox(height: 16),
-
-            Text(
-              'Major Crops Sown this Season:',
-              style: GoogleFonts.mukta(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _commonCrops.map((crop) {
-                final isSelected = _selectedCrops.contains(crop);
-                return FilterChip(
-                  label: Text(crop),
-                  selected: isSelected,
-                  selectedColor: AppColors.lightGreen,
-                  checkmarkColor: AppColors.primaryDarkGreen,
-                  backgroundColor: Colors.white,
-                  side: BorderSide(
-                    color: isSelected ? AppColors.primaryGreen : const Color(0xFFE2E8F0),
-                    width: isSelected ? 1.4 : 1,
-                  ),
-                  labelStyle: GoogleFonts.mukta(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColors.primaryDarkGreen : AppColors.textPrimary,
-                  ),
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        _selectedCrops.add(crop);
-                      } else {
-                        _selectedCrops.remove(crop);
-                      }
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-
-            const SizedBox(height: 36),
-
-            // Action Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _isSaving ? null : _saveProfile,
-                    icon: _isSaving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Icon(Icons.check_circle_outline_rounded, size: 20),
-                    label: Text(
-                      _isSaving ? 'Saving Profile...' : 'Save Profile & Delivery Address',
-                      style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryGreen,
-                      foregroundColor: Colors.white,
-                      elevation: 2,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _isSaving ? null : _saveProfile,
+                icon: _isSaving
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.check_circle_outline_rounded, size: 18),
+                label: Text(
+                  _isSaving ? 'Saving...' : 'Save Profile & Address',
+                  style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
-              ],
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryGreen,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
             ),
           ],
         ),
@@ -902,45 +604,123 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
   }
 
-  Widget _buildSectionHeader({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return Row(
+  Widget _buildPinCodeField() {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.lightGreen,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, color: AppColors.primaryDarkGreen, size: 22),
+        _buildTextField(
+          controller: _pinCodeController,
+          label: 'PIN Code *',
+          hint: '6-digit PIN',
+          icon: Icons.pin_drop_outlined,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+          onChanged: _onPinCodeChanged,
+          suffix: _isLookingUpPin
+              ? const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                  ),
+                )
+              : null,
+          validator: (v) {
+            if (v == null || !RegExp(r'^[1-9][0-9]{5}$').hasMatch(v.trim())) {
+              return 'Enter valid 6-digit PIN';
+            }
+            return null;
+          },
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.mukta(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+        if (_pincodeStatusText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 4),
+            child: Text(
+              _pincodeStatusText!,
+              style: GoogleFonts.mukta(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: _pincodeStatusText!.contains('not found') ? const Color(0xFFD97706) : AppColors.primaryGreen,
               ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: GoogleFonts.mukta(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
+            ),
           ),
+      ],
+    );
+  }
+
+  Widget _buildStateDropdown() {
+    final effectiveValue = (_selectedState != null && _states.contains(_selectedState)) ? _selectedState : null;
+    return DropdownButtonFormField<String>(
+      initialValue: effectiveValue,
+      isExpanded: true,
+      decoration: _inputDecoration(label: 'State *', icon: Icons.map_outlined),
+      hint: Text('-- Select State --', style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textMuted)),
+      items: _states
+          .map((s) => DropdownMenuItem(
+                value: s,
+                child: Text(s, overflow: TextOverflow.ellipsis, style: GoogleFonts.mukta(fontSize: 13)),
+              ))
+          .toList(),
+      onChanged: (val) {
+        if (val == null || val == _selectedState) return;
+        setState(() {
+          _selectedState = val;
+          _selectedCity = null;
+          _cities = [];
+        });
+        _loadCitiesForState(val);
+      },
+      validator: (v) => (v == null || v.trim().isEmpty) ? 'Please select state' : null,
+    );
+  }
+
+  Widget _buildCityDropdown() {
+    final effectiveCity = (_selectedCity != null && _cities.contains(_selectedCity)) ? _selectedCity : null;
+    return DropdownButtonFormField<String>(
+      initialValue: effectiveCity,
+      isExpanded: true,
+      decoration: _inputDecoration(
+        label: 'City *',
+        icon: Icons.location_city_outlined,
+        suffix: _isLoadingCities
+            ? const Padding(
+                padding: EdgeInsets.all(12),
+                child: SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                ),
+              )
+            : null,
+      ),
+      hint: Text(
+        _isLoadingCities
+            ? 'Loading cities...'
+            : (_selectedState == null ? 'Select State first' : '-- Select City --'),
+        style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textMuted),
+      ),
+      items: _cities
+          .map((c) => DropdownMenuItem(
+                value: c,
+                child: Text(c, overflow: TextOverflow.ellipsis, style: GoogleFonts.mukta(fontSize: 13)),
+              ))
+          .toList(),
+      onChanged: _selectedState == null
+          ? null
+          : (val) => setState(() => _selectedCity = val),
+      validator: (v) => (v == null || v.trim().isEmpty) ? 'Please select city' : null,
+    );
+  }
+
+  Widget _sectionTitle(IconData icon, String title) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: AppColors.primaryGreen),
+        const SizedBox(width: 7),
+        Text(
+          title,
+          style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
         ),
       ],
     );
@@ -951,48 +731,22 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     required String label,
     required String hint,
     required IconData icon,
-    TextInputType keyboardType = TextInputType.text,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    int maxLines = 1,
+    ValueChanged<String>? onChanged,
+    Widget? suffix,
     String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.mukta(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          validator: validator,
-          style: GoogleFonts.mukta(fontSize: 13.5, color: AppColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.mukta(fontSize: 13, color: AppColors.textMuted),
-            prefixIcon: Icon(icon, size: 18, color: AppColors.textSecondary),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
-            ),
-          ),
-        ),
-      ],
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      maxLines: maxLines,
+      onChanged: onChanged,
+      validator: validator,
+      style: GoogleFonts.mukta(fontSize: 13.5, color: AppColors.textPrimary),
+      decoration: _inputDecoration(label: label, hint: hint, icon: icon, suffix: suffix),
     );
   }
 
@@ -1000,433 +754,44 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     required String label,
     required String value,
     required IconData icon,
-    required String badge,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.mukta(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.primaryDarkGreen),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  value,
-                  style: GoogleFonts.mukta(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.check, size: 12, color: AppColors.primaryDarkGreen),
-                    const SizedBox(width: 3),
-                    Text(
-                      badge,
-                      style: GoogleFonts.mukta(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryDarkGreen,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return TextFormField(
+      initialValue: value,
+      readOnly: true,
+      style: GoogleFonts.mukta(fontSize: 13.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+      decoration: _inputDecoration(label: label, icon: icon, fillColor: const Color(0xFFF8FAFC)),
     );
   }
 
-  Widget _buildDropdownField<T>({
+  InputDecoration _inputDecoration({
     required String label,
-    required T value,
-    required List<T> items,
+    String? hint,
     required IconData icon,
-    required void Function(T?) onChanged,
+    Widget? suffix,
+    Color fillColor = Colors.white,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.mukta(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<T>(
-          initialValue: value,
-          isExpanded: true,
-          items: items.map((item) {
-            return DropdownMenuItem<T>(
-              value: item,
-              child: Text(
-                item.toString(),
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.mukta(fontSize: 13.5, color: AppColors.textPrimary),
-              ),
-            );
-          }).toList(),
-          onChanged: onChanged,
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.textSecondary),
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, size: 18, color: AppColors.textSecondary),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAddressTypeChip(String label) {
-    final isSelected = _selectedAddressType == label;
-    return InkWell(
-      onTap: () => setState(() => _selectedAddressType = label),
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryGreen : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
-            width: isSelected ? 1.5 : 1,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primaryGreen.withValues(alpha: 0.25),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.mukta(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textPrimary,
-          ),
-        ),
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      labelStyle: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+      hintStyle: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textMuted),
+      prefixIcon: Icon(icon, size: 18, color: AppColors.textMuted),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: fillColor,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
       ),
-    );
-  }
-
-  Widget _buildSideInfoCard(UserModel? user) {
-    final name = _nameController.text.trim().isNotEmpty
-        ? _nameController.text.trim()
-        : (user?.name ?? 'Farmer Name');
-    final phone = user?.formattedPhone ?? '+91 98765 43210';
-    final altPhone = _altPhoneController.text.trim().isNotEmpty
-        ? 'Alt: +91 ${_altPhoneController.text.trim()}'
-        : '';
-    final addressLine = _address1Controller.text.trim().isNotEmpty
-        ? _address1Controller.text.trim()
-        : 'Farm Depot / Plot Address';
-    final village = _villageController.text.trim().isNotEmpty ? 'Vill: ${_villageController.text.trim()}' : '';
-    final taluka = _talukaController.text.trim().isNotEmpty ? 'Teh: ${_talukaController.text.trim()}' : '';
-    final district = _districtController.text.trim().isNotEmpty ? _districtController.text.trim() : 'District';
-    final state = _selectedState;
-    final pin = _pinCodeController.text.trim().isNotEmpty ? 'PIN - ${_pinCodeController.text.trim()}' : 'PIN';
-
-    return Column(
-      children: [
-        // Live Shipping Label Preview Card
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.4), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primaryGreen.withValues(alpha: 0.08),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
-                  border: Border(bottom: BorderSide(color: Color(0xFFDCFCE7))),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.local_shipping_rounded, color: AppColors.primaryGreen, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Live Parcel Dispatch Preview',
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.mukta(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDarkGreen,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryGreen,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        'EBS EXPRESS',
-                        style: GoogleFonts.mukta(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Address Body
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Deliver To:',
-                          style: GoogleFonts.mukta(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            _selectedAddressType,
-                            style: GoogleFonts.mukta(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF92400E),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      name,
-                      style: GoogleFonts.mukta(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$phone ${altPhone.isNotEmpty ? '• $altPhone' : ''}',
-                      style: GoogleFonts.mukta(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryDarkGreen,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Divider(height: 12),
-                    Text(
-                      addressLine,
-                      style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textPrimary),
-                    ),
-                    if (village.isNotEmpty || taluka.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        [if (village.isNotEmpty) village, if (taluka.isNotEmpty) taluka].join(', '),
-                        style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textPrimary),
-                      ),
-                    ],
-                    const SizedBox(height: 2),
-                    Text(
-                      '$district, $state - $pin',
-                      style: GoogleFonts.mukta(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.verified_user_outlined, size: 16, color: AppColors.primaryGreen),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Tamper-Proof BioCrop Packaging & Insured Farm Transit',
-                              style: GoogleFonts.mukta(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        // Agronomist Support Card
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFFBEB),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.support_agent_rounded, color: Color(0xFFD97706), size: 24),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Krishi Expert Advisory',
-                          style: GoogleFonts.mukta(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          'Toll-Free Helpline for Farmers',
-                          style: GoogleFonts.mukta(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Need guidance on choosing the right bio-fertilizer formulation for your soil or crop schedule? Our certified agricultural scientists are ready to assist.',
-                style: GoogleFonts.mukta(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 14),
-              OutlinedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Calling Krishi Helpline: ${AppConstants.helplineNumber}'),
-                      backgroundColor: AppColors.primaryGreen,
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.phone_in_talk_rounded, size: 16),
-                label: Text('Call: ${AppConstants.helplineNumber}'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primaryDarkGreen,
-                  side: const BorderSide(color: AppColors.primaryGreen),
-                  minimumSize: const Size(double.infinity, 42),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+      ),
     );
   }
 }

@@ -40,4 +40,10 @@ class ApiEndpoints {
   static const String fastrrCheckoutToken = '/api/v1/fastrr/checkout/token';
   static const String fastrrCheckoutConfirm = '/api/v1/fastrr/checkout/confirm';
   static String checkoutTrack(String orderId) => '/api/v1/checkout/track/$orderId';
+
+  /// Indian Location Lookups (States, Cities, 6-digit PIN)
+  static const String indiaStates = '/api/v1/locations/states';
+  static String indiaCities(String state) =>
+      '/api/v1/locations/cities?state=${Uri.encodeQueryComponent(state)}';
+  static String pincodeLookup(String pin) => '/api/v1/locations/pincode/$pin';
 }
