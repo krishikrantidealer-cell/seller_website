@@ -29,6 +29,8 @@ class ApiEndpoints {
   static const String cart = '/api/v1/cart';
   static const String wishlist = '/api/v1/wishlist';
   static const String orders = '/api/v1/orders';
+  static String orderById(String id) => '/api/v1/orders/$id';
+  static String cancelOrder(String id) => '/api/v1/orders/$id/cancel';
 
   /// Shiprocket Logistics & Razorpay Payments
   static const String checkoutServiceability = '/api/v1/checkout/serviceability';

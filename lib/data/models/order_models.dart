@@ -207,92 +207,173 @@ class OrderItemRecord {
 /// Complete representation of an order placed by the farmer
 class OrderModel {
   final String id;
+  final String backendId;
   final DateTime orderDate;
   final OrderStatus status;
   final List<OrderItemRecord> items;
   final double subtotal;
   final double shippingFee;
   final double discount;
+  final double taxAmount;
   final double totalAmount;
+  final double codDue;
+  final double onlineAmountCaptured;
   final String paymentMethod;
   final bool isPaid;
   final String deliveryAddress;
   final String recipientName;
   final String recipientPhone;
+  final String sellerName;
   final String courierName;
   final String awbNumber;
+  final String trackingUrl;
+  final String shipmentStatus;
   final String estimatedDelivery;
   final String? deliveryAgentName;
   final String? deliveryAgentPhone;
   final List<TrackingCheckpoint> trackingHistory;
+  final List<TrackingCheckpoint> statusHistory;
 
   const OrderModel({
     required this.id,
+    this.backendId = '',
     required this.orderDate,
     required this.status,
     required this.items,
     required this.subtotal,
     this.shippingFee = 0.0,
     this.discount = 0.0,
+    this.taxAmount = 0.0,
     required this.totalAmount,
+    this.codDue = 0.0,
+    this.onlineAmountCaptured = 0.0,
     required this.paymentMethod,
     this.isPaid = false,
     required this.deliveryAddress,
     required this.recipientName,
     required this.recipientPhone,
+    this.sellerName = 'EBS BioCrop Science',
     required this.courierName,
     required this.awbNumber,
+    this.trackingUrl = '',
+    this.shipmentStatus = '',
     required this.estimatedDelivery,
     this.deliveryAgentName,
     this.deliveryAgentPhone,
     required this.trackingHistory,
+    this.statusHistory = const [],
   });
 
   int get totalItemCount => items.fold(0, (sum, i) => sum + i.quantity);
+  bool get hasAwb => awbNumber.trim().isNotEmpty;
+  String get effectiveTrackingUrl => trackingUrl.trim().isNotEmpty
+      ? trackingUrl.trim()
+      : (hasAwb ? 'https://shiprocket.co/tracking/${awbNumber.trim()}' : '');
+  bool get canCancel => status == OrderStatus.pending && backendId.trim().isNotEmpty;
+  bool get isCod =>
+      paymentMethod.toUpperCase().contains('COD') ||
+      paymentMethod.toUpperCase().contains('CASH');
+  bool get isInTransit =>
+      status == OrderStatus.shipped ||
+      status == OrderStatus.inTransit ||
+      status == OrderStatus.outForDelivery;
+  bool get isActive =>
+      status == OrderStatus.pending ||
+      status == OrderStatus.confirmed ||
+      status == OrderStatus.packed ||
+      status == OrderStatus.processing ||
+      isInTransit;
 
-  factory OrderModel.fromBackendJson(Map<String, dynamic> json) {
-    final orderNumber = (json['orderNumber'] ?? json['id'] ?? '').toString();
-    final placedAtRaw = json['placedAt'] ?? json['createdAt'];
-    DateTime orderDate = DateTime.now();
-    if (placedAtRaw is String) {
-      orderDate = DateTime.tryParse(placedAtRaw) ?? DateTime.now();
-    } else if (placedAtRaw is List && placedAtRaw.length >= 3) {
-      orderDate = DateTime(
-        (placedAtRaw[0] as num).toInt(),
-        (placedAtRaw[1] as num).toInt(),
-        (placedAtRaw[2] as num).toInt(),
-        placedAtRaw.length > 3 ? (placedAtRaw[3] as num).toInt() : 0,
-        placedAtRaw.length > 4 ? (placedAtRaw[4] as num).toInt() : 0,
+  static const _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static String formatDate(DateTime dt) {
+    final m = (dt.month >= 1 && dt.month <= 12) ? _months[dt.month - 1] : 'Jan';
+    return '${dt.day} $m ${dt.year}';
+  }
+
+  static String formatTime(DateTime dt) {
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final min = dt.minute.toString().padLeft(2, '0');
+    final period = dt.hour >= 12 ? 'PM' : 'AM';
+    return '$hour12:$min $period';
+  }
+
+  String get formattedPlacedDateTime => '${formatDate(orderDate)}, ${formatTime(orderDate)}';
+
+  static DateTime? _parseDateTime(dynamic raw) {
+    if (raw is String && raw.trim().isNotEmpty) {
+      return DateTime.tryParse(raw.trim());
+    }
+    if (raw is List && raw.length >= 3) {
+      return DateTime(
+        (raw[0] as num).toInt(),
+        (raw[1] as num).toInt(),
+        (raw[2] as num).toInt(),
+        raw.length > 3 ? (raw[3] as num).toInt() : 0,
+        raw.length > 4 ? (raw[4] as num).toInt() : 0,
+        raw.length > 5 ? (raw[5] as num).toInt() : 0,
       );
     }
+    return null;
+  }
+
+  static String _resolveImageUrl(dynamic raw) {
+    final s = (raw ?? '').toString().trim();
+    if (s.isEmpty) return '';
+    if (s.startsWith('http://') || s.startsWith('https://')) return s;
+    const gcsBucketBase = 'https://storage.googleapis.com/sellerhub-prod-media-us';
+    final clean = s.startsWith('/') ? s.substring(1) : s;
+    return '$gcsBucketBase/$clean';
+  }
+
+  factory OrderModel.fromBackendJson(Map<String, dynamic> json) {
+    final backendId = (json['id'] ?? '').toString().trim();
+    final orderNumber = (json['orderNumber'] ?? json['id'] ?? '').toString().trim();
+    final orderDate = _parseDateTime(json['placedAt'] ?? json['createdAt']) ?? DateTime.now();
 
     final status = OrderStatusExtension.fromBackend(json['overallStatus']?.toString());
     final rawItems = (json['items'] is List) ? (json['items'] as List) : const [];
     final items = <OrderItemRecord>[];
+    String resolvedSellerName = '';
     for (final raw in rawItems) {
       if (raw is! Map) continue;
       final snap = raw['productSnapshot'] is Map ? Map<String, dynamic>.from(raw['productSnapshot'] as Map) : const <String, dynamic>{};
+      final varSnap = raw['variantSnapshot'] is Map ? Map<String, dynamic>.from(raw['variantSnapshot'] as Map) : const <String, dynamic>{};
       final title = (snap['title'] ?? raw['title'] ?? 'Agricultural Product').toString();
-      final variantLabel = (snap['variantLabel'] ?? raw['variantLabel'] ?? 'Standard').toString();
+      final variantLabel = (snap['variantLabel'] ?? varSnap['label'] ?? raw['variantLabel'] ?? 'Standard').toString();
       final qty = (raw['quantity'] is num) ? (raw['quantity'] as num).toInt() : 1;
       final unitPrice = (raw['unitPrice'] is num) ? (raw['unitPrice'] as num).toDouble() : 0.0;
-      final imageUrl = (snap['imageUrl'] ?? '').toString();
+      final listPrice = (raw['listPrice'] is num && (raw['listPrice'] as num) > 0)
+          ? (raw['listPrice'] as num).toDouble()
+          : unitPrice;
+      final imageUrl = _resolveImageUrl(
+        (snap['imageUrl']?.toString().trim().isNotEmpty == true)
+            ? snap['imageUrl']
+            : (snap['imageObjectName'] ?? raw['imageUrl']),
+      );
+      final itemSeller = (raw['sellerName'] ?? snap['sellerName'] ?? '').toString().trim();
+      if (resolvedSellerName.isEmpty && itemSeller.isNotEmpty) {
+        resolvedSellerName = itemSeller;
+      }
       final prod = ProductItem(
         id: (raw['productId'] ?? '').toString(),
         title: title,
         technicalName: (snap['technicalName'] ?? '').toString(),
-        vendor: (snap['sellerName'] ?? '').toString(),
+        vendor: itemSeller.isNotEmpty ? itemSeller : 'EBS BioCrop Science',
         imageUrl: imageUrl,
         displayRate: unitPrice,
-        printedMrp: unitPrice,
-        category: (snap['category'] ?? '').toString(),
+        printedMrp: listPrice,
+        category: (snap['categoryName'] ?? snap['category'] ?? '').toString(),
         packSize: variantLabel,
       );
       final variant = ProductVariant(
         id: (raw['variantId'] ?? '').toString(),
         label: variantLabel,
         displayRate: unitPrice,
-        printedMrp: unitPrice,
+        printedMrp: listPrice,
       );
       items.add(OrderItemRecord(product: prod, variant: variant, quantity: qty, unitPrice: unitPrice));
     }
@@ -303,7 +384,12 @@ class OrderModel {
     final fuls = json['sellerFulfillments'] is List ? json['sellerFulfillments'] as List : const [];
     Map<String, dynamic> shipment = const {};
     if (fuls.isNotEmpty && fuls.first is Map) {
-      final ships = (fuls.first as Map)['shipments'];
+      final firstFul = fuls.first as Map;
+      if (resolvedSellerName.isEmpty && firstFul['sellerSnapshot'] is Map) {
+        final trade = ((firstFul['sellerSnapshot'] as Map)['tradeName'] ?? '').toString().trim();
+        if (trade.isNotEmpty) resolvedSellerName = trade;
+      }
+      final ships = firstFul['shipments'];
       if (ships is List && ships.isNotEmpty && ships.first is Map) {
         shipment = Map<String, dynamic>.from(ships.first as Map);
       }
@@ -312,47 +398,100 @@ class OrderModel {
     final totalAmount = (financial['currentOrderTotal'] is num)
         ? (financial['currentOrderTotal'] as num).toDouble()
         : items.fold(0.0, (s, i) => s + i.totalPrice);
-    final shippingFee = (financial['shippingCharge'] is num) ? (financial['shippingCharge'] as num).toDouble() : 0.0;
+    final shippingFee = (financial['deliveryCharges'] is num)
+        ? (financial['deliveryCharges'] as num).toDouble()
+        : ((financial['shippingCharge'] is num) ? (financial['shippingCharge'] as num).toDouble() : 0.0);
+    final discountTotal = (financial['discountTotal'] is num) ? (financial['discountTotal'] as num).toDouble() : 0.0;
+    final taxTotal = (financial['taxTotal'] is num) ? (financial['taxTotal'] as num).toDouble() : 0.0;
+    final codDue = (financial['codDue'] is num) ? (financial['codDue'] as num).toDouble() : 0.0;
+    final onlineCaptured = (financial['onlineAmountCaptured'] is num) ? (financial['onlineAmountCaptured'] as num).toDouble() : 0.0;
+    final gmv = (financial['grossMerchandiseValue'] is num && (financial['grossMerchandiseValue'] as num) > 0)
+        ? (financial['grossMerchandiseValue'] as num).toDouble()
+        : (totalAmount - shippingFee + discountTotal).clamp(0.0, double.infinity);
+
     final payStatus = (payment['status'] ?? '').toString().toUpperCase();
     final addrParts = [
+      addr['addressLine1'],
       addr['villageArea'],
+      addr['landmark'],
       addr['cityTehsil'],
       addr['state'],
       addr['pincode'],
-    ].where((e) => e != null && e.toString().trim().isNotEmpty).map((e) => e.toString().trim()).join(', ');
+    ].where((e) => e != null && e.toString().trim().isNotEmpty).map((e) => e.toString().trim()).toSet().join(', ');
 
     final rawScans = shipment['trackingEvents'] is List ? shipment['trackingEvents'] as List : const [];
-    final checkpoints = rawScans.whereType<Map>().map((s) {
-      return TrackingCheckpoint(
+    final checkpoints = <TrackingCheckpoint>[];
+    for (int i = 0; i < rawScans.length; i++) {
+      final s = rawScans[i];
+      if (s is! Map) continue;
+      final scanDt = _parseDateTime(s['scannedAt']);
+      checkpoints.add(TrackingCheckpoint(
         title: (s['status'] ?? 'Shipment Update').toString(),
         description: (s['instructions'] ?? s['status'] ?? '').toString(),
-        date: '',
-        time: '',
+        date: scanDt != null ? formatDate(scanDt) : '',
+        time: scanDt != null ? formatTime(scanDt) : '',
         location: (s['location'] ?? '').toString(),
         isCompleted: true,
-        isCurrent: false,
-      );
-    }).toList();
+        isCurrent: i == rawScans.length - 1,
+      ));
+    }
+
+    final rawHistory = json['statusHistory'] is List ? json['statusHistory'] as List : const [];
+    final historyEvents = <TrackingCheckpoint>[];
+    for (int i = 0; i < rawHistory.length; i++) {
+      final h = rawHistory[i];
+      if (h is! Map) continue;
+      final dt = _parseDateTime(h['occurredAt']);
+      final st = OrderStatusExtension.fromBackend(h['status']?.toString());
+      historyEvents.add(TrackingCheckpoint(
+        title: st.displayName,
+        description: (h['note'] ?? '').toString().trim(),
+        date: dt != null ? formatDate(dt) : '',
+        time: dt != null ? formatTime(dt) : '',
+        location: '',
+        isCompleted: true,
+        isCurrent: i == rawHistory.length - 1,
+      ));
+    }
+
+    final awb = (shipment['trackingNumber'] ?? '').toString().trim();
+    final rawTrackUrl = (shipment['trackingUrl'] ?? '').toString().trim();
+    final trackUrl = rawTrackUrl.isNotEmpty
+        ? rawTrackUrl
+        : (awb.isNotEmpty ? 'https://shiprocket.co/tracking/$awb' : '');
+    final etd = (shipment['estimatedDeliveryDate'] ?? '').toString().trim();
+    final estDelivery = etd.isNotEmpty
+        ? etd
+        : (status == OrderStatus.delivered
+            ? 'Delivered'
+            : (status == OrderStatus.rtoDelivered ? 'Returned to Origin' : '3–5 Business Days'));
 
     return OrderModel(
       id: orderNumber,
+      backendId: backendId,
       orderDate: orderDate,
       status: status,
       items: items,
-      subtotal: (totalAmount - shippingFee).clamp(0.0, double.infinity),
+      subtotal: gmv,
       shippingFee: shippingFee,
+      discount: discountTotal,
+      taxAmount: taxTotal,
       totalAmount: totalAmount,
+      codDue: codDue,
+      onlineAmountCaptured: onlineCaptured,
       paymentMethod: (payment['paymentType'] ?? 'PREPAID').toString(),
       isPaid: payStatus == 'CAPTURED' || payStatus == 'PAID',
       deliveryAddress: addrParts.isEmpty ? 'Registered Farm Address' : addrParts,
       recipientName: (addr['name'] ?? 'Customer').toString(),
       recipientPhone: (addr['phoneNumber'] ?? '').toString(),
+      sellerName: resolvedSellerName.isNotEmpty ? resolvedSellerName : 'EBS BioCrop Science',
       courierName: (shipment['carrier'] ?? 'Shiprocket').toString(),
-      awbNumber: (shipment['trackingNumber'] ?? '').toString(),
-      estimatedDelivery: status == OrderStatus.delivered
-          ? 'Delivered'
-          : (status == OrderStatus.rtoDelivered ? 'Returned to Origin' : '3–5 Business Days'),
+      awbNumber: awb,
+      trackingUrl: trackUrl,
+      shipmentStatus: (shipment['status'] ?? '').toString().trim(),
+      estimatedDelivery: estDelivery,
       trackingHistory: checkpoints,
+      statusHistory: historyEvents,
     );
   }
 
@@ -631,14 +770,13 @@ class OrdersController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
 
   int get totalOrderCount => _orders.length;
-  int get activeOrderCount => _orders.where((o) =>
+  int get activeOrderCount => _orders.where((o) => o.isActive).length;
+  int get awaitingDispatchCount => _orders.where((o) =>
       o.status == OrderStatus.pending ||
       o.status == OrderStatus.confirmed ||
       o.status == OrderStatus.packed ||
-      o.status == OrderStatus.processing ||
-      o.status == OrderStatus.shipped ||
-      o.status == OrderStatus.inTransit ||
-      o.status == OrderStatus.outForDelivery).length;
+      o.status == OrderStatus.processing).length;
+  int get inTransitOrderCount => _orders.where((o) => o.isInTransit).length;
   int get deliveredOrderCount => _orders.where((o) => o.status == OrderStatus.delivered).length;
   int get rtoOrderCount => _orders.where((o) =>
       o.status == OrderStatus.rtoInitiated ||
@@ -659,15 +797,9 @@ class OrdersController extends ChangeNotifier {
   List<OrderModel> get filteredOrders {
     return _orders.where((order) {
       if (_selectedFilter == 'active') {
-        if (order.status != OrderStatus.pending &&
-            order.status != OrderStatus.confirmed &&
-            order.status != OrderStatus.packed &&
-            order.status != OrderStatus.processing &&
-            order.status != OrderStatus.shipped &&
-            order.status != OrderStatus.inTransit &&
-            order.status != OrderStatus.outForDelivery) {
-          return false;
-        }
+        if (!order.isActive) return false;
+      } else if (_selectedFilter == 'in_transit') {
+        if (!order.isInTransit) return false;
       } else if (_selectedFilter == 'delivered') {
         if (order.status != OrderStatus.delivered) return false;
       } else if (_selectedFilter == 'rto') {
@@ -696,9 +828,67 @@ class OrdersController extends ChangeNotifier {
 
   OrderModel? getOrderById(String id) {
     try {
-      return _orders.firstWhere((o) => o.id == id);
+      return _orders.firstWhere((o) => o.id == id || (o.backendId.isNotEmpty && o.backendId == id));
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<OrderModel?> fetchOrderById(String idOrBackendId) async {
+    final existing = getOrderById(idOrBackendId);
+    final lookupId = (existing != null && existing.backendId.isNotEmpty)
+        ? existing.backendId
+        : idOrBackendId;
+    if (lookupId.isEmpty) return existing;
+    try {
+      final res = await InjectionContainer.instance.apiClient.get(
+        ApiEndpoints.orderById(lookupId),
+        requiresAuth: true,
+      );
+      final data = res['data'];
+      if (data is Map) {
+        final updated = OrderModel.fromBackendJson(Map<String, dynamic>.from(data));
+        final idx = _orders.indexWhere(
+          (o) => o.id == updated.id || (o.backendId.isNotEmpty && o.backendId == updated.backendId),
+        );
+        if (idx >= 0) {
+          _orders[idx] = updated;
+        } else {
+          _orders.insert(0, updated);
+        }
+        notifyListeners();
+        return updated;
+      }
+    } catch (_) {
+      // Fall back to existing snapshot on transient error
+    }
+    return existing;
+  }
+
+  Future<String?> cancelOrder(String backendId) async {
+    if (backendId.trim().isEmpty) return 'Order cannot be cancelled right now.';
+    try {
+      final res = await InjectionContainer.instance.apiClient.post(
+        ApiEndpoints.cancelOrder(backendId.trim()),
+        body: const <String, dynamic>{},
+        requiresAuth: true,
+      );
+      final data = res['data'];
+      if (data is Map) {
+        final updated = OrderModel.fromBackendJson(Map<String, dynamic>.from(data));
+        final idx = _orders.indexWhere(
+          (o) => o.id == updated.id || (o.backendId.isNotEmpty && o.backendId == updated.backendId),
+        );
+        if (idx >= 0) {
+          _orders[idx] = updated;
+        }
+        notifyListeners();
+      } else {
+        await fetchOrders();
+      }
+      return null; // null = success
+    } catch (e) {
+      return e.toString().replaceFirst('Exception: ', '');
     }
   }
 
