@@ -52,9 +52,15 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   List<ProductItem> get _allProducts => ProductController.instance.products;
 
-  String get _routeName => widget.isBestSellersOnly
-      ? '/best-sellers'
-      : '/category/${Uri.encodeComponent(widget.initialCategoryId)}';
+  String get _routeName {
+    if (widget.initialTechnicalName != null &&
+        widget.initialTechnicalName!.trim().isNotEmpty) {
+      return '/technical/${Uri.encodeComponent(widget.initialTechnicalName!.trim())}';
+    }
+    return widget.isBestSellersOnly
+        ? '/best-sellers'
+        : '/category/${Uri.encodeComponent(widget.initialCategoryId)}';
+  }
 
   @override
   void initState() {

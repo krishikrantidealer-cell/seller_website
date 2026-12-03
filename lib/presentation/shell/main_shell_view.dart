@@ -132,6 +132,22 @@ class _MainShellViewState extends State<MainShellView> {
       return;
     }
 
+    if (initialPath.startsWith('/technical/') && mounted) {
+      final techName = Uri.decodeComponent(initialPath.substring('/technical/'.length).split('?').first.trim());
+      if (techName.isNotEmpty) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CategoryDetailView(
+              initialCategoryId: 'all',
+              initialTechnicalName: techName,
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
     if (initialPath == '/technical' && mounted) {
       Navigator.push(
         context,
