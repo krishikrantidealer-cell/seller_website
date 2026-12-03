@@ -1,4 +1,5 @@
 class WebUrlHelper {
+  static void captureInitialUrl() {}
   static String get initialRoutePath => '/';
   static bool get hasFastrrRedirect => false;
   static bool get isFastrrSuccess => false;

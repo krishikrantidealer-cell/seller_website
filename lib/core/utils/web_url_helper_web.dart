@@ -5,25 +5,43 @@ external void _historyReplaceState(JSAny? data, String unused, String url);
 
 class WebUrlHelper {
   static final List<String> _routeStack = ['/'];
+  static String _capturedInitialPath = '/';
+  static bool _capturedFastrrRedirect = false;
+  static bool _capturedFastrrSuccess = false;
+  static bool _captured = false;
 
-  static String get initialRoutePath {
+  /// Must be called at the very start of main() BEFORE runApp(), because
+  /// Flutter Web's MaterialApp Navigator resets window.location to '/' on boot.
+  static void captureInitialUrl() {
+    if (_captured) return;
+    _captured = true;
     final uri = Uri.base;
+    final q = uri.queryParameters;
+    _capturedFastrrRedirect = q.containsKey('oid') || q.containsKey('ost');
+    _capturedFastrrSuccess = (q['ost']?.trim().toUpperCase() ?? '') == 'SUCCESS';
+
     final frag = uri.fragment.trim();
     if (frag.isNotEmpty) {
-      return frag.startsWith('/') ? frag : '/$frag';
+      _capturedInitialPath = frag.startsWith('/') ? frag : '/$frag';
+    } else {
+      final path = uri.path.trim();
+      _capturedInitialPath = path.isEmpty ? '/' : path;
     }
-    final path = uri.path.trim();
-    return path.isEmpty ? '/' : path;
+  }
+
+  static String get initialRoutePath {
+    captureInitialUrl();
+    return _capturedInitialPath;
   }
 
   static bool get hasFastrrRedirect {
-    final q = Uri.base.queryParameters;
-    return q.containsKey('oid') || q.containsKey('ost');
+    captureInitialUrl();
+    return _capturedFastrrRedirect;
   }
 
   static bool get isFastrrSuccess {
-    final ost = Uri.base.queryParameters['ost']?.trim().toUpperCase() ?? '';
-    return ost == 'SUCCESS';
+    captureInitialUrl();
+    return _capturedFastrrSuccess;
   }
 
   static void setBaseRoute(String route) {
