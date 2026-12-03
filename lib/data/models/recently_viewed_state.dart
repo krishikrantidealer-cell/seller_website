@@ -68,8 +68,7 @@ class RecentlyViewedController extends ChangeNotifier {
   List<ProductItem> resolveProducts(List<ProductItem> allProducts, {int limit = 6}) {
     if (_productIds.isEmpty || allProducts.isEmpty) return const [];
     final byId = <String, ProductItem>{
-      for (final p in allProducts)
-        if (p.isInStock) p.id: p,
+      for (final p in allProducts) p.id: p,
     };
     final result = <ProductItem>[];
     for (final id in _productIds) {

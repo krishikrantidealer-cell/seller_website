@@ -86,7 +86,7 @@ class _FarmerFavouritesSectionState extends State<FarmerFavouritesSection> {
 
   @override
   Widget build(BuildContext context) {
-    final products = widget.allProducts.where((p) => p.isInStock).toList();
+    final products = ProductItem.sortInStockFirst(widget.allProducts);
     if (products.isEmpty) {
       return const SizedBox.shrink();
     }

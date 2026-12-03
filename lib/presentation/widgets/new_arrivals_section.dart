@@ -88,7 +88,7 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final products = widget.products.where((p) => p.isInStock).toList();
+    final products = ProductItem.sortInStockFirst(widget.products);
     if (products.isEmpty) {
       return const SizedBox.shrink();
     }

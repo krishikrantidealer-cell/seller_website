@@ -144,11 +144,7 @@ class _HomeViewState extends State<HomeView> {
 
   List<ProductItem> _getFilteredProducts(List<ProductItem> allProducts, List<CategoryItem> categories) {
     final trimmedQuery = _searchFilter.trim().toLowerCase();
-    final isHomeBrowsing = trimmedQuery.isEmpty &&
-        _selectedCategory == 'all' &&
-        _selectedSubcategory == null;
     final list = allProducts.where((p) {
-      if (isHomeBrowsing && !p.isInStock) return false;
       final currentCategoryItem = categories.cast<CategoryItem?>().firstWhere(
         (c) => c?.id == _selectedCategory || c?.backendId == _selectedCategory,
         orElse: () => null,
@@ -202,7 +198,6 @@ class _HomeViewState extends State<HomeView> {
   List<ProductItem> _getProductsForLevel0Category(CategoryItem category, List<ProductItem> allProducts) {
     final hasSearch = _searchFilter.trim().isNotEmpty;
     final list = allProducts.where((p) {
-      if (!hasSearch && !p.isInStock) return false;
       if (!category.matchesProduct(p)) return false;
       if (hasSearch) {
         final q = _searchFilter.trim().toLowerCase();
@@ -602,7 +597,6 @@ class _HomeViewState extends State<HomeView> {
                                     : ProductItem.sortInStockFirst(
                                         allProducts
                                             .where((p) =>
-                                                p.isInStock &&
                                                 bestSellerCol!.matchesProduct(p))
                                             .toList()
                                           ..sort((a, b) {
@@ -874,7 +868,7 @@ class _HomeViewState extends State<HomeView> {
                   if (bulkCol == null) return const SizedBox.shrink();
                   final bulkProducts = ProductItem.sortInStockFirst(
                     allProducts
-                        .where((p) => p.isInStock && bulkCol.matchesProduct(p))
+                        .where((p) => bulkCol.matchesProduct(p))
                         .toList()
                       ..sort((a, b) {
                         final ao = a.collectionSortOrders[bulkCol.id] ??
@@ -940,8 +934,7 @@ class _HomeViewState extends State<HomeView> {
                   if (newArrivalsCol == null) return const SizedBox.shrink();
                   final newArrivalProducts = ProductItem.sortInStockFirst(
                     allProducts
-                        .where((p) =>
-                            p.isInStock && newArrivalsCol.matchesProduct(p))
+                        .where((p) => newArrivalsCol.matchesProduct(p))
                         .toList()
                       ..sort((a, b) {
                         final ao = a.collectionSortOrders[newArrivalsCol.id] ??
@@ -1061,7 +1054,7 @@ class _HomeViewState extends State<HomeView> {
                   final b1g1Products = ProductItem.sortInStockFirst(
                     allProducts
                         .where(
-                            (p) => p.isInStock && b1g1Col.matchesProduct(p))
+                            (p) => b1g1Col.matchesProduct(p))
                         .toList()
                       ..sort((a, b) {
                         final ao = a.collectionSortOrders[b1g1Col.id] ??
@@ -1356,9 +1349,7 @@ class _HomeViewState extends State<HomeView> {
       ),
     ];
 
-    final available = ProductItem.sortInStockFirst(
-      allProducts.where((p) => p.isInStock).toList(),
-    );
+    final available = ProductItem.sortInStockFirst(allProducts);
 
     for (final spec in specs) {
       CategoryItem? primaryParent;
@@ -1858,7 +1849,7 @@ class _HomeViewState extends State<HomeView> {
     bool isMobile,
     BoxConstraints constraints,
   ) {
-    final availableProducts = allProducts.where((p) => p.isInStock).toList();
+    final availableProducts = ProductItem.sortInStockFirst(allProducts);
     final List<Widget> widgets = [];
 
     for (final col in collections) {
@@ -2174,7 +2165,7 @@ class _HomeViewState extends State<HomeView> {
       ];
     }
 
-    final availableProducts = allProducts.where((p) => p.isInStock).toList();
+    final availableProducts = ProductItem.sortInStockFirst(allProducts);
     final activeSub = _selectedSubCollectionId == null
         ? null
         : col.subCollections.where((s) => s.id == _selectedSubCollectionId).firstOrNull;
