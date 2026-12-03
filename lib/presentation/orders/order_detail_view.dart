@@ -210,6 +210,12 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                     // Pinned Desktop Breadcrumb Bar
                     _buildPinnedBreadcrumb(context, order, sidePadding, false),
                   ],
+                  if (_isRefreshing || _isCancelling)
+                    const LinearProgressIndicator(
+                      minHeight: 2.5,
+                      color: AppColors.primaryGreen,
+                      backgroundColor: Color(0xFFE2E8F0),
+                    ),
 
                   // Main Scrollable Body
                   Expanded(
