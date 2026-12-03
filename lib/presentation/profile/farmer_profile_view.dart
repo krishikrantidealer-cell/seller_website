@@ -111,24 +111,33 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       _isLookingUpPin = true;
       _pincodeStatusText = 'Looking up PIN...';
     });
-    final result = await IndiaLocationHelper.lookupPincode(clean);
-    if (!mounted) return;
-    if (result == null) {
+    try {
+      final result = await IndiaLocationHelper.lookupPincode(clean);
+      if (!mounted) return;
+      if (result == null) {
+        setState(() {
+          _isLookingUpPin = false;
+          _pincodeStatusText = 'Select State & City below';
+        });
+        return;
+      }
+      final mergedStates = _states.contains(result.state) ? _states : [..._states, result.state]..sort();
       setState(() {
+        _states = mergedStates;
+        _selectedState = result.state;
+        _cities = result.cities;
+        _selectedCity = result.primaryCity.isNotEmpty ? result.primaryCity : null;
         _isLookingUpPin = false;
-        _pincodeStatusText = 'PIN not found — select State & City manually';
+        _pincodeStatusText = '${result.primaryCity}, ${result.state}';
       });
-      return;
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isLookingUpPin = false;
+          _pincodeStatusText = 'Select State & City below';
+        });
+      }
     }
-    final mergedStates = _states.contains(result.state) ? _states : [..._states, result.state]..sort();
-    setState(() {
-      _states = mergedStates;
-      _selectedState = result.state;
-      _cities = result.cities;
-      _selectedCity = result.primaryCity.isNotEmpty ? result.primaryCity : null;
-      _isLookingUpPin = false;
-      _pincodeStatusText = '${result.primaryCity}, ${result.state}';
-    });
   }
 
   @override

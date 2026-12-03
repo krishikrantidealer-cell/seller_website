@@ -32,3 +32,4 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/data/india_states_cities.json

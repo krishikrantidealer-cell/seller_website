@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import '../constants/api_endpoints.dart';
 
@@ -14,8 +15,8 @@ class PincodeLookupResult {
   });
 }
 
-/// Resolves Indian States, Cities, and 6-digit PIN codes via our backend
-/// (`/api/v1/locations/*`) with in-memory caching and India Post fallback.
+/// Resolves Indian States, Cities (instantly from bundled asset + backend),
+/// and 6-digit PIN codes with fast timeout fallback.
 class IndiaLocationHelper {
   static const List<String> fallbackStates = [
     'Andaman and Nicobar Islands',
@@ -58,34 +59,45 @@ class IndiaLocationHelper {
 
   static List<String>? _cachedStates;
   static final Map<String, List<String>> _cachedCitiesByState = {};
+  static bool _assetLoaded = false;
 
   static List<String> get states => _cachedStates ?? fallbackStates;
 
-  static Future<List<String>> fetchStates() async {
-    if (_cachedStates != null && _cachedStates!.isNotEmpty) {
-      return _cachedStates!;
-    }
+  static Future<void> _ensureAssetLoaded() async {
+    if (_assetLoaded) return;
+    _assetLoaded = true;
     try {
-      final uri = Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.indiaStates}');
-      final response = await http
-          .get(uri, headers: const {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-        final data = decoded is Map ? decoded['data'] : null;
-        if (data is List) {
-          final parsed = data
-              .map((s) => s?.toString().trim() ?? '')
-              .where((s) => s.isNotEmpty)
-              .toList()
-            ..sort();
-          if (parsed.isNotEmpty) {
-            _cachedStates = parsed;
-            return parsed;
+      final raw = await rootBundle.loadString('assets/data/india_states_cities.json');
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        final loadedStates = <String>[];
+        decoded.forEach((key, val) {
+          final stateName = key.toString().trim();
+          if (stateName.isEmpty) return;
+          loadedStates.add(stateName);
+          if (val is List) {
+            final cities = val
+                .map((e) => e?.toString().trim() ?? '')
+                .where((e) => e.isNotEmpty)
+                .toSet()
+                .toList()
+              ..sort();
+            _cachedCitiesByState[stateName] = cities;
           }
+        });
+        loadedStates.sort();
+        if (loadedStates.isNotEmpty) {
+          _cachedStates = loadedStates;
         }
       }
     } catch (_) {}
+  }
+
+  static Future<List<String>> fetchStates() async {
+    await _ensureAssetLoaded();
+    if (_cachedStates != null && _cachedStates!.isNotEmpty) {
+      return _cachedStates!;
+    }
     return fallbackStates;
   }
 
@@ -93,18 +105,19 @@ class IndiaLocationHelper {
     String state, {
     List<String> extraCities = const [],
   }) async {
+    await _ensureAssetLoaded();
     final normState = normalizeState(state);
     if (normState.isEmpty) return [];
 
     List<String>? cached = _cachedCitiesByState[normState];
-    if (cached == null) {
+    if (cached == null || cached.isEmpty) {
       try {
         final uri = Uri.parse(
           '${ApiEndpoints.baseUrl}${ApiEndpoints.indiaCities(normState)}',
         );
         final response = await http
             .get(uri, headers: const {'Accept': 'application/json'})
-            .timeout(const Duration(seconds: 8));
+            .timeout(const Duration(seconds: 4));
         if (response.statusCode == 200) {
           final decoded = jsonDecode(response.body);
           final data = decoded is Map ? decoded['data'] : null;
@@ -153,6 +166,7 @@ class IndiaLocationHelper {
   }
 
   static Future<PincodeLookupResult?> lookupPincode(String pincode) async {
+    await _ensureAssetLoaded();
     final clean = pincode.trim();
     if (!RegExp(r'^[1-9][0-9]{5}$').hasMatch(clean)) {
       return null;
@@ -161,7 +175,7 @@ class IndiaLocationHelper {
       final uri = Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.pincodeLookup(clean)}');
       final response = await http
           .get(uri, headers: const {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 7));
+          .timeout(const Duration(seconds: 3));
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
         final data = decoded is Map ? decoded['data'] : null;
@@ -174,13 +188,11 @@ class IndiaLocationHelper {
               : <String>[];
 
           if (resolvedState.isNotEmpty) {
-            if (cities.isNotEmpty) {
-              _cachedCitiesByState[resolvedState] = cities;
-            }
+            final merged = await fetchCitiesForState(resolvedState, extraCities: cities);
             return PincodeLookupResult(
               state: resolvedState,
-              primaryCity: primaryCity.isNotEmpty ? primaryCity : (cities.isNotEmpty ? cities.first : ''),
-              cities: cities,
+              primaryCity: primaryCity.isNotEmpty ? primaryCity : (merged.isNotEmpty ? merged.first : ''),
+              cities: merged.isNotEmpty ? merged : cities,
             );
           }
         }
@@ -189,7 +201,7 @@ class IndiaLocationHelper {
 
     try {
       final postUri = Uri.parse('https://api.postalpincode.in/pincode/$clean');
-      final postResp = await http.get(postUri).timeout(const Duration(seconds: 6));
+      final postResp = await http.get(postUri).timeout(const Duration(seconds: 3));
       if (postResp.statusCode != 200) return null;
       final decoded = jsonDecode(postResp.body);
       if (decoded is! List || decoded.isEmpty) return null;
