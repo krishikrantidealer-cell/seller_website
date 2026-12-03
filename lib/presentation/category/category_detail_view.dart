@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
@@ -51,9 +52,14 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   List<ProductItem> get _allProducts => ProductController.instance.products;
 
+  String get _routeName => widget.isBestSellersOnly
+      ? '/best-sellers'
+      : '/category/${Uri.encodeComponent(widget.initialCategoryId)}';
+
   @override
   void initState() {
     super.initState();
+    WebUrlHelper.pushRoute(_routeName);
     _selectedCategory = widget.initialCategoryId;
     _selectedSubcategory = widget.initialSubcategory;
     _selectedTechnicalName = widget.initialTechnicalName;
@@ -78,6 +84,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   @override
   void dispose() {
+    WebUrlHelper.popRoute(_routeName);
     CategoryController.instance.removeListener(_onCatalogUpdated);
     ProductController.instance.removeListener(_onCatalogUpdated);
     super.dispose();

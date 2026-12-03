@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/search_service.dart';
 import '../../logic/product/product_bloc.dart';
@@ -47,9 +48,16 @@ class _SearchResultsViewState extends State<SearchResultsView> {
   void initState() {
     super.initState();
     _query = widget.initialQuery.trim();
+    WebUrlHelper.pushRoute('/search/${Uri.encodeComponent(_query)}');
     if (_query.isNotEmpty) {
       ProductSearchService.addRecentSearch(_query);
     }
+  }
+
+  @override
+  void dispose() {
+    WebUrlHelper.popRoute('/search/${Uri.encodeComponent(_query)}');
+    super.dispose();
   }
 
   void _applyQuery(String next) {
@@ -58,6 +66,8 @@ class _SearchResultsViewState extends State<SearchResultsView> {
       Navigator.of(context).popUntil((r) => r.isFirst);
       return;
     }
+    WebUrlHelper.popRoute('/search/${Uri.encodeComponent(_query)}');
+    WebUrlHelper.pushRoute('/search/${Uri.encodeComponent(trimmed)}');
     ProductSearchService.addRecentSearch(trimmed);
     setState(() {
       _query = trimmed;

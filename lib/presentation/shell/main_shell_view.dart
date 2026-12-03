@@ -3,10 +3,13 @@ import '../../core/di/injection_container.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
 import '../cart/cart_view.dart';
+import '../category/category_detail_view.dart';
 import '../home/home_view.dart';
 import '../orders/my_orders_view.dart';
 import '../product_detail/product_detail_view.dart';
 import '../profile/farmer_profile_view.dart';
+import '../search/search_results_view.dart';
+import '../technical/technical_search_view.dart';
 import '../widgets/auth_modal.dart';
 import '../widgets/mobile_bottom_nav.dart';
 import '../wishlist/wishlist_view.dart';
@@ -96,6 +99,44 @@ class _MainShellViewState extends State<MainShellView> {
           MaterialPageRoute(builder: (_) => MyOrdersView(initialOrderId: orderId)),
         );
       }
+      return;
+    }
+
+    if (initialPath.startsWith('/search/')) {
+      final query = Uri.decodeComponent(initialPath.substring('/search/'.length).split('?').first.trim());
+      if (query.isNotEmpty && mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => SearchResultsView(initialQuery: query)),
+        );
+      }
+      return;
+    }
+
+    if (initialPath.startsWith('/category/')) {
+      final catId = Uri.decodeComponent(initialPath.substring('/category/'.length).split('?').first.trim());
+      if (catId.isNotEmpty && mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => CategoryDetailView(initialCategoryId: catId)),
+        );
+      }
+      return;
+    }
+
+    if (initialPath == '/best-sellers' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CategoryDetailView(isBestSellersOnly: true)),
+      );
+      return;
+    }
+
+    if (initialPath == '/technical' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const TechnicalSearchView()),
+      );
       return;
     }
 

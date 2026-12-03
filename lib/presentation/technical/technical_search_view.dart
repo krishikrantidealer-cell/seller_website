@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/product_api_service.dart';
 import '../../data/services/technical_name_api_service.dart';
@@ -32,6 +33,7 @@ class _TechnicalSearchViewState extends State<TechnicalSearchView> {
   @override
   void initState() {
     super.initState();
+    WebUrlHelper.pushRoute('/technical');
     final initial = widget.initialQuery?.trim() ?? '';
     if (initial.isNotEmpty) {
       _searchQuery = initial;
@@ -84,6 +86,7 @@ class _TechnicalSearchViewState extends State<TechnicalSearchView> {
 
   @override
   void dispose() {
+    WebUrlHelper.popRoute('/technical');
     ProductController.instance.removeListener(_onProductsUpdated);
     TechnicalNameController.instance.removeListener(_onProductsUpdated);
     _searchController.dispose();

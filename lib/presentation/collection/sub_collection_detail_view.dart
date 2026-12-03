@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
@@ -39,6 +40,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
   @override
   void initState() {
     super.initState();
+    WebUrlHelper.pushRoute('/collection/${Uri.encodeComponent(widget.collection.id)}/${Uri.encodeComponent(widget.subCollection.id)}');
     ProductController.instance.addListener(_onProductsUpdated);
     CollectionController.instance.addListener(_onProductsUpdated);
     if (ProductController.instance.products.isEmpty) {
@@ -49,6 +51,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
 
   @override
   void dispose() {
+    WebUrlHelper.popRoute('/collection/${Uri.encodeComponent(widget.collection.id)}/${Uri.encodeComponent(widget.subCollection.id)}');
     ProductController.instance.removeListener(_onProductsUpdated);
     CollectionController.instance.removeListener(_onProductsUpdated);
     super.dispose();
