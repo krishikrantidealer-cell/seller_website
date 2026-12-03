@@ -901,7 +901,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       ),
                       InkWell(
                         onTap: () async {
-                          final trackUrl = 'https://track.velocity.in/${order.awbNumber}';
+                          final trackUrl = 'https://shiprocket.co/tracking/${order.awbNumber}';
                           final uri = Uri.parse(trackUrl);
                           if (await canLaunchUrl(uri)) {
                             await launchUrl(uri);

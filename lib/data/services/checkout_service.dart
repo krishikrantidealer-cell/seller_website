@@ -24,7 +24,7 @@ class ShiprocketServiceabilityResult {
       pincode: (json['deliveryPincode'] ?? json['pincode'] ?? '').toString(),
       serviceable: json['serviceable'] == true,
       estimatedDeliveryDays: (json['estimatedDeliveryDays'] as num?)?.toInt() ?? 3,
-      courierName: (json['courierName'] ?? 'Velocity Express').toString(),
+      courierName: (json['courierName'] ?? 'Shiprocket').toString(),
       shippingCharge: (json['shippingCharge'] as num?)?.toDouble() ?? 0.0,
       message: (json['message'] ?? 'Serviceable').toString(),
     );
@@ -145,7 +145,7 @@ class CheckoutService {
         pincode: pincode,
         serviceable: true,
         estimatedDeliveryDays: 3,
-        courierName: 'Velocity Logistics (Standard)',
+        courierName: 'Shiprocket Standard',
         shippingCharge: 0.0,
         message: 'Delivery available in 3-4 days',
       );
