@@ -756,6 +756,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     required IconData icon,
   }) {
     return TextFormField(
+      key: ValueKey('readonly_${label}_$value'),
       initialValue: value,
       readOnly: true,
       style: GoogleFonts.mukta(fontSize: 13.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
