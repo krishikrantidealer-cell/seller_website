@@ -146,19 +146,6 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                       child: CustomScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         slivers: [
-                          // Hero Banner
-                          SliverPadding(
-                            padding: EdgeInsets.fromLTRB(
-                              sidePadding,
-                              isMobile ? 12 : 18,
-                              sidePadding,
-                              isMobile ? 10 : 14,
-                            ),
-                            sliver: SliverToBoxAdapter(
-                              child: _buildHeroBanner(ctrl, isMobile),
-                            ),
-                          ),
-
                           // Pinned Filter & Search Bar
                           SliverPersistentHeader(
                             pinned: true,
@@ -303,107 +290,6 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                 : const Icon(Icons.refresh_rounded, size: 19, color: AppColors.primaryDarkGreen),
             padding: const EdgeInsets.all(6),
             constraints: const BoxConstraints(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeroBanner(OrdersController ctrl, bool isMobile) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 16 : 22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1F6E33), Color(0xFF2E7D32)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryGreen.withValues(alpha: 0.16),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.all(isMobile ? 8 : 10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(Icons.local_shipping_rounded, color: Colors.white, size: isMobile ? 20 : 24),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'My Orders & Farm Deliveries',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 17 : 21,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        height: 1.15,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Track live Shiprocket shipments, view GST invoices & reorder supplies.',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 11.5 : 13,
-                        color: Colors.white.withValues(alpha: 0.88),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: isMobile ? 12 : 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _kpiPill(Icons.receipt_long_rounded, 'Total', '${ctrl.totalOrderCount}'),
-              _kpiPill(Icons.inventory_2_outlined, 'Processing', '${ctrl.awaitingDispatchCount}'),
-              _kpiPill(Icons.local_shipping_outlined, 'In Transit', '${ctrl.inTransitOrderCount}'),
-              _kpiPill(Icons.task_alt_rounded, 'Delivered', '${ctrl.deliveredOrderCount}'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _kpiPill(IconData icon, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13.5, color: Colors.white.withValues(alpha: 0.92)),
-          const SizedBox(width: 6),
-          Text(
-            '$label: ',
-            style: GoogleFonts.mukta(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.85)),
-          ),
-          Text(
-            value,
-            style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
           ),
         ],
       ),
