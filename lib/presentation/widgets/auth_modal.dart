@@ -837,7 +837,14 @@ class _AccountProfileView extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.person_rounded, color: Colors.white, size: 30),
+                child: Text(
+                  user?.avatarInitial ?? 'A',
+                  style: GoogleFonts.mukta(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
+                  ),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -881,7 +888,9 @@ class _AccountProfileView extends StatelessWidget {
                     Text(
                       (user?.villageOrTown != null && user!.villageOrTown!.trim().isNotEmpty)
                           ? '${user.villageOrTown!.trim()}, ${((user.district != null && user.district!.isNotEmpty) ? user.district : user.state) ?? ''}'
-                          : (user?.location ?? 'Punjab & Haryana Agricultural Belt'),
+                          : ((user?.location.trim().isNotEmpty == true)
+                              ? user!.location
+                              : 'Manage profile & delivery address'),
                       style: GoogleFonts.mukta(fontSize: 11, color: AppColors.textMuted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -903,8 +912,8 @@ class _AccountProfileView extends StatelessWidget {
           // Menu Options
           _buildMenuItem(
             icon: Icons.person_outline_rounded,
-            title: 'Farmer Profile & Farm Details',
-            subtitle: 'Name, farmer category, crops & land',
+            title: 'My Profile & Delivery Address',
+            subtitle: 'Name, phone & delivery address',
             onTap: () {
               Navigator.pop(context);
               Navigator.push(

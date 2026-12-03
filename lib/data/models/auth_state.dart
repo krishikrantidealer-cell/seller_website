@@ -37,7 +37,7 @@ class UserModel {
     this.name,
     this.alternatePhone,
     this.email,
-    this.location = 'Karnal, Haryana',
+    this.location = '',
     this.memberSince = 'Oct 2026',
     this.addressLine1,
     this.villageOrTown,
@@ -57,6 +57,18 @@ class UserModel {
       return '+91 ${phoneNumber.substring(0, 5)} ${phoneNumber.substring(5)}';
     }
     return '+91 $phoneNumber';
+  }
+
+  String get avatarInitial {
+    final trimmedName = name?.trim() ?? '';
+    if (trimmedName.isNotEmpty) {
+      return trimmedName[0].toUpperCase();
+    }
+    final digits = phoneNumber.replaceAll(RegExp(r'\D'), '');
+    if (digits.isNotEmpty) {
+      return digits[0];
+    }
+    return 'A';
   }
 
   String get fullAddress {
@@ -167,10 +179,10 @@ class AuthController extends ChangeNotifier {
                   phoneNumber: phone,
                   userId: userId,
                   role: role,
-                  location: 'Karnal, Haryana',
+                  location: '',
                 );
           notifyListeners();
-          fetchRemoteProfile();
+          await fetchRemoteProfile();
         }
       }
     } catch (_) {
@@ -265,7 +277,7 @@ class AuthController extends ChangeNotifier {
     if (_isTestEnvironment) {
       _currentUser = UserModel(
         phoneNumber: phone,
-        location: 'Punjab & Haryana Agricultural Belt',
+        location: '',
       );
       _pendingPhone = null;
       _isLoading = false;
@@ -310,7 +322,7 @@ class AuthController extends ChangeNotifier {
         userId: userId,
         role: role,
         isProfileComplete: isProfileComplete,
-        location: 'Punjab & Haryana Agricultural Belt',
+        location: '',
       );
 
       _pendingPhone = null;
@@ -319,7 +331,7 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
       WebSocketService().connect(forceReconnect: true);
       OrdersController.instance.fetchOrders();
-      fetchRemoteProfile();
+      await fetchRemoteProfile();
       return true;
     } on ApiException catch (e) {
       _errorMessage = e.message;
@@ -427,6 +439,7 @@ class AuthController extends ChangeNotifier {
             'lastName': lastName,
             'address': {
               'villageArea': addressVal,
+              'address2': cityVal,
               'cityTehsil': cityVal,
               'state': stateVal,
               'pincode': pinVal,
@@ -507,7 +520,13 @@ class AuthController extends ChangeNotifier {
         farmerType: m['farmerType']?.toString() ?? 'Individual Farmer',
         primaryCrops: m['primaryCrops']?.toString(),
         landholdingAcres: m['landholdingAcres']?.toString(),
-        location: m['location']?.toString() ?? 'Karnal, Haryana',
+        location: (() {
+          final loc = m['location']?.toString() ?? '';
+          if (loc == 'Karnal, Haryana' || loc == 'Punjab & Haryana Agricultural Belt') {
+            return '';
+          }
+          return loc;
+        })(),
         isProfileComplete: true,
       );
     } catch (_) {

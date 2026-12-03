@@ -1189,16 +1189,14 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: (auth.currentUser?.name != null && auth.currentUser!.name!.trim().isNotEmpty)
-                    ? Text(
-                        auth.currentUser!.name!.trim()[0].toUpperCase(),
-                        style: GoogleFonts.mukta(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                        ),
-                      )
-                    : const Icon(Icons.person_rounded, color: Colors.white, size: 20),
+                child: Text(
+                  auth.currentUser?.avatarInitial ?? 'A',
+                  style: GoogleFonts.mukta(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1244,7 +1242,9 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                     Text(
                       (auth.currentUser?.villageOrTown != null && auth.currentUser!.villageOrTown!.trim().isNotEmpty)
                           ? '${auth.currentUser!.villageOrTown!.trim()}, ${((auth.currentUser?.district != null && auth.currentUser!.district!.isNotEmpty) ? auth.currentUser!.district : auth.currentUser?.state) ?? ''}'
-                          : (auth.currentUser?.location ?? 'Verified Farmer • EBS Direct'),
+                          : ((auth.currentUser?.location.trim().isNotEmpty == true)
+                              ? auth.currentUser!.location
+                              : 'Manage profile & delivery address'),
                       style: GoogleFonts.mukta(
                         fontSize: 10.5,
                         color: AppColors.textMuted,
@@ -1259,14 +1259,14 @@ class _MainNavHeaderState extends State<MainNavHeader> {
         ),
       ),
 
-      // Farmer Profile & Saved Addresses
+      // Profile & Saved Addresses
       buildMenuItem(
         value: 'account',
         icon: Icons.person_outline_rounded,
         iconColor: const Color(0xFF16A34A),
         iconBg: const Color(0xFFF0FDF4),
-        title: 'Farmer Profile',
-        subtitle: 'Name, address & crop details',
+        title: 'My Profile',
+        subtitle: 'Name & delivery address',
       ),
 
       // Track Orders
@@ -1465,7 +1465,15 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                   ),
                 ],
               ),
-              child: const Icon(Icons.person_rounded, color: Colors.white, size: 16),
+              alignment: Alignment.center,
+              child: Text(
+                auth.currentUser?.avatarInitial ?? 'A',
+                style: GoogleFonts.mukta(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             Column(
@@ -1476,7 +1484,9 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Farmer Account',
+                      (auth.currentUser?.name != null && auth.currentUser!.name!.trim().isNotEmpty)
+                          ? auth.currentUser!.name!.trim()
+                          : 'Account',
                       style: GoogleFonts.mukta(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w600,

@@ -346,9 +346,11 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _sectionTitle(Icons.verified_user_outlined, 'Saved Profile & Delivery Address'),
+              Expanded(
+                child: _sectionTitle(Icons.verified_user_outlined, 'Saved Profile & Address'),
+              ),
+              const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: () {
                   _syncFromUser(user, forceEditState: false);
@@ -384,25 +386,41 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'DELIVERY ADDRESS',
-                  style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.location_on_rounded, size: 18, color: AppColors.primaryDarkGreen),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  addr.isNotEmpty ? addr : '—',
-                  style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  [city, state, if (pin.isNotEmpty) 'PIN - $pin'].where((s) => s.isNotEmpty).join(', '),
-                  style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'DELIVERY ADDRESS',
+                        style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textMuted),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        addr.isNotEmpty ? addr : '—',
+                        style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [city, state, if (pin.isNotEmpty) 'PIN - $pin'].where((s) => s.isNotEmpty).join(', '),
+                        style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -531,24 +549,35 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   Widget _buildAccountQuickStrip(BuildContext context, UserModel? user, bool isMobile) {
     final displayName = (user?.name != null && user!.name!.trim().isNotEmpty)
         ? user.name!.trim()
-        : 'Customer Account';
+        : 'Account';
     final displayPhone = user?.formattedPhone ?? '';
-    final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : 'C';
+    final initial = user?.avatarInitial ?? 'A';
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 12 : 16),
+      padding: EdgeInsets.all(isMobile ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x08000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: isMobile ? 46 : 50,
+            height: isMobile ? 46 : 50,
             decoration: const BoxDecoration(
-              color: Color(0xFFF0FDF4),
+              gradient: LinearGradient(
+                colors: [Color(0xFF2F7D32), Color(0xFF1B5E20)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -557,11 +586,11 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
               style: GoogleFonts.mukta(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: AppColors.primaryDarkGreen,
+                color: Colors.white,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -570,12 +599,35 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                  style: GoogleFonts.mukta(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                 ),
                 if (displayPhone.isNotEmpty)
-                  Text(
-                    displayPhone,
-                    style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          displayPhone,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textMuted, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          'VERIFIED',
+                          style: GoogleFonts.mukta(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primaryDarkGreen,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),
@@ -936,7 +988,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       initialValue: value,
       readOnly: true,
       style: GoogleFonts.mukta(fontSize: 13.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-      decoration: _inputDecoration(label: label, icon: icon, fillColor: const Color(0xFFF8FAFC)),
+      decoration: _inputDecoration(label: label, icon: icon, fillColor: Colors.white),
     );
   }
 
