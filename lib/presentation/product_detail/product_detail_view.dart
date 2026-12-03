@@ -309,6 +309,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     );
                   },
                 ),
+
+                // Sticky Back & Breadcrumbs bar (never scrolls)
+                _buildBreadcrumbBar(context, isMobileScreen),
               ],
             ),
           ),
@@ -319,9 +322,6 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               physics: const ClampingScrollPhysics(),
               child: Column(
                 children: [
-                  // Breadcrumbs & Back link (Responsive)
-                  _buildBreadcrumbBar(context, isMobileScreen),
-
             // Main Product Details Section
             Center(
               child: ConstrainedBox(
