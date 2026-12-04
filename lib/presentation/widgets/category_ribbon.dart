@@ -408,7 +408,10 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
     }
 
     return ListenableBuilder(
-      listenable: CategoryController.instance,
+      listenable: Listenable.merge([
+        CategoryController.instance,
+        LanguageController.instance,
+      ]),
       builder: (context, _) {
         return _buildRibbonContent(
           context,

@@ -59,7 +59,11 @@ class _ProductCardState extends State<ProductCard> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([CartController.instance, WishlistController.instance]),
+      animation: Listenable.merge([
+        CartController.instance,
+        WishlistController.instance,
+        LanguageController.instance,
+      ]),
       builder: (context, _) {
         final cart = CartController.instance;
         final variants = widget.product.variants.isNotEmpty

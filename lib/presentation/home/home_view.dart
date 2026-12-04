@@ -305,8 +305,11 @@ class _HomeViewState extends State<HomeView> {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isDesktop = screenWidth >= 768;
 
-    return Scaffold(
-      key: _scaffoldKey,
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, _) {
+        return Scaffold(
+          key: _scaffoldKey,
       backgroundColor: AppColors.background,
       drawer: _buildMobileNavigationDrawer(context),
       endDrawer: const QuickCartDrawer(),
@@ -1151,6 +1154,8 @@ class _HomeViewState extends State<HomeView> {
       );
         },
       ),
+    );
+      },
     );
   }
 

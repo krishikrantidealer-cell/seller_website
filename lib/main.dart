@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/di/injection_container.dart';
+import 'core/localization/dynamic_translation_service.dart';
 import 'core/localization/language_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/web_url_helper.dart';
@@ -82,6 +83,7 @@ class SellerWebsiteApp extends StatelessWidget {
                         children: [
                           ?child,
                           const FloatingWhatsAppButton(),
+                          const _TranslationProgressOverlay(),
                         ],
                       ),
                     ),
@@ -92,6 +94,84 @@ class SellerWebsiteApp extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _TranslationProgressOverlay extends StatelessWidget {
+  const _TranslationProgressOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        LanguageController.instance,
+        DynamicTranslationService.instance,
+      ]),
+      builder: (context, _) {
+        final active = DynamicTranslationService.instance.isTranslating;
+        final lang = LanguageController.instance.current;
+        return IgnorePointer(
+          ignoring: !active,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: active ? 1.0 : 0.0,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const LinearProgressIndicator(
+                    minHeight: 3,
+                    backgroundColor: Colors.transparent,
+                    valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFC81E1E)),
+                  ),
+                  const SizedBox(height: 10),
+                  Material(
+                    color: Colors.transparent,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1C1917).withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Text(
+                            'Translating to ${lang.nativeName}...',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

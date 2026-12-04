@@ -23,6 +23,10 @@ class DynamicTranslationService extends ChangeNotifier {
   final Set<String> _inFlightTexts = {};
   Timer? _flushTimer;
 
+  bool get isTranslating =>
+      LanguageController.instance.current.code != 'en' &&
+      (_pendingTexts.isNotEmpty || _inFlightTexts.isNotEmpty);
+
   void _onLanguageChanged() {
     final code = LanguageController.instance.current.code;
     _pendingTexts.clear();
@@ -84,8 +88,12 @@ class DynamicTranslationService extends ChangeNotifier {
     }
 
     if (!_inFlightTexts.contains(clean) && !_pendingTexts.contains(clean)) {
+      final wasIdle = !isTranslating;
       _pendingTexts.add(clean);
       _scheduleFlush();
+      if (wasIdle) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => notifyListeners());
+      }
     }
     return text;
   }
@@ -152,6 +160,7 @@ class DynamicTranslationService extends ChangeNotifier {
       // Keep original English text on transient failure
     } finally {
       _inFlightTexts.removeAll(batch);
+      notifyListeners();
     }
   }
 }
