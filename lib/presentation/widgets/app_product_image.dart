@@ -127,15 +127,18 @@ class _AppProductImageState extends State<AppProductImage> {
         if (wasSynchronouslyLoaded || frame != null) {
           return child;
         }
-        return Container(
+        return _ShimmerBox(
           width: widget.width,
           height: widget.height,
-          color: const Color(0xFFF3F4F6),
         );
       },
       errorBuilder: (context, error, stackTrace) {
         if (_candidateIndex + 1 < _candidates.length) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _onImageError());
+          return _ShimmerBox(
+            width: widget.width,
+            height: widget.height,
+          );
         }
         return _buildFallback();
       },
@@ -203,5 +206,54 @@ class _AppImageRouteObserver extends NavigatorObserver {
       _nonPopupStack.add(newRoute);
     }
     _syncTop();
+  }
+}
+
+class _ShimmerBox extends StatefulWidget {
+  final double? width;
+  final double? height;
+
+  const _ShimmerBox({this.width, this.height});
+
+  @override
+  State<_ShimmerBox> createState() => _ShimmerBoxState();
+}
+
+class _ShimmerBoxState extends State<_ShimmerBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1150),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = _controller.value;
+        return Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-1.4 + (t * 2.8), -0.3),
+              end: Alignment(-0.4 + (t * 2.8), 0.3),
+              colors: const [
+                Color(0xFFF1F5F9),
+                Color(0xFFE2E8F0),
+                Color(0xFFF1F5F9),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

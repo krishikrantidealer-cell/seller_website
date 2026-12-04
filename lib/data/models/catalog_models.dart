@@ -371,19 +371,18 @@ class ProductItem {
         final lowObj = img['lowObjectName']?.toString().trim();
 
         final candidates = <String?>[
-          orig,
           mid,
-          plain,
-          (origObj != null && origObj.isNotEmpty) ? (origObj.startsWith('http') ? origObj : '$gcsBucketBase/$origObj') : null,
           (midObj != null && midObj.isNotEmpty) ? (midObj.startsWith('http') ? midObj : '$gcsBucketBase/$midObj') : null,
           low,
           (lowObj != null && lowObj.isNotEmpty) ? (lowObj.startsWith('http') ? lowObj : '$gcsBucketBase/$lowObj') : null,
+          plain,
+          orig,
+          (origObj != null && origObj.isNotEmpty) ? (origObj.startsWith('http') ? origObj : '$gcsBucketBase/$origObj') : null,
         ];
 
         for (final cand in candidates) {
           if (cand != null && cand.isNotEmpty) {
             addCandidate(cand);
-            break; // Keep only the best single URL representation for this image
           }
         }
       }
