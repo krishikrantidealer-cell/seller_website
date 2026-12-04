@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/injection_container.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
+import '../be_a_partner/be_a_partner_view.dart';
 import '../cart/cart_view.dart';
 import '../category/category_detail_view.dart';
 import '../home/home_view.dart';
@@ -9,6 +10,7 @@ import '../orders/my_orders_view.dart';
 import '../product_detail/product_detail_view.dart';
 import '../profile/farmer_profile_view.dart';
 import '../search/search_results_view.dart';
+import '../sell_with_us/sell_with_us_view.dart';
 import '../technical/technical_search_view.dart';
 import '../widgets/auth_modal.dart';
 import '../widgets/mobile_bottom_nav.dart';
@@ -180,6 +182,22 @@ class _MainShellViewState extends State<MainShellView> {
       } else {
         MainShellController.instance.selectTab(2);
       }
+      return;
+    }
+
+    if (initialPath == '/sell-with-us' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SellWithUsView()),
+      );
+      return;
+    }
+
+    if (initialPath == '/be-a-partner' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const BeAPartnerView()),
+      );
       return;
     }
 

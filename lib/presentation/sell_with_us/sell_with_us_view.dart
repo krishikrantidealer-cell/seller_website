@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/web_footer.dart';
@@ -20,7 +22,14 @@ class _SellWithUsViewState extends State<SellWithUsView> {
   final Set<int> _expandedFaqIndices = {0};
 
   @override
+  void initState() {
+    super.initState();
+    WebUrlHelper.pushRoute('/sell-with-us');
+  }
+
+  @override
   void dispose() {
+    WebUrlHelper.popRoute('/sell-with-us');
     _scrollController.dispose();
     super.dispose();
   }
@@ -145,7 +154,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     children: [
                       const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryGreen),
                       const SizedBox(width: 5),
-                      Text(
+                      TrText(
                         'Back',
                         style: GoogleFonts.mukta(
                           fontSize: 12,
@@ -160,7 +169,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               const SizedBox(width: 12),
               InkWell(
                 onTap: () => Navigator.of(context).pop(),
-                child: Text(
+                child: TrText(
                   'Home',
                   style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textSecondary),
                 ),
@@ -168,7 +177,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               const SizedBox(width: 6),
               const Icon(Icons.chevron_right_rounded, size: 15, color: AppColors.textMuted),
               const SizedBox(width: 6),
-              Text(
+              TrText(
                 'Sell with Us',
                 style: GoogleFonts.mukta(
                   fontSize: 12,
@@ -216,7 +225,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   children: [
                     const Icon(Icons.verified_rounded, color: Color(0xFF86EFAC), size: 16),
                     const SizedBox(width: 8),
-                    Text(
+                    TrText(
                       'EBS DIRECT SELLER & PARTNER NETWORK',
                       style: GoogleFonts.mukta(
                         color: Colors.white,
@@ -231,7 +240,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               const SizedBox(height: 18),
 
               // Title
-              Text(
+              TrText(
                 'Grow Your Agri Business Across India',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
@@ -246,7 +255,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               // Subtitle
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 820),
-                child: Text(
+                child: TrText(
                   'Reach lakhs of active farmers, dealers, and FPOs across India. List your pesticides, fertilizers, bio-stimulants, and seeds with zero upfront listing costs.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
@@ -272,7 +281,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                       );
                     },
                     icon: const Icon(Icons.handshake_rounded, size: 20),
-                    label: Text(
+                    label: TrText(
                       'Be a Partner',
                       style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w700),
                     ),
@@ -287,7 +296,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   OutlinedButton.icon(
                     onPressed: () => _makePhoneCall(AppConstants.helplineNumber),
                     icon: const Icon(Icons.phone_in_talk_rounded, size: 19, color: Colors.white),
-                    label: Text(
+                    label: TrText(
                       'Seller Support: ${AppConstants.helplineNumber}',
                       style: GoogleFonts.mukta(
                         fontSize: 14,
@@ -341,7 +350,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              TrText(
                 title,
                 style: GoogleFonts.mukta(
                   color: Colors.white,
@@ -349,7 +358,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
+              TrText(
                 subtitle,
                 style: GoogleFonts.mukta(
                   color: const Color(0xFFCBD5E1),
@@ -412,7 +421,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
           constraints: const BoxConstraints(maxWidth: 1400),
           child: Column(
             children: [
-              Text(
+              TrText(
                 'WHY SELL ON EBS BIOCROP?',
                 style: GoogleFonts.mukta(
                   fontSize: 12,
@@ -422,7 +431,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 'Built to Supercharge Your Agri-Business',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
@@ -477,7 +486,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                               child: Icon(item.icon, color: item.color, size: 24),
                             ),
                             const SizedBox(height: 14),
-                            Text(
+                            TrText(
                               item.title,
                               style: GoogleFonts.mukta(
                                 fontSize: 15,
@@ -487,7 +496,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                             ),
                             const SizedBox(height: 6),
                             Expanded(
-                              child: Text(
+                              child: TrText(
                                 item.desc,
                                 style: GoogleFonts.mukta(
                                   fontSize: 12.5,
@@ -547,7 +556,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
           constraints: const BoxConstraints(maxWidth: 1400),
           child: Column(
             children: [
-              Text(
+              TrText(
                 'SIMPLE 4-STEP PROCESS',
                 style: GoogleFonts.mukta(
                   fontSize: 12,
@@ -557,7 +566,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 'How to Sell on Essential BioCrop Science',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
@@ -612,7 +621,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: TrText(
                   s.step,
                   style: GoogleFonts.mukta(
                     fontSize: 18,
@@ -625,7 +634,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
+          TrText(
             s.title,
             style: GoogleFonts.mukta(
               fontSize: 15,
@@ -634,7 +643,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             s.desc,
             style: GoogleFonts.mukta(
               fontSize: 12.5,
@@ -657,7 +666,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
           constraints: const BoxConstraints(maxWidth: 1200),
           child: Column(
             children: [
-              Text(
+              TrText(
                 'WHAT WE GUARANTEE FOR EVERY SELLER',
                 style: GoogleFonts.mukta(
                   fontSize: 11.5,
@@ -667,7 +676,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 ),
               ),
               const SizedBox(height: 10),
-              Text(
+              TrText(
                 'Be Smart, Relax and Sell with Essential BioCrop Science',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
@@ -709,7 +718,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         children: [
           const Icon(Icons.check_circle_rounded, color: Color(0xFF86EFAC), size: 16),
           const SizedBox(width: 8),
-          Text(
+          TrText(
             label,
             style: GoogleFonts.mukta(
               color: Colors.white,
@@ -758,7 +767,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   child: const Icon(Icons.handshake_rounded, color: Colors.white, size: 34),
                 ),
                 const SizedBox(height: 18),
-                Text(
+                TrText(
                   'Ready to Partner with Us?',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
@@ -770,7 +779,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 const SizedBox(height: 12),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
-                  child: Text(
+                  child: TrText(
                     "Join India's fast-growing agricultural network. Fill up our partner form and our top management and commerce department will contact you directly.",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.mukta(
@@ -794,7 +803,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                         );
                       },
                       icon: const Icon(Icons.description_rounded, size: 19),
-                      label: Text(
+                      label: TrText(
                         'Be a Partner',
                         style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w700),
                       ),
@@ -809,7 +818,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     OutlinedButton.icon(
                       onPressed: () => _makePhoneCall(AppConstants.helplineNumber),
                       icon: const Icon(Icons.phone_in_talk_rounded, size: 19, color: Colors.white),
-                      label: Text(
+                      label: TrText(
                         'Call: ${AppConstants.helplineNumber}',
                         style: GoogleFonts.mukta(
                           fontSize: 14,
@@ -850,7 +859,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
             ),
             child: Column(
               children: [
-                Text(
+                TrText(
                   '24x7 DEDICATED SELLER SUPPORT',
                   style: GoogleFonts.mukta(
                     fontSize: 12,
@@ -860,7 +869,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   'Have Questions About Partnering With Us?',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
@@ -870,7 +879,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   'Our Seller Helpdesk is ready to assist you with registration, logistics, and account verification.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
@@ -887,7 +896,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     ElevatedButton.icon(
                       onPressed: () => _makePhoneCall(AppConstants.helplineNumber),
                       icon: const Icon(Icons.phone_in_talk_rounded, size: 18),
-                      label: Text(
+                      label: TrText(
                         AppConstants.helplineNumber,
                         style: GoogleFonts.mukta(fontWeight: FontWeight.w700),
                       ),
@@ -901,7 +910,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     ElevatedButton.icon(
                       onPressed: () => _openWhatsApp(AppConstants.helplineNumber),
                       icon: const Icon(Icons.chat_rounded, size: 18),
-                      label: Text(
+                      label: TrText(
                         'WhatsApp: ${AppConstants.helplineNumber}',
                         style: GoogleFonts.mukta(fontWeight: FontWeight.w700),
                       ),
@@ -915,7 +924,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     OutlinedButton.icon(
                       onPressed: () => _sendEmail('sales@ebsbiocrop.com'),
                       icon: const Icon(Icons.email_outlined, size: 18),
-                      label: Text(
+                      label: TrText(
                         'sales@ebsbiocrop.com',
                         style: GoogleFonts.mukta(fontWeight: FontWeight.w600, color: const Color(0xFF166534)),
                       ),
@@ -967,7 +976,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
           constraints: const BoxConstraints(maxWidth: 1000),
           child: Column(
             children: [
-              Text(
+              TrText(
                 'FREQUENTLY ASKED QUESTIONS',
                 style: GoogleFonts.mukta(
                   fontSize: 12,
@@ -977,7 +986,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              TrText(
                 'Everything You Need to Know About Selling',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
@@ -1034,7 +1043,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: TrText(
                       question,
                       style: GoogleFonts.mukta(
                         fontSize: 14,
@@ -1059,7 +1068,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: TrText(
                   answer,
                   style: GoogleFonts.mukta(
                     fontSize: 13,

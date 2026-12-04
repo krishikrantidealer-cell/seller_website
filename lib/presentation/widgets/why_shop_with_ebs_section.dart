@@ -466,7 +466,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Talk to an Expert',
+            LanguageController.instance.tr('ask_expert'),
             style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 6),
@@ -524,7 +524,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Need help choosing the right product?',
+                            LanguageController.instance.tr('need_help_choosing'),
                             style: GoogleFonts.mukta(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
@@ -532,7 +532,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Our crop-care support team is here to help.',
+                            LanguageController.instance.tr('need_help_choosing_desc'),
                             style: GoogleFonts.mukta(
                               fontSize: 12,
                               color: AppColors.textMuted,
@@ -574,7 +574,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Need help choosing the right product?',
+                        LanguageController.instance.tr('need_help_choosing'),
                         style: GoogleFonts.mukta(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
@@ -582,7 +582,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Our crop-care support team is here to help.',
+                        LanguageController.instance.tr('need_help_choosing_desc'),
                         style: GoogleFonts.mukta(
                           fontSize: 12.5,
                           color: AppColors.textMuted,

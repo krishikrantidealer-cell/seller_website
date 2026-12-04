@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
 import '../../data/models/wishlist_state.dart';
@@ -27,6 +28,7 @@ class MobileBottomNavBar extends StatelessWidget {
         CartController.instance,
         WishlistController.instance,
         AuthController.instance,
+        LanguageController.instance,
       ]),
       builder: (context, _) {
         final cartCount = CartController.instance.totalCount;
@@ -69,27 +71,27 @@ class MobileBottomNavBar extends StatelessWidget {
                         index: 0,
                         icon: Icons.home_outlined,
                         activeIcon: Icons.home_rounded,
-                        label: 'Home',
+                        label: LanguageController.instance.tr('nav_home'),
                       ),
                       _buildTabItem(
                         index: 1,
                         icon: Icons.shopping_cart_outlined,
                         activeIcon: Icons.shopping_cart_rounded,
-                        label: 'Cart',
+                        label: LanguageController.instance.tr('cart'),
                         badgeCount: cartCount,
                       ),
                       _buildTabItem(
                         index: 2,
                         icon: Icons.favorite_border_rounded,
                         activeIcon: Icons.favorite_rounded,
-                        label: 'Wishlist',
+                        label: LanguageController.instance.tr('wishlist'),
                         badgeCount: wishlistCount,
                       ),
                       _buildTabItem(
                         index: 3,
                         icon: Icons.person_outline_rounded,
                         activeIcon: Icons.person_rounded,
-                        label: 'Profile',
+                        label: LanguageController.instance.tr('account'),
                       ),
                     ],
                   ),

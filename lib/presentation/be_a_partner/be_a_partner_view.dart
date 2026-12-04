@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/web_url_helper.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/category_ribbon.dart';
@@ -29,7 +31,14 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   bool _isSubmitted = false;
 
   @override
+  void initState() {
+    super.initState();
+    WebUrlHelper.pushRoute('/be-a-partner');
+  }
+
+  @override
   void dispose() {
+    WebUrlHelper.popRoute('/be-a-partner');
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
@@ -130,7 +139,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               children: [
                 const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryGreen),
                 const SizedBox(width: 6),
-                Text(
+                TrText(
                   'Home',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
@@ -142,9 +151,9 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             ),
           ),
           const SizedBox(width: 8),
-          const Text('/', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+          const TrText('/', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
           const SizedBox(width: 8),
-          Text(
+          TrText(
             'Be a Partner',
             style: GoogleFonts.mukta(
               fontSize: 13,
@@ -175,7 +184,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
+              TrText(
                 'Be a Partner',
                 style: GoogleFonts.mukta(
                   fontSize: isMobile ? 22 : 26,
@@ -199,7 +208,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TrText(
                   'Dear Partner,',
                   style: GoogleFonts.mukta(
                     fontSize: 14.5,
@@ -208,7 +217,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   'Have a bright future ahead!!!',
                   style: GoogleFonts.mukta(
                     fontSize: 13.5,
@@ -217,7 +226,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   "Thanks for visiting India's fast growing e-commerce website/application.",
                   style: GoogleFonts.mukta(
                     fontSize: 13,
@@ -226,7 +235,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   'If you are interested to be a part of Agribegri Tradelink Private Limited then fill up following detail.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
@@ -235,7 +244,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                TrText(
                   'Our top management and commerce department will contact you.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
@@ -244,7 +253,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
+                TrText(
                   'Thanks again.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
@@ -252,7 +261,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                TrText(
                   'Team Agribegri.',
                   style: GoogleFonts.mukta(
                     fontSize: 13.5,
@@ -511,7 +520,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                     )
-                  : Text(
+                  : TrText(
                       'SUBMIT',
                       style: GoogleFonts.mukta(
                         fontSize: 15,
@@ -541,7 +550,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             child: const Icon(Icons.check_circle_rounded, size: 48, color: Color(0xFF16A34A)),
           ),
           const SizedBox(height: 20),
-          Text(
+          TrText(
             'Partner Application Submitted!',
             textAlign: TextAlign.center,
             style: GoogleFonts.mukta(
@@ -551,7 +560,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          TrText(
             'Thank you for your interest in partnering with us.\nOur top management and commerce department will review your details and contact you shortly.',
             textAlign: TextAlign.center,
             style: GoogleFonts.mukta(
@@ -564,7 +573,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
           OutlinedButton.icon(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Back to Home'),
+            label: const TrText('Back to Home'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryGreen,
               side: const BorderSide(color: AppColors.primaryGreen),
@@ -581,7 +590,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        TrText(
           label,
           style: GoogleFonts.mukta(
             fontSize: 13,
@@ -590,7 +599,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
           ),
         ),
         if (isRequired)
-          const Text(
+          const TrText(
             ' *',
             style: TextStyle(color: AppColors.primaryCrimson, fontWeight: FontWeight.bold),
           ),

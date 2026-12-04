@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../category/category_detail_view.dart';
@@ -287,7 +288,7 @@ class WebFooter extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          TrText(
             'Explore crop-care products, compare pack sizes and find solutions for your farming needs.',
             style: GoogleFonts.mukta(
               color: _mutedText,
@@ -462,7 +463,7 @@ class WebFooter extends StatelessWidget {
       children: [
         if (!hideTitle) _columnTitle(LanguageController.instance.tr('company_heading')),
         _footerLink(
-          'About Us',
+          LanguageController.instance.tr('nav_about_us'),
           onTap: () => _showPolicyDialog(
             context,
             'About ${AppConstants.appName}',
@@ -470,7 +471,7 @@ class WebFooter extends StatelessWidget {
           ),
         ),
         _footerLink(
-          'Be a Partner',
+          LanguageController.instance.tr('be_a_partner'),
           onTap: () {
             Navigator.push(
               context,
@@ -479,7 +480,7 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Sell with Us',
+          LanguageController.instance.tr('sell_with_us'),
           onTap: () {
             Navigator.push(
               context,
@@ -748,7 +749,7 @@ class _FooterLinkWidgetState extends State<_FooterLinkWidget> {
               fontSize: 13,
               fontWeight: _isHovered ? FontWeight.w600 : FontWeight.w400,
             ),
-            child: Text(widget.label),
+            child: TrText(widget.label),
           ),
         ),
       ),

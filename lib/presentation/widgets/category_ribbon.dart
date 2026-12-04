@@ -970,7 +970,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                 ),
                               ] else ...[
                                 Flexible(
-                                  child: Text(
+                                  child: TrText(
                                     'All Categories',
                                     style: GoogleFonts.mukta(
                                       color: Colors.white,
@@ -1697,7 +1697,7 @@ class _MegaMenuPopup extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'View all',
+                                      LanguageController.instance.tr('view_all'),
                                       style: GoogleFonts.mukta(
                                         color: const Color(0xFFC81E1E),
                                         fontSize: 13,
@@ -1893,7 +1893,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'BRANDS',
+                              LanguageController.instance.tr('nav_brands').toUpperCase(),
                               style: GoogleFonts.mukta(
                                 color: const Color(0xFFC81E1E),
                                 fontSize: 11,
@@ -1902,8 +1902,8 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              'Shop by\nbrand',
+                            TrText(
+                              'Shop by brand',
                               style: GoogleFonts.mukta(
                                 color: const Color(0xFF111827),
                                 fontSize: 24,
@@ -1912,7 +1912,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Text(
+                            TrText(
                               'Explore crop-care ranges from the brands available on EBS Krishi Dukaan.',
                               style: GoogleFonts.mukta(
                                 color: const Color(0xFF57534E),
@@ -1940,7 +1940,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'View all brands',
+                                      LanguageController.instance.tr('view_all_brands'),
                                       style: GoogleFonts.mukta(
                                         color: const Color(0xFF1C1917),
                                         fontSize: 13,
@@ -2113,7 +2113,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                           borderRadius:
                                               BorderRadius.circular(999),
                                         ),
-                                        child: Text(
+                                        child: TrText(
                                           'OUR BRAND',
                                           style: GoogleFonts.mukta(
                                             color: Colors.white,
@@ -2128,7 +2128,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              Text(
+                              TrText(
                                 '$featuredBrand crop-care range',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -2172,7 +2172,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Flexible(
-                                      child: Text(
+                                      child: TrText(
                                         'Shop Brand',
                                         style: GoogleFonts.mukta(
                                           fontSize: 13,
@@ -2379,7 +2379,7 @@ class _MegaMenuLinkState extends State<_MegaMenuLink> {
         borderRadius: BorderRadius.circular(4),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Text(
+          child: TrText(
             widget.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
