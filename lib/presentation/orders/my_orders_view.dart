@@ -821,7 +821,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             const SizedBox(width: 7),
             Expanded(
               child: Text(
-                'Delivered • ${order.estimatedDelivery}',
+                'Delivered',
                 style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF166534)),
               ),
             ),
@@ -843,7 +843,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              'Preparing shipment via Shiprocket • Est. ${order.estimatedDelivery}',
+              'Preparing shipment via Shiprocket',
               style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
             ),
           ),

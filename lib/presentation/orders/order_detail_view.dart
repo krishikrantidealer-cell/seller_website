@@ -741,7 +741,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       ),
                     ),
                     Text(
-                      '${order.courierName}  •  Est. Delivery: ${order.estimatedDelivery}',
+                      order.courierName,
                       style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
                     ),
                   ],

@@ -17,6 +17,7 @@ class ProductController extends ChangeNotifier {
   List<ProductItem> _products = const [];
   bool _isLoading = false;
   bool _hasLoadedFromApi = false;
+  bool _pendingForceRefresh = false;
   String? _errorMessage;
 
   /// Current active catalog products loaded from `GET /api/v1/products`.
@@ -55,7 +56,10 @@ class ProductController extends ChangeNotifier {
     http.Client? client,
     bool forceRefresh = false,
   }) async {
-    if (_isLoading) return _products;
+    if (_isLoading) {
+      if (forceRefresh) _pendingForceRefresh = true;
+      return _products;
+    }
     if (_hasLoadedFromApi && !forceRefresh) return _products;
 
     _isLoading = true;
@@ -149,6 +153,10 @@ class ProductController extends ChangeNotifier {
       }
       _isLoading = false;
       notifyListeners();
+      if (_pendingForceRefresh) {
+        _pendingForceRefresh = false;
+        Future.microtask(() => fetchProducts(forceRefresh: true));
+      }
     }
 
     return _products;
