@@ -1241,6 +1241,10 @@ class _HomeViewState extends State<HomeView> {
       });
 
     for (final category in orderedCategories) {
+      final catNameLower = category.name.trim().toLowerCase();
+      if (catNameLower == 'bulk' || category.id.trim().toLowerCase() == 'bulk') {
+        continue;
+      }
       final categoryProducts = _getProductsForLevel0Category(category, allProducts);
       // Hide categories that have no products on the home screen
       if (categoryProducts.isEmpty) {
