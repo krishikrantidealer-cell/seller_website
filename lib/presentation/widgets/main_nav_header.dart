@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -332,7 +333,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
 
     final allProducts = context.read<ProductBloc>().state.products;
     final matches = ProductSearchService.search(allProducts, query);
-    final preview = matches.take(6).toList();
+    final preview = matches.take(5).toList();
 
     if (preview.isEmpty) {
       return Padding(
@@ -427,7 +428,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            TrText(
                               p.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -462,7 +463,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                   ),
                                 if (pct > 0)
                                   Text(
-                                    '$pct% OFF',
+                                    '$pct% ${LanguageController.instance.tr('off')}',
                                     style: GoogleFonts.mukta(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
@@ -478,7 +479,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      'Save ₹${_formatInr(save)}',
+                                      '${LanguageController.instance.tr('save_rs')} ₹${_formatInr(save)}',
                                       style: GoogleFonts.mukta(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
@@ -518,7 +519,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                 ),
               ),
               child: Text(
-                "Show all ${matches.length} results for '$query'",
+                "${LanguageController.instance.tr('show_all')} ${matches.length} ${LanguageController.instance.tr('results_for')} '$query'",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.mukta(
@@ -555,7 +556,10 @@ class _MainNavHeaderState extends State<MainNavHeader> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, _) {
+        return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -1084,6 +1088,8 @@ class _MainNavHeaderState extends State<MainNavHeader> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 

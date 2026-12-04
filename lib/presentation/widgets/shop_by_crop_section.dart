@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
@@ -220,27 +221,35 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
           // Main Title: Find the Right Products for Your Crop (with green underline & leaves)
           _staggeredReveal(
             index: 0,
-            child: Wrap(
+            child: Builder(
+              builder: (context) {
+                final title = LanguageController.instance.tr('find_right_products');
+                final words = title.trim().split(RegExp(r'\s+'));
+                final splitIdx = words.length > 2 ? words.length - 2 : (words.length > 1 ? words.length - 1 : 0);
+                final firstPart = splitIdx > 0 ? '${words.sublist(0, splitIdx).join(' ')} ' : '';
+                final lastPart = words.sublist(splitIdx).join(' ');
+                return Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  'Find the Right Products for ',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.mukta(
-                    fontSize: widget.isMobile ? 22 : 34,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF111827),
-                    height: 1.15,
+                if (firstPart.isNotEmpty)
+                  Text(
+                    firstPart,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.mukta(
+                      fontSize: widget.isMobile ? 22 : 34,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF111827),
+                      height: 1.15,
+                    ),
                   ),
-                ),
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
-                        'Your Crop',
+                        lastPart,
                         style: GoogleFonts.mukta(
                           fontSize: widget.isMobile ? 22 : 34,
                           fontWeight: FontWeight.w800,
@@ -272,6 +281,8 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                   ],
                 ),
               ],
+            );
+              },
             ),
           ),
           const SizedBox(height: 6),
@@ -280,7 +291,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
           _staggeredReveal(
             index: 0,
             child: Text(
-              'Explore crop-care products for the crops you grow.',
+              LanguageController.instance.tr('explore_crop_care_crops'),
               textAlign: TextAlign.center,
               style: GoogleFonts.mukta(
                 fontSize: widget.isMobile ? 13 : 14,
@@ -627,7 +638,7 @@ class _AnimatedCropCircleCardState extends State<_AnimatedCropCircleCard> {
                           constraints: BoxConstraints(
                             maxWidth: widget.circleSize - 16,
                           ),
-                          child: Text(
+                          child: TrText(
                             widget.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

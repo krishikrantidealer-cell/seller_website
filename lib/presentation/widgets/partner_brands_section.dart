@@ -489,7 +489,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
-                                        '${brands.length} Verified Agri Brands',
+                                        '${brands.length} ${LanguageController.instance.tr('verified_agri_brands')}',
                                         style: GoogleFonts.mukta(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w700,
@@ -502,27 +502,39 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                             ],
                           ),
                           SizedBox(height: widget.isMobile ? 2 : 6),
-                          RichText(
-                            text: TextSpan(
-                              style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 22 : 34,
-                                fontWeight: FontWeight.w800,
-                                height: 1.12,
-                                color: const Color(0xFF111827),
-                              ),
-                              children: const [
-                                TextSpan(text: 'Shop by '),
-                                TextSpan(
-                                  text: 'Brands',
-                                  style: TextStyle(color: _brandRed),
+                          Builder(
+                            builder: (context) {
+                              final words = LanguageController.instance
+                                  .tr('shop_by_brands')
+                                  .trim()
+                                  .split(RegExp(r'\s+'));
+                              final firstPart = words.length > 1
+                                  ? '${words.sublist(0, words.length - 1).join(' ')} '
+                                  : '';
+                              final lastWord = words.isNotEmpty ? words.last : '';
+                              return RichText(
+                                text: TextSpan(
+                                  style: GoogleFonts.mukta(
+                                    fontSize: widget.isMobile ? 22 : 34,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.12,
+                                    color: const Color(0xFF111827),
+                                  ),
+                                  children: [
+                                    if (firstPart.isNotEmpty) TextSpan(text: firstPart),
+                                    TextSpan(
+                                      text: lastWord,
+                                      style: const TextStyle(color: _brandRed),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                           if (!widget.isMobile) ...[
                             const SizedBox(height: 4),
                             Text(
-                              'Discover crop-care brands. Find genuine products for your farm.',
+                              LanguageController.instance.tr('discover_crop_brands'),
                               style: GoogleFonts.mukta(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,

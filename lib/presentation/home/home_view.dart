@@ -1543,10 +1543,12 @@ class _HomeViewState extends State<HomeView> {
       iconUrl: category.iconUrl,
       iconEmoji: category.icon,
     );
+    final l = LanguageController.instance;
+    final prodWord = productCount == 1 ? l.tr('product_upper') : l.tr('products_upper');
     return _buildTwoToneSectionHeading(
       eyebrow: category.groups.isNotEmpty
-          ? '$productCount PRODUCTS • ${category.groups.length} SUBCATEGORIES'
-          : '$productCount PRODUCTS',
+          ? '$productCount $prodWord • ${category.groups.length} ${l.tr('subcategories_upper')}'
+          : '$productCount $prodWord',
       title: category.name,
       isMobile: isMobile,
       leadingIcon: hasIcon

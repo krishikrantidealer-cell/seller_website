@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
@@ -171,31 +172,41 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: widget.isMobile
-                                    ? 'Protect Crops from '
-                                    : 'Protect Your Crops\nfrom ',
-                                style: GoogleFonts.mukta(
-                                  fontSize: widget.isMobile ? 17.5 : 30,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF111827),
-                                  height: 1.15,
-                                ),
+                        Builder(
+                          builder: (context) {
+                            final words = LanguageController.instance
+                                .tr('protect_crops_problems')
+                                .trim()
+                                .split(RegExp(r'\s+'));
+                            final splitIdx = words.length > 2 ? words.length - 2 : (words.length > 1 ? words.length - 1 : 0);
+                            final firstPart = splitIdx > 0 ? '${words.sublist(0, splitIdx).join(' ')} ' : '';
+                            final lastPart = words.sublist(splitIdx).join(' ');
+                            return RichText(
+                              text: TextSpan(
+                                children: [
+                                  if (firstPart.isNotEmpty)
+                                    TextSpan(
+                                      text: firstPart,
+                                      style: GoogleFonts.mukta(
+                                        fontSize: widget.isMobile ? 17.5 : 30,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF111827),
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                  TextSpan(
+                                    text: lastPart,
+                                    style: GoogleFonts.mukta(
+                                      fontSize: widget.isMobile ? 17.5 : 30,
+                                      fontWeight: FontWeight.w800,
+                                      color: _brandRed,
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              TextSpan(
-                                text: 'Common Problems',
-                                style: GoogleFonts.mukta(
-                                  fontSize: widget.isMobile ? 17.5 : 30,
-                                  fontWeight: FontWeight.w800,
-                                  color: _brandRed,
-                                  height: 1.15,
-                                ),
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -330,28 +341,13 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                 children: [
                   SizedBox(
                     width: widget.isMobile ? 200 : 265,
-                    child: RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "Not sure what's\n",
-                            style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 20 : 26,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF111827),
-                              height: 1.12,
-                            ),
-                          ),
-                          TextSpan(
-                            text: 'affecting your crop?',
-                            style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 20 : 26,
-                              fontWeight: FontWeight.w800,
-                              color: _brandRed,
-                              height: 1.12,
-                            ),
-                          ),
-                        ],
+                    child: Text(
+                      LanguageController.instance.tr('not_sure_affecting'),
+                      style: GoogleFonts.mukta(
+                        fontSize: widget.isMobile ? 20 : 26,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF111827),
+                        height: 1.12,
                       ),
                     ),
                   ),
@@ -382,7 +378,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                       SizedBox(
                         width: 205,
                         child: Text(
-                          'Get expert guidance from our agri experts.',
+                          LanguageController.instance.tr('get_expert_guidance'),
                           style: GoogleFonts.mukta(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
@@ -395,16 +391,16 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                   ),
                   if (!widget.isMobile) ...[
                     const SizedBox(height: 18),
-                    _buildExpertBullet(Icons.eco_outlined, 'Crop Problem Guidance'),
+                    _buildExpertBullet(Icons.eco_outlined, LanguageController.instance.tr('crop_problem_guidance')),
                     const SizedBox(height: 10),
                     _buildExpertBullet(
                       Icons.inventory_2_outlined,
-                      'Product Selection Help',
+                      LanguageController.instance.tr('product_selection_help'),
                     ),
                     const SizedBox(height: 10),
                     _buildExpertBullet(
                       Icons.science_outlined,
-                      'Usage & Application Support',
+                      LanguageController.instance.tr('usage_application_support'),
                     ),
                   ],
                   const Spacer(),
@@ -661,7 +657,7 @@ class _DiseaseProblemCardState extends State<_DiseaseProblemCard> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: TrText(
                       widget.sub.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

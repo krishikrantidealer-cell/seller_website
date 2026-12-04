@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
@@ -261,7 +262,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Search Results for "$_query"',
+                                              '${LanguageController.instance.tr('search_results_for')} "$_query"',
                                               style: GoogleFonts.mukta(
                                                 fontSize: isMobile ? 20 : 26,
                                                 fontWeight: FontWeight.w800,
@@ -270,7 +271,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                               ),
                                             ),
                                             Text(
-                                              '${results.length} product${results.length == 1 ? '' : 's'} found',
+                                              '${results.length} ${LanguageController.instance.tr('products_found')}',
                                               style: GoogleFonts.mukta(
                                                 fontSize: 13.5,
                                                 fontWeight: FontWeight.w600,
@@ -304,14 +305,13 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                                   color:
                                                       const Color(0xFF111827),
                                                 ),
-                                                items: const [
+                                                items: [
                                                   DropdownMenuItem(
                                                     value: _SearchSortMode
                                                         .relevance,
-                                                    child:
-                                                        Text('Sort: Relevance'),
+                                                    child: Text(LanguageController.instance.tr('sort_relevance')),
                                                   ),
-                                                  DropdownMenuItem(
+                                                  const DropdownMenuItem(
                                                     value: _SearchSortMode
                                                         .priceLowToHigh,
                                                     child: Text(

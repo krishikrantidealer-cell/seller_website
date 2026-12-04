@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
@@ -167,22 +168,35 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                               ],
                             ),
                             SizedBox(height: widget.isMobile ? 2 : 4),
-                            RichText(
-                              text: TextSpan(
-                                style: GoogleFonts.mukta(
-                                  fontSize: widget.isMobile ? 20 : 34,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.12,
-                                  color: const Color(0xFF111827),
-                                ),
-                                children: const [
-                                  TextSpan(text: 'Identify the Pest. '),
-                                  TextSpan(
-                                    text: 'Protect Your Crops.',
-                                    style: TextStyle(color: _brandRed),
+                            Builder(
+                              builder: (context) {
+                                final words = LanguageController.instance
+                                    .tr('spot_the_pest')
+                                    .trim()
+                                    .split(RegExp(r'\s+'));
+                                final splitIdx = (words.length / 2).ceil();
+                                final firstPart = words.length > 1
+                                    ? '${words.sublist(0, splitIdx).join(' ')} '
+                                    : '';
+                                final lastPart = words.sublist(splitIdx).join(' ');
+                                return RichText(
+                                  text: TextSpan(
+                                    style: GoogleFonts.mukta(
+                                      fontSize: widget.isMobile ? 20 : 34,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.12,
+                                      color: const Color(0xFF111827),
+                                    ),
+                                    children: [
+                                      if (firstPart.isNotEmpty) TextSpan(text: firstPart),
+                                      TextSpan(
+                                        text: lastPart,
+                                        style: const TextStyle(color: _brandRed),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -590,7 +604,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'NOW VIEWING',
+                LanguageController.instance.tr('now_viewing'),
                 style: GoogleFonts.mukta(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
@@ -609,7 +623,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
             ],
           ),
           const SizedBox(height: 2),
-          Text(
+          TrText(
             activePest.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -620,7 +634,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
               height: 1.15,
             ),
           ),
-          Text(
+          TrText(
             _subtitleFor(activePest),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -640,7 +654,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'View Pest Details',
+                  LanguageController.instance.tr('view_pest_details'),
                   style: GoogleFonts.mukta(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
@@ -788,7 +802,7 @@ class _PestWaveCardState extends State<_PestWaveCard> {
                     ),
                     SizedBox(width: widget.isCompact ? 6 : 9),
                     Expanded(
-                      child: Text(
+                      child: TrText(
                         widget.sub.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

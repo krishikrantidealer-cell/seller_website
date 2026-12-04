@@ -102,7 +102,7 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'EXCLUSIVE B1G1 OFFERS',
+                              LanguageController.instance.tr('exclusive_b1g1_offers'),
                               style: GoogleFonts.mukta(
                                 fontSize: widget.isMobile ? 10 : 11.5,
                                 fontWeight: FontWeight.w800,
@@ -119,22 +119,33 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                           ],
                         ),
                         const SizedBox(height: 3),
-                        RichText(
-                          text: TextSpan(
-                            style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 21 : 30,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF111827),
-                              height: 1.15,
-                            ),
-                            children: const [
-                              TextSpan(text: 'Buy 1. Get 1. '),
-                              TextSpan(
-                                text: 'On Us.',
-                                style: TextStyle(color: _brandRed),
+                        Builder(
+                          builder: (context) {
+                            final words = LanguageController.instance
+                                .tr('buy_1_get_1_on_us')
+                                .trim()
+                                .split(RegExp(r'\s+'));
+                            final splitIdx = words.length > 2 ? words.length - 2 : (words.length > 1 ? words.length - 1 : 0);
+                            final firstPart = splitIdx > 0 ? '${words.sublist(0, splitIdx).join(' ')} ' : '';
+                            final lastPart = words.sublist(splitIdx).join(' ');
+                            return RichText(
+                              text: TextSpan(
+                                style: GoogleFonts.mukta(
+                                  fontSize: widget.isMobile ? 21 : 30,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF111827),
+                                  height: 1.15,
+                                ),
+                                children: [
+                                  if (firstPart.isNotEmpty) TextSpan(text: firstPart),
+                                  TextSpan(
+                                    text: lastPart,
+                                    style: const TextStyle(color: _brandRed),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -347,7 +358,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '2 Packs Included',
+                          LanguageController.instance.tr('two_packs_included'),
                           style: GoogleFonts.mukta(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
@@ -382,7 +393,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                 const SizedBox(width: 5),
                 Flexible(
                   child: Text(
-                    'MRP ₹${widget.formatInr(mrp)}',
+                    '${LanguageController.instance.tr('mrp_label')} ₹${widget.formatInr(mrp)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.mukta(
@@ -406,7 +417,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'You save ₹${widget.formatInr(savings)}',
+                '${LanguageController.instance.tr('you_save')} ₹${widget.formatInr(savings)}',
                 style: GoogleFonts.mukta(
                   fontSize: widget.isMobile ? 9.5 : 10.5,
                   fontWeight: FontWeight.w800,
@@ -429,7 +440,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Get B1G1 Deal',
+                        LanguageController.instance.tr('get_b1g1_deal'),
                         style: GoogleFonts.mukta(
                           fontSize: widget.isMobile ? 11.5 : 12.5,
                           fontWeight: FontWeight.w700,

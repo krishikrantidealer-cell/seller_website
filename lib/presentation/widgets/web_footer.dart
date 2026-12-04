@@ -21,7 +21,10 @@ class WebFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, _) {
+        final screenWidth = MediaQuery.sizeOf(context).width;
     final isMobile = screenWidth < 600;
 
     return Container(
@@ -121,6 +124,8 @@ class WebFooter extends StatelessWidget {
           ),
         ),
       ),
+    );
+      },
     );
   }
 
@@ -273,7 +278,7 @@ class WebFooter extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'Everything your crops need, in one place.',
+            LanguageController.instance.tr('everything_crops_need'),
             style: GoogleFonts.mukta(
               color: Colors.white,
               fontSize: 19,
@@ -292,7 +297,7 @@ class WebFooter extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'FOLLOW US',
+            LanguageController.instance.tr('follow_us'),
             style: GoogleFonts.mukta(
               color: const Color(0xFF9CA3AF),
               fontSize: 10.5,
@@ -311,7 +316,7 @@ class WebFooter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!hideTitle) _columnTitle('SHOP'),
+        if (!hideTitle) _columnTitle(LanguageController.instance.tr('shop_heading')),
         _footerLink(
           'Shop All Products',
           onTap: () {
@@ -397,9 +402,9 @@ class WebFooter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!hideTitle) _columnTitle('CUSTOMER SUPPORT'),
+        if (!hideTitle) _columnTitle(LanguageController.instance.tr('customer_support_heading')),
         _footerLink(
-          'My Saved Wishlist',
+          LanguageController.instance.tr('my_saved_wishlist'),
           onTap: () {
             Navigator.push(
               context,
@@ -437,7 +442,7 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Contact Support',
+          LanguageController.instance.tr('contact_support'),
           onTap: () async {
             final clean =
                 AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');
@@ -455,7 +460,7 @@ class WebFooter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!hideTitle) _columnTitle('COMPANY'),
+        if (!hideTitle) _columnTitle(LanguageController.instance.tr('company_heading')),
         _footerLink(
           'About Us',
           onTap: () => _showPolicyDialog(
@@ -497,12 +502,12 @@ class WebFooter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _columnTitle('GET IN TOUCH'),
+          _columnTitle(LanguageController.instance.tr('get_in_touch')),
           _contactTile(
             iconBg: const Color(0xFF3A1F23),
             icon: const Icon(Icons.call_outlined,
                 color: Color(0xFFF87171), size: 15),
-            label: 'Call',
+            label: LanguageController.instance.tr('call_label'),
             value: AppConstants.helplineNumber,
             onTap: () async {
               final clean = AppConstants.helplineNumber
@@ -519,7 +524,7 @@ class WebFooter extends StatelessWidget {
               size: Size(15, 15),
               painter: WhatsAppIconPainter(color: Color(0xFF4ADE80)),
             ),
-            label: 'WhatsApp',
+            label: LanguageController.instance.tr('whatsapp'),
             value: AppConstants.helplineNumber,
             onTap: () async {
               final clean = AppConstants.helplineNumber

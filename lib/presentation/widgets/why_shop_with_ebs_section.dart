@@ -48,7 +48,10 @@ class WhyShopWithEbsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, _) {
+        return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final isMobile = width < 680;
@@ -115,6 +118,8 @@ class WhyShopWithEbsSection extends StatelessWidget {
             ),
           ),
         );
+      },
+    );
       },
     );
   }

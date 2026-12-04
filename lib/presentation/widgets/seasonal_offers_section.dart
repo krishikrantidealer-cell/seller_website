@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
@@ -68,7 +69,7 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'IN-SEASON PICKS',
+                              LanguageController.instance.tr('in_season_picks'),
                               style: GoogleFonts.mukta(
                                 fontSize: widget.isMobile ? 10 : 11.5,
                                 fontWeight: FontWeight.w800,
@@ -85,25 +86,37 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                           ],
                         ),
                         const SizedBox(height: 3),
-                        RichText(
-                          text: TextSpan(
-                            style: GoogleFonts.mukta(
-                              fontSize: widget.isMobile ? 21 : 30,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF111827),
-                              height: 1.15,
-                            ),
-                            children: const [
-                              TextSpan(text: 'Seasonal '),
-                              TextSpan(
-                                text: 'Offers',
-                                style: TextStyle(color: _brandRed),
+                        Builder(
+                          builder: (context) {
+                            final words = LanguageController.instance
+                                .tr('seasonal_offers')
+                                .trim()
+                                .split(RegExp(r'\s+'));
+                            final firstPart = words.length > 1
+                                ? '${words.sublist(0, words.length - 1).join(' ')} '
+                                : '';
+                            final lastWord = words.isNotEmpty ? words.last : '';
+                            return RichText(
+                              text: TextSpan(
+                                style: GoogleFonts.mukta(
+                                  fontSize: widget.isMobile ? 21 : 30,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF111827),
+                                  height: 1.15,
+                                ),
+                                children: [
+                                  if (firstPart.isNotEmpty) TextSpan(text: firstPart),
+                                  TextSpan(
+                                    text: lastWord,
+                                    style: const TextStyle(color: _brandRed),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        TrText(
                           subtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -345,7 +358,7 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Explore Seasonal Deals',
+                        LanguageController.instance.tr('explore_seasonal_deals'),
                         style: GoogleFonts.mukta(
                           fontSize: widget.isMobile ? 12 : 13.5,
                           fontWeight: FontWeight.w700,
