@@ -7,6 +7,7 @@ import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../category/category_detail_view.dart';
+import '../legal/policy_page_view.dart';
 import '../wishlist/wishlist_view.dart';
 import '../orders/my_orders_view.dart';
 import '../sell_with_us/sell_with_us_view.dart';
@@ -149,34 +150,46 @@ class WebFooter extends StatelessWidget {
             children: [
               _footerLink(
                 LanguageController.instance.tr('privacy_policy'),
-                onTap: () => _showPolicyDialog(
+                onTap: () => Navigator.push(
                   context,
-                  LanguageController.instance.tr('privacy_policy'),
-                  'At ${AppConstants.appName}, we prioritize customer confidentiality. We only collect essential contact, shipping, and order details necessary to fulfill agricultural product deliveries. Your personal information is never sold or shared with unauthorized third parties. All online payments are encrypted through PCI-DSS compliant secure gateways.',
+                  MaterialPageRoute(
+                    builder: (_) => const PolicyPageView(
+                      policyType: PolicyType.privacyPolicy,
+                    ),
+                  ),
                 ),
               ),
               _footerLink(
                 LanguageController.instance.tr('terms_of_service'),
-                onTap: () => _showPolicyDialog(
+                onTap: () => Navigator.push(
                   context,
-                  LanguageController.instance.tr('terms_of_service'),
-                  'All agricultural inputs, seeds, bio-fertilizers, and crop protection products listed on ${AppConstants.appName} are 100% genuine and verified. Recommendations, dosages, and application methods provided on this site are for general guidance; farmers are advised to adhere to product packaging instructions according to local soil and crop conditions.',
+                  MaterialPageRoute(
+                    builder: (_) => const PolicyPageView(
+                      policyType: PolicyType.termsAndConditions,
+                    ),
+                  ),
                 ),
               ),
               _footerLink(
-                LanguageController.instance.tr('refund_policy'),
-                onTap: () => _showPolicyDialog(
+                'Return & Exchange Policy',
+                onTap: () => Navigator.push(
                   context,
-                  LanguageController.instance.tr('refund_policy'),
-                  'We ensure complete peace of mind with our 7-day Easy Replacement & Refund guarantee for damaged, leaked, or incorrect shipments. Orders can be cancelled prior to warehouse dispatch through My Orders or by contacting our Farmer Support Helpline at ${AppConstants.helplineNumber}.',
+                  MaterialPageRoute(
+                    builder: (_) => const PolicyPageView(
+                      policyType: PolicyType.returnAndExchangePolicy,
+                    ),
+                  ),
                 ),
               ),
               _footerLink(
                 LanguageController.instance.tr('shipping_policy'),
-                onTap: () => _showPolicyDialog(
+                onTap: () => Navigator.push(
                   context,
-                  LanguageController.instance.tr('shipping_policy'),
-                  'Orders placed on ${AppConstants.appName} are dispatched from verified agricultural warehouses across India. Most orders ship within 24–48 business hours with live tracking available in My Orders.',
+                  MaterialPageRoute(
+                    builder: (_) => const PolicyPageView(
+                      policyType: PolicyType.shippingPolicy,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -423,11 +436,14 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          LanguageController.instance.tr('returns_refunds'),
-          onTap: () => _showPolicyDialog(
+          'Return & Exchange Policy',
+          onTap: () => Navigator.push(
             context,
-            LanguageController.instance.tr('returns_refunds'),
-            'We offer a 7-day Easy Replacement & Refund guarantee for damaged, leaked, or incorrect shipments. Contact our support helpline at ${AppConstants.helplineNumber}.',
+            MaterialPageRoute(
+              builder: (_) => const PolicyPageView(
+                policyType: PolicyType.returnAndExchangePolicy,
+              ),
+            ),
           ),
         ),
         _footerLink(

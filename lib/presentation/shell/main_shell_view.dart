@@ -6,6 +6,7 @@ import '../be_a_partner/be_a_partner_view.dart';
 import '../cart/cart_view.dart';
 import '../category/category_detail_view.dart';
 import '../home/home_view.dart';
+import '../legal/policy_page_view.dart';
 import '../orders/my_orders_view.dart';
 import '../product_detail/product_detail_view.dart';
 import '../profile/farmer_profile_view.dart';
@@ -197,6 +198,46 @@ class _MainShellViewState extends State<MainShellView> {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const BeAPartnerView()),
+      );
+      return;
+    }
+
+    if (initialPath == '/privacy-policy' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const PolicyPageView(policyType: PolicyType.privacyPolicy),
+        ),
+      );
+      return;
+    }
+
+    if (initialPath == '/terms-and-conditions' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const PolicyPageView(policyType: PolicyType.termsAndConditions),
+        ),
+      );
+      return;
+    }
+
+    if (initialPath == '/shipping-policy' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const PolicyPageView(policyType: PolicyType.shippingPolicy),
+        ),
+      );
+      return;
+    }
+
+    if (initialPath == '/return-and-exchange-policy' && mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const PolicyPageView(policyType: PolicyType.returnAndExchangePolicy),
+        ),
       );
       return;
     }
