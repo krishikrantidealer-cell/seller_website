@@ -11,6 +11,7 @@ import '../../data/models/order_models.dart';
 import '../../data/models/wishlist_state.dart';
 import '../orders/my_orders_view.dart';
 import '../shell/main_shell_view.dart';
+import '../technical/technical_search_view.dart';
 import '../wishlist/wishlist_view.dart';
 import '../widgets/auth_modal.dart';
 import '../widgets/cart_drawer.dart';
@@ -274,7 +275,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
 
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: const Color(0xFFF6F8F7),
+          backgroundColor: const Color(0xFFFBF9F5),
           endDrawer: const QuickCartDrawer(),
           body: Column(
             children: [
@@ -322,6 +323,8 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                                       _buildMobileHeroCard(context, user),
                                       const SizedBox(height: 12),
                                       _buildMobileQuickActions(context),
+                                      const SizedBox(height: 12),
+                                      _buildLanguageSwitcherCard(isMobile: true),
                                       const SizedBox(height: 12),
                                       if (_isEditing)
                                         _buildProfileFormCard(user, isMobile)
@@ -633,39 +636,69 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       width: double.infinity,
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+        border: Border(bottom: BorderSide(color: Color(0xFFEBE5DC))),
       ),
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 52,
+          height: 54,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                if (!widget.embeddedInShell)
+                if (!widget.embeddedInShell) ...[
                   IconButton(
                     onPressed: () => Navigator.maybePop(context),
                     icon: const Icon(Icons.arrow_back_rounded, size: 22, color: AppColors.textPrimary),
                   ),
+                  const SizedBox(width: 4),
+                ],
+                Container(
+                  width: 4,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFC81E1E),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: TrText(
                     'My Account & Address',
                     style: GoogleFonts.mukta(
-                      fontSize: 17,
+                      fontSize: 17.5,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: const Color(0xFF111827),
                     ),
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: () {
+                InkWell(
+                  onTap: () {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView()));
                   },
-                  icon: const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.primaryGreen),
-                  label: Text(
-                    LanguageController.instance.tr('my_orders'),
-                    style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primaryGreen),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF2F2),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFFECACA)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.local_shipping_outlined, size: 14, color: Color(0xFFC81E1E)),
+                        const SizedBox(width: 5),
+                        Text(
+                          LanguageController.instance.tr('my_orders'),
+                          style: GoogleFonts.mukta(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFFC81E1E),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -976,91 +1009,280 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
     );
   }
 
-  Widget _buildMobileHeroCard(BuildContext context, UserModel? user) {
-    final displayName = (user?.name != null && user!.name!.trim().isNotEmpty)
-        ? user.name!.trim()
-        : 'Account';
-    final displayPhone = user?.formattedPhone ?? '';
-    final initial = user?.avatarInitial ?? 'A';
+  Widget _buildLanguageSwitcherCard({bool isMobile = false}) {
+    final langCtrl = LanguageController.instance;
+    final current = langCtrl.current;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isMobile ? 14 : 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFEBE5DC)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x181B5E20),
-            blurRadius: 12,
-            offset: Offset(0, 4),
+            color: Color(0x06000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 50,
-            height: 50,
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
+              color: const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(10),
             ),
-            alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: GoogleFonts.mukta(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white),
-            ),
+            child: const Icon(Icons.translate_rounded, size: 18, color: Color(0xFFC81E1E)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.mukta(fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white),
-                ),
-                if (displayPhone.isNotEmpty)
-                  Text(
-                    displayPhone,
-                    style: GoogleFonts.mukta(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w600),
+                  langCtrl.tr('choose_language'),
+                  style: GoogleFonts.mukta(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF111827),
+                    height: 1.15,
                   ),
+                ),
+                Text(
+                  current.nativeName,
+                  style: GoogleFonts.mukta(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF6B7280),
+                  ),
+                ),
               ],
             ),
           ),
-          InkWell(
-            onTap: () async {
-              final confirmed = await showSignOutConfirmationDialog(context);
-              if (confirmed == true && context.mounted) {
-                AuthController.instance.logout();
-                if (!widget.embeddedInShell) {
-                  Navigator.pop(context);
-                }
-              }
-            },
-            borderRadius: BorderRadius.circular(10),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F2EC),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: const Color(0xFFE5DFD5)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: LanguageController.supportedLanguages.map((lang) {
+                final selected = lang.code == current.code;
+                return InkWell(
+                  onTap: () => langCtrl.setLanguage(lang),
+                  borderRadius: BorderRadius.circular(999),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0xFFC81E1E) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      lang.nativeName,
+                      style: GoogleFonts.mukta(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: selected ? Colors.white : const Color(0xFF374151),
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileHeroCard(BuildContext context, UserModel? user) {
+    final displayName = (user?.name != null && user!.name!.trim().isNotEmpty)
+        ? user.name!.trim()
+        : LanguageController.instance.tr('account');
+    final displayPhone = user?.formattedPhone ?? '';
+    final initial = user?.avatarInitial ?? 'A';
+    final cityState = [
+      if (user?.district != null && user!.district!.trim().isNotEmpty) user.district!.trim(),
+      if (user?.state != null && user!.state!.trim().isNotEmpty) user.state!.trim(),
+    ].join(', ');
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFC81E1E), Color(0xFF881313)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x28C81E1E),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -28,
+            top: -28,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              width: 110,
+              height: 110,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.logout_rounded, size: 15, color: Colors.white),
-                  const SizedBox(width: 5),
-                  TrText('Sign Out', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+            ),
+          ),
+          Positioned(
+            right: 28,
+            bottom: -36,
+            child: Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFFDE68A).withValues(alpha: 0.85),
+                          width: 2,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        initial,
+                        style: GoogleFonts.mukta(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.mukta(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.verified_rounded, size: 15, color: Color(0xFFFDE68A)),
+                            ],
+                          ),
+                          if (displayPhone.isNotEmpty)
+                            Text(
+                              displayPhone,
+                              style: GoogleFonts.mukta(
+                                fontSize: 12.5,
+                                color: Colors.white.withValues(alpha: 0.92),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () async {
+                        final confirmed = await showSignOutConfirmationDialog(context);
+                        if (confirmed == true && context.mounted) {
+                          AuthController.instance.logout();
+                          if (!widget.embeddedInShell) {
+                            Navigator.pop(context);
+                          }
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.logout_rounded, size: 14, color: Colors.white),
+                            const SizedBox(width: 5),
+                            TrText(
+                              'Sign Out',
+                              style: GoogleFonts.mukta(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (cityState.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.location_on_outlined, size: 13, color: Color(0xFFFDE68A)),
+                        const SizedBox(width: 4),
+                        Text(
+                          cityState,
+                          style: GoogleFonts.mukta(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ],
@@ -1077,22 +1299,33 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         Expanded(
           child: _mobileActionTile(
             icon: Icons.local_shipping_outlined,
-            iconColor: const Color(0xFF2563EB),
-            iconBg: const Color(0xFFEFF6FF),
-            title: 'My Orders',
-            subtitle: orderCount > 0 ? '$orderCount ${orderCount == 1 ? 'order' : 'orders'}' : 'Track orders',
+            iconColor: const Color(0xFFC81E1E),
+            iconBg: const Color(0xFFFEF2F2),
+            title: LanguageController.instance.tr('my_orders'),
+            subtitle: orderCount > 0 ? '$orderCount' : 'Track',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView())),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
           child: _mobileActionTile(
             icon: Icons.favorite_outline_rounded,
             iconColor: const Color(0xFFDC2626),
-            iconBg: const Color(0xFFFEF2F2),
-            title: 'Wishlist',
-            subtitle: wishlistCount > 0 ? '$wishlistCount saved' : 'Saved items',
+            iconBg: const Color(0xFFFFF1F2),
+            title: LanguageController.instance.tr('wishlist'),
+            subtitle: wishlistCount > 0 ? '$wishlistCount' : 'Saved',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WishlistView())),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _mobileActionTile(
+            icon: Icons.science_outlined,
+            iconColor: AppColors.primaryDarkGreen,
+            iconBg: const Color(0xFFF0FDF4),
+            title: LanguageController.instance.tr('technical'),
+            subtitle: 'Search',
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TechnicalSearchView())),
           ),
         ),
       ],
@@ -1111,28 +1344,46 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: const Color(0xFFEBE5DC)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x06000000),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(10)),
-              child: Icon(icon, size: 18, color: iconColor),
+              child: Icon(icon, size: 19, color: iconColor),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TrText(title, style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                  TrText(subtitle, style: GoogleFonts.mukta(fontSize: 11, color: AppColors.textMuted)),
-                ],
+            const SizedBox(height: 6),
+            TrText(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.mukta(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF111827),
+                height: 1.15,
               ),
+            ),
+            TrText(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.mukta(fontSize: 10.5, color: const Color(0xFF6B7280)),
             ),
           ],
         ),
