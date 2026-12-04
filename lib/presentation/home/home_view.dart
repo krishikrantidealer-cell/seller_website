@@ -33,6 +33,7 @@ import '../widgets/shop_by_pest_section.dart';
 import '../widgets/bulk_deals_section.dart';
 import '../widgets/new_arrivals_section.dart';
 import '../widgets/seasonal_offers_section.dart';
+import '../widgets/why_shop_with_ebs_section.dart';
 import '../widgets/buy_one_get_one_section.dart';
 import '../widgets/partner_brands_section.dart';
 import '../widgets/shimmer_skeleton.dart';
@@ -1130,6 +1131,9 @@ class _HomeViewState extends State<HomeView> {
                 );
               },
             ),
+
+            // Why Shop With EBS section above footer
+            const WhyShopWithEbsSection(),
 
             // Integrated Footer with Trust Badges
             const WebFooter(),
