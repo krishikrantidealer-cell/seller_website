@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/india_location_helper.dart';
 import '../../core/utils/web_url_helper.dart';
@@ -265,6 +267,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         AuthController.instance,
         OrdersController.instance,
         WishlistController.instance,
+        LanguageController.instance,
       ]),
       builder: (context, _) {
         final user = AuthController.instance.currentUser;
@@ -394,7 +397,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   children: [
                     _sectionTitle(Icons.verified_user_outlined, 'Profile & Delivery Address'),
                     const SizedBox(height: 2),
-                    Text(
+                    TrText(
                       'Used automatically for fast checkout and order updates',
                       style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
                     ),
@@ -408,7 +411,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   setState(() => _isEditing = true);
                 },
                 icon: const Icon(Icons.edit_outlined, size: 15),
-                label: Text('Edit Profile', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                label: TrText('Edit Profile', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFF0FDF4),
                   foregroundColor: AppColors.primaryDarkGreen,
@@ -503,7 +506,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                     children: [
                       Row(
                         children: [
-                          Text(
+                          TrText(
                             'DEFAULT DELIVERY ADDRESS',
                             style: GoogleFonts.mukta(
                               fontSize: 10.5,
@@ -572,7 +575,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TrText(
                   label,
                   style: GoogleFonts.mukta(
                     fontSize: 10,
@@ -646,7 +649,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                     icon: const Icon(Icons.arrow_back_rounded, size: 22, color: AppColors.textPrimary),
                   ),
                 Expanded(
-                  child: Text(
+                  child: TrText(
                     'My Account & Address',
                     style: GoogleFonts.mukta(
                       fontSize: 17,
@@ -661,7 +664,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   },
                   icon: const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.primaryGreen),
                   label: Text(
-                    'My Orders',
+                    LanguageController.instance.tr('my_orders'),
                     style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primaryGreen),
                   ),
                 ),
@@ -704,7 +707,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                 children: [
                   const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryDarkGreen),
                   const SizedBox(width: 5),
-                  Text('Back', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen)),
+                  Text(LanguageController.instance.tr('back'), style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen)),
                 ],
               ),
             ),
@@ -1055,7 +1058,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                 children: [
                   const Icon(Icons.logout_rounded, size: 15, color: Colors.white),
                   const SizedBox(width: 5),
-                  Text('Sign Out', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                  TrText('Sign Out', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                 ],
               ),
             ),
@@ -1126,8 +1129,8 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                  Text(subtitle, style: GoogleFonts.mukta(fontSize: 11, color: AppColors.textMuted)),
+                  TrText(title, style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  TrText(subtitle, style: GoogleFonts.mukta(fontSize: 11, color: AppColors.textMuted)),
                 ],
               ),
             ),

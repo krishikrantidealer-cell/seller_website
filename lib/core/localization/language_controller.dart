@@ -24,11 +24,11 @@ class LanguageController extends ChangeNotifier {
   static const List<AppLanguage> supportedLanguages = [
     AppLanguage(code: 'en', shortCode: 'EN', name: 'English', nativeName: 'English'),
     AppLanguage(code: 'hi', shortCode: 'HI', name: 'Hindi', nativeName: 'हिन्दी'),
-    AppLanguage(code: 'mr', shortCode: 'MR', name: 'Marathi', nativeName: 'मराठी'),
-    AppLanguage(code: 'pa', shortCode: 'PA', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ'),
-    AppLanguage(code: 'gu', shortCode: 'GU', name: 'Gujarati', nativeName: 'ગુજરાતી'),
-    AppLanguage(code: 'te', shortCode: 'TE', name: 'Telugu', nativeName: 'తెలుగు'),
-    AppLanguage(code: 'ta', shortCode: 'TA', name: 'Tamil', nativeName: 'தமிழ்'),
+    // AppLanguage(code: 'mr', shortCode: 'MR', name: 'Marathi', nativeName: 'मराठी'),
+    // AppLanguage(code: 'pa', shortCode: 'PA', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ'),
+    // AppLanguage(code: 'gu', shortCode: 'GU', name: 'Gujarati', nativeName: 'ગુજરાતી'),
+    // AppLanguage(code: 'te', shortCode: 'TE', name: 'Telugu', nativeName: 'తెలుగు'),
+    // AppLanguage(code: 'ta', shortCode: 'TA', name: 'Tamil', nativeName: 'தமிழ்'),
   ];
 
   AppLanguage _current = supportedLanguages.first;

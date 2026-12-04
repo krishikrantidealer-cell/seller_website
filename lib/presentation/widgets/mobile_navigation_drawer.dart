@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
@@ -34,7 +36,10 @@ class MobileNavigationDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Drawer(
+    return AnimatedBuilder(
+      animation: LanguageController.instance,
+      builder: (context, _) {
+        return Drawer(
       backgroundColor: const Color(0xFFFDFBF7),
       child: SafeArea(
         top: false,
@@ -69,6 +74,8 @@ class MobileNavigationDrawer extends StatelessWidget {
         ),
       ),
     );
+      },
+    );
   }
 
   Widget _buildCategoriesList(BuildContext context, List<CategoryItem> categories) {
@@ -100,7 +107,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Be a Partner',
+                                    LanguageController.instance.tr('be_a_partner'),
                                     style: GoogleFonts.mukta(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
@@ -136,7 +143,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 const Icon(Icons.storefront_rounded, size: 18, color: Color(0xFF991B1B)),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(
+                                  child: TrText(
                                     'Sell with Us (Seller & Dealer Hub)',
                                     style: GoogleFonts.mukta(
                                       fontSize: 11.5,
@@ -160,7 +167,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
+                            TrText(
                               'CATEGORIES',
                               style: GoogleFonts.mukta(
                                 fontSize: 10.5,
@@ -175,7 +182,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 color: const Color(0xFFE2E8F0),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text(
+                              child: TrText(
                                 '${categories.length} Categories',
                                 style: GoogleFonts.mukta(
                                   fontSize: 9.5,
@@ -220,7 +227,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 color: selectedCategoryId == 'all' ? Colors.white : Color(0xFFC81E1E),
                               ),
                             ),
-                            title: Text(
+                            title: TrText(
                               'All Products',
                               style: GoogleFonts.mukta(
                                 fontWeight: selectedCategoryId == 'all' ? FontWeight.w700 : FontWeight.w600,
@@ -299,7 +306,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                                   : AppColors.textSecondary,
                                             )),
                                 ),
-                                title: Text(
+                                title: TrText(
                                   cat.name,
                                   style: GoogleFonts.mukta(
                                     fontWeight: isCatSelected ? FontWeight.w700 : FontWeight.w600,
@@ -631,7 +638,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    TrText(
                       'Direct Farmer Store • Authentic Inputs',
                       style: GoogleFonts.mukta(
                         fontSize: 10,
@@ -699,7 +706,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              TrText(
                                 'Namaste, $name',
                                 style: GoogleFonts.mukta(
                                   color: Colors.white,
@@ -708,7 +715,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              Text(
+                              TrText(
                                 'Verified Farmer • Tap for profile & orders',
                                 style: GoogleFonts.mukta(
                                   color: const Color(0xFFFECACA),
@@ -818,7 +825,7 @@ class MobileNavigationDrawer extends StatelessWidget {
           Expanded(
             child: _buildQuickActionItem(
               icon: Icons.local_shipping_outlined,
-              label: 'Orders',
+              label: LanguageController.instance.tr('my_orders'),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const MyOrdersView()));
@@ -832,7 +839,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                 final count = WishlistController.instance.totalCount;
                 return _buildQuickActionItem(
                   icon: Icons.favorite_border_rounded,
-                  label: 'Wishlist',
+                  label: LanguageController.instance.tr('wishlist'),
                   badgeCount: count,
                   onTap: () {
                     Navigator.pop(context);
@@ -845,7 +852,7 @@ class MobileNavigationDrawer extends StatelessWidget {
           Expanded(
             child: _buildQuickActionItem(
               icon: Icons.science_outlined,
-              label: 'Technical',
+              label: LanguageController.instance.tr('technical'),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const TechnicalSearchView()));
@@ -855,7 +862,7 @@ class MobileNavigationDrawer extends StatelessWidget {
           Expanded(
             child: _buildQuickActionItem(
               icon: Icons.person_outline_rounded,
-              label: 'Profile',
+              label: LanguageController.instance.tr('account'),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const FarmerProfileView()));

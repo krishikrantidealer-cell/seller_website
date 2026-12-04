@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/payment/fastrr_checkout_gateway.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
@@ -20,7 +22,10 @@ class CartView extends StatelessWidget {
     final isMobile = MediaQuery.sizeOf(context).width < 768;
 
     return AnimatedBuilder(
-      animation: CartController.instance,
+      animation: Listenable.merge([
+        CartController.instance,
+        LanguageController.instance,
+      ]),
       builder: (context, _) {
         final cart = CartController.instance;
 
@@ -50,7 +55,7 @@ class CartView extends StatelessWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(
+                TrText(
                   'My Cart',
                   style: GoogleFonts.mukta(
                     fontSize: 18,
@@ -68,7 +73,7 @@ class CartView extends StatelessWidget {
                     color: AppColors.lightGreen,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
+                  child: TrText(
                     '${cart.totalCount} items',
                     style: GoogleFonts.mukta(
                       fontSize: 11,
@@ -83,7 +88,7 @@ class CartView extends StatelessWidget {
               if (!cart.isEmpty)
                 TextButton(
                   onPressed: () => cart.clear(),
-                  child: Text(
+                  child: TrText(
                     'Clear',
                     style: GoogleFonts.mukta(
                       fontSize: 13,
@@ -156,7 +161,7 @@ class CartView extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: TrText(
                   cart.hasFreeShipping
                       ? 'Congratulations! You unlocked FREE Pan-India Shipping'
                       : 'Add ₹${cart.amountNeededForFreeShipping.toStringAsFixed(0)} more for FREE Delivery',
@@ -508,7 +513,7 @@ class CartView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            TrText(
               'Your Cart is Empty',
               style: GoogleFonts.mukta(
                 fontSize: 19,
@@ -517,7 +522,7 @@ class CartView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            TrText(
               'Explore our certified agricultural nutrition and bio-products to start shopping.',
               textAlign: TextAlign.center,
               style: GoogleFonts.mukta(
@@ -543,7 +548,7 @@ class CartView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: Text(
+              child: TrText(
                 'Explore Products',
                 style: GoogleFonts.mukta(fontWeight: FontWeight.w700),
               ),
@@ -601,7 +606,7 @@ class CartView extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: TrText(
                       'You are saving ₹${cart.totalSavings.toStringAsFixed(0)} on this order!',
                       style: GoogleFonts.mukta(
                         fontSize: 12,

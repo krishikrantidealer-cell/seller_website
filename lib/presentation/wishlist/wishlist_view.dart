@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
@@ -196,7 +198,7 @@ class _WishlistViewState extends State<WishlistView> {
                   const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryGreen),
                   const SizedBox(width: 4),
                   Text(
-                    'Back',
+                    LanguageController.instance.tr('back'),
                     style: GoogleFonts.mukta(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -213,14 +215,14 @@ class _WishlistViewState extends State<WishlistView> {
           InkWell(
             onTap: () => _goHome(context),
             child: Text(
-              'Home',
+              LanguageController.instance.tr('nav_home'),
               style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
             ),
           ),
           const SizedBox(width: 6),
           const Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.textMuted),
           const SizedBox(width: 6),
-          Text(
+          TrText(
             'My Wishlist',
             style: GoogleFonts.mukta(
               fontSize: 12,
@@ -259,7 +261,7 @@ class _WishlistViewState extends State<WishlistView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  TrText(
                     'My Wishlist',
                     style: GoogleFonts.mukta(
                       fontSize: isMobile ? 18 : 24,
@@ -268,7 +270,7 @@ class _WishlistViewState extends State<WishlistView> {
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
+                  TrText(
                     count == 1 ? '1 product saved' : '$count products saved',
                     style: GoogleFonts.mukta(
                       fontSize: 11.5,
@@ -287,7 +289,7 @@ class _WishlistViewState extends State<WishlistView> {
             ? OutlinedButton.icon(
                 onPressed: _confirmClearWishlist,
                 icon: const Icon(Icons.delete_outline_rounded, size: 14),
-                label: Text(
+                label: TrText(
                   isMobile ? 'Clear' : 'Clear Wishlist',
                   style: GoogleFonts.mukta(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
@@ -318,8 +320,15 @@ class _WishlistViewState extends State<WishlistView> {
       padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
       child: Center(
         child: Column(
@@ -339,7 +348,7 @@ class _WishlistViewState extends State<WishlistView> {
               ),
             ),
             const SizedBox(height: 20),
-            Text(
+            TrText(
               'Your Wishlist is Empty',
               style: GoogleFonts.mukta(
                 fontSize: 20,
@@ -350,8 +359,8 @@ class _WishlistViewState extends State<WishlistView> {
             const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
-              child: Text(
-                'Explore top-performing seeds, crop protection, fertilizers, and farm equipment. Tap the heart ❤️ icon on any product to save it here for fast access and reordering.',
+              child: TrText(
+                'Explore top-performing seeds, crop protection, fertilizers, and farm equipment. Tap the heart icon on any product to save it here for fast access and reordering.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
                   fontSize: 13,
@@ -364,7 +373,7 @@ class _WishlistViewState extends State<WishlistView> {
             ElevatedButton.icon(
               onPressed: () => _goHome(context),
               icon: const Icon(Icons.storefront_rounded, size: 18),
-              label: Text(
+              label: TrText(
                 'Explore Store',
                 style: GoogleFonts.mukta(fontWeight: FontWeight.w700, fontSize: 13.5),
               ),
