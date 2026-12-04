@@ -161,7 +161,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     InkWell(
-                      onTap: widget.onClearHistory,
+                      onTap: () => _confirmClearHistory(context),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
                         padding: EdgeInsets.symmetric(
@@ -287,5 +287,59 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmClearHistory(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: Text(
+          'Clear Browsing History?',
+          style: GoogleFonts.mukta(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF1C1917),
+          ),
+        ),
+        content: Text(
+          'Remove all recently viewed products from your browsing history?',
+          style: GoogleFonts.mukta(
+            fontSize: 14,
+            color: const Color(0xFF57534E),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.mukta(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF57534E),
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFC62828),
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(
+              'Clear',
+              style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      widget.onClearHistory();
+    }
   }
 }
