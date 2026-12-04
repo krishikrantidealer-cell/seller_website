@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/di/injection_container.dart';
 import 'core/localization/language_controller.dart';
 import 'core/theme/app_theme.dart';
@@ -65,6 +66,7 @@ class SellerWebsiteApp extends StatelessWidget {
               title: 'EBS Essential BioCrop Science | Agriculture E-Commerce',
               debugShowCheckedModeBanner: false,
               locale: Locale(LanguageController.instance.current.code),
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
               supportedLocales: LanguageController.supportedLanguages
                   .map((l) => Locale(l.code))
                   .toList(),

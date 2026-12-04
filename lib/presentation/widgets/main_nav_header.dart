@@ -849,7 +849,10 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                 ),
                                 decoration: InputDecoration(
                                   isCollapsed: true,
-                                  filled: false,
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  hoverColor: Colors.white,
+                                  focusColor: Colors.white,
                                   hintText:
                                       LanguageController.instance.tr('search_placeholder'),
                                   hintStyle: GoogleFonts.mukta(

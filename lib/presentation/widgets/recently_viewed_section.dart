@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import 'product_card.dart';
 import 'view_all_pill_button.dart';
@@ -119,7 +120,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                           Container(width: 16, height: 2, color: _brandRed),
                           const SizedBox(width: 8),
                           Text(
-                            'YOUR BROWSING',
+                            LanguageController.instance.tr('your_browsing'),
                             style: GoogleFonts.mukta(
                               color: _brandRed,
                               fontSize: 11,
@@ -130,29 +131,42 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Recently ',
-                              style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 22 : 28,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF111827),
-                                height: 1.15,
-                              ),
+                      Builder(
+                        builder: (context) {
+                          final words = LanguageController.instance
+                              .tr('recently_viewed')
+                              .trim()
+                              .split(RegExp(r'\s+'));
+                          final firstPart = words.length > 1
+                              ? '${words.sublist(0, words.length - 1).join(' ')} '
+                              : '';
+                          final lastWord = words.isNotEmpty ? words.last : '';
+                          return RichText(
+                            text: TextSpan(
+                              children: [
+                                if (firstPart.isNotEmpty)
+                                  TextSpan(
+                                    text: firstPart,
+                                    style: GoogleFonts.mukta(
+                                      fontSize: widget.isMobile ? 22 : 28,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF111827),
+                                      height: 1.15,
+                                    ),
+                                  ),
+                                TextSpan(
+                                  text: lastWord,
+                                  style: GoogleFonts.mukta(
+                                    fontSize: widget.isMobile ? 22 : 28,
+                                    fontWeight: FontWeight.w800,
+                                    color: _brandRed,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ],
                             ),
-                            TextSpan(
-                              text: 'Viewed',
-                              style: GoogleFonts.mukta(
-                                fontSize: widget.isMobile ? 22 : 28,
-                                fontWeight: FontWeight.w800,
-                                color: _brandRed,
-                                height: 1.15,
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -174,7 +188,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                           border: Border.all(color: const Color(0xFFD6D3D1)),
                         ),
                         child: Text(
-                          'Clear History',
+                          LanguageController.instance.tr('clear_history'),
                           style: GoogleFonts.mukta(
                             fontSize: widget.isMobile ? 11.5 : 12.5,
                             fontWeight: FontWeight.w700,
@@ -186,7 +200,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                     if (!widget.isMobile) ...[
                       const SizedBox(width: 12),
                       ViewAllPillButton(
-                        label: 'View All',
+                        label: LanguageController.instance.tr('view_all'),
                         compact: true,
                         onTap: widget.onViewAll,
                       ),
@@ -255,7 +269,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
               const SizedBox(height: 14),
               Center(
                 child: ViewAllPillButton(
-                  label: 'View All',
+                  label: LanguageController.instance.tr('view_all'),
                   isMobile: true,
                   onTap: widget.onViewAll,
                 ),

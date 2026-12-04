@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
 import 'view_all_pill_button.dart';
@@ -157,7 +158,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'SHOP BY DISEASES',
+                              LanguageController.instance.tr('shop_by_diseases'),
                               style: GoogleFonts.mukta(
                                 color: _brandRed,
                                 fontSize: 11.5,
@@ -202,7 +203,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                   if (!widget.isMobile) ...[
                     const SizedBox(width: 12),
                     ViewAllPillButton(
-                      label: 'View All Problems',
+                      label: LanguageController.instance.tr('view_all_problems'),
                       compact: true,
                       onTap: widget.onViewAllProblems,
                     ),
@@ -247,7 +248,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                         const SizedBox(height: 14),
                         Center(
                           child: ViewAllPillButton(
-                            label: 'View All',
+                            label: LanguageController.instance.tr('view_all'),
                             isMobile: true,
                             onTap: widget.onViewAllProblems,
                           ),

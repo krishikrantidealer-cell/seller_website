@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
 import 'product_card.dart';
@@ -133,7 +134,7 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                               Container(width: 16, height: 2, color: _brandRed),
                               const SizedBox(width: 8),
                               Text(
-                                'NEW ARRIVALS',
+                                LanguageController.instance.tr('new_arrivals_upper'),
                                 style: GoogleFonts.mukta(
                                   color: _brandRed,
                                   fontSize: 11,
@@ -144,35 +145,48 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: 'Fresh on the ',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: widget.isMobile ? 22 : 28,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF111827),
-                                    height: 1.15,
-                                  ),
+                          Builder(
+                            builder: (context) {
+                              final words = LanguageController.instance
+                                  .tr('fresh_on_shelf')
+                                  .trim()
+                                  .split(RegExp(r'\s+'));
+                              final firstPart = words.length > 1
+                                  ? '${words.sublist(0, words.length - 1).join(' ')} '
+                                  : '';
+                              final lastWord = words.isNotEmpty ? words.last : '';
+                              return RichText(
+                                text: TextSpan(
+                                  children: [
+                                    if (firstPart.isNotEmpty)
+                                      TextSpan(
+                                        text: firstPart,
+                                        style: GoogleFonts.mukta(
+                                          fontSize: widget.isMobile ? 22 : 28,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF111827),
+                                          height: 1.15,
+                                        ),
+                                      ),
+                                    TextSpan(
+                                      text: lastWord,
+                                      style: GoogleFonts.mukta(
+                                        fontSize: widget.isMobile ? 22 : 28,
+                                        fontWeight: FontWeight.w800,
+                                        color: _brandRed,
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                TextSpan(
-                                  text: 'shelf.',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: widget.isMobile ? 22 : 28,
-                                    fontWeight: FontWeight.w800,
-                                    color: _brandRed,
-                                    height: 1.15,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                         ],
                       ),
                       if (!widget.isMobile)
                         ViewAllPillButton(
-                          label: 'View All',
+                          label: LanguageController.instance.tr('view_all'),
                           compact: true,
                           onTap: widget.onViewAll,
                         ),
@@ -241,7 +255,7 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                     const SizedBox(height: 14),
                     Center(
                       child: ViewAllPillButton(
-                        label: 'View All',
+                        label: LanguageController.instance.tr('view_all'),
                         isMobile: true,
                         onTap: widget.onViewAll,
                       ),

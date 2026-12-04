@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
 import 'view_all_pill_button.dart';
@@ -118,7 +119,7 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                   if (!widget.isMobile) ...[
                     const SizedBox(width: 12),
                     ViewAllPillButton(
-                      label: 'View All Seasonal Offers',
+                      label: LanguageController.instance.tr('view_all_seasonal_offers'),
                       compact: true,
                       onTap: widget.onViewAllOffers,
                     ),
@@ -198,7 +199,7 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                 const SizedBox(height: 14),
                 Center(
                   child: ViewAllPillButton(
-                    label: 'View All',
+                    label: LanguageController.instance.tr('view_all'),
                     isMobile: true,
                     onTap: widget.onViewAllOffers,
                   ),

@@ -9,36 +9,35 @@ class WhyShopWithEbsSection extends StatelessWidget {
 
   static const Color _brandRed = Color(0xFFC62828);
 
-  static const _items = [
-    _WhyShopItem(
-      step: '01',
-      icon: Icons.verified_user_outlined,
-      title: 'Genuine Products',
-      description:
-          'Shop authentic EBS crop-care products with clear product and pack-size information.',
-    ),
-    _WhyShopItem(
-      step: '02',
-      icon: Icons.forum_outlined,
-      title: 'Expert Crop Guidance',
-      description:
-          'Get help understanding product details, pack sizes and application guidance.',
-    ),
-    _WhyShopItem(
-      step: '03',
-      icon: Icons.credit_card_outlined,
-      title: 'Secure Payments',
-      description:
-          'Convenient payment options with a secure checkout experience.',
-    ),
-    _WhyShopItem(
-      step: '04',
-      icon: Icons.local_shipping_outlined,
-      title: 'Pan-India Delivery',
-      description:
-          'Convenient delivery coverage with clear order and shipping updates.',
-    ),
-  ];
+  static List<_WhyShopItem> get _items {
+    final l = LanguageController.instance;
+    return [
+      _WhyShopItem(
+        step: '01',
+        icon: Icons.verified_user_outlined,
+        title: l.tr('genuine_products'),
+        description: l.tr('genuine_products_desc'),
+      ),
+      _WhyShopItem(
+        step: '02',
+        icon: Icons.forum_outlined,
+        title: l.tr('expert_crop_guidance'),
+        description: l.tr('expert_crop_guidance_desc'),
+      ),
+      _WhyShopItem(
+        step: '03',
+        icon: Icons.credit_card_outlined,
+        title: l.tr('secure_payments'),
+        description: l.tr('secure_payments_desc'),
+      ),
+      _WhyShopItem(
+        step: '04',
+        icon: Icons.local_shipping_outlined,
+        title: l.tr('pan_india_delivery'),
+        description: l.tr('pan_india_delivery_desc'),
+      ),
+    ];
+  }
 
   Future<void> _launchExternal(String url) async {
     final uri = Uri.parse(url);
@@ -121,34 +120,35 @@ class WhyShopWithEbsSection extends StatelessWidget {
   }
 
   Widget _buildMobileSection() {
-    const mobileCards = [
+    final l = LanguageController.instance;
+    final mobileCards = [
       (
         icon: Icons.verified_user_outlined,
-        iconBg: Color(0xFFFEE2E2),
+        iconBg: const Color(0xFFFEE2E2),
         iconColor: _brandRed,
-        title: 'Product Confidence',
-        desc: 'Clear product information to help you make informed choices.',
+        title: l.tr('product_confidence'),
+        desc: l.tr('product_confidence_desc'),
       ),
       (
         icon: Icons.local_shipping_outlined,
-        iconBg: Color(0xFFFEE2E2),
+        iconBg: const Color(0xFFFEE2E2),
         iconColor: _brandRed,
-        title: 'Pan-India Reach',
-        desc: 'Delivery support across India.',
+        title: l.tr('pan_india_reach'),
+        desc: l.tr('pan_india_reach_desc'),
       ),
       (
         icon: Icons.headset_mic_outlined,
-        iconBg: Color(0xFFFEE2E2),
+        iconBg: const Color(0xFFFEE2E2),
         iconColor: _brandRed,
-        title: 'Expert Guidance',
-        desc: 'Get guidance from our agri experts on choosing the right product.',
+        title: l.tr('expert_guidance'),
+        desc: l.tr('expert_guidance_desc'),
       ),
       (
         icon: Icons.chat_bubble_outline_rounded,
-        iconBg: Color(0xFFDCFCE7),
-        iconColor: Color(0xFF15803D),
-        title: 'Dedicated Support',
-        desc: 'Assistance through Call and WhatsApp.',
+        iconBg: const Color(0xFFDCFCE7),
+        iconColor: const Color(0xFF15803D),
+        title: l.tr('dedicated_support'),
+        desc: l.tr('dedicated_support_desc'),
       ),
     ];
 
@@ -164,7 +164,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
               Container(width: 18, height: 2, color: _brandRed),
               const SizedBox(width: 8),
               Text(
-                'THE EBS ADVANTAGE',
+                LanguageController.instance.tr('the_ebs_advantage'),
                 style: GoogleFonts.mukta(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
@@ -438,7 +438,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'WhatsApp Us',
+            LanguageController.instance.tr('whatsapp_us'),
             style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 6),

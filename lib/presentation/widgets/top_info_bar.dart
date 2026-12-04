@@ -15,9 +15,6 @@ class TopInfoBar extends StatefulWidget {
 class _TopInfoBarState extends State<TopInfoBar> {
   static const Color _brandRed = Color(0xFFC81E1E);
 
-  static const String _marqueeText =
-      'Welcome to EBS Krishi Dukaan.   •   Free Delivery on Orders Above ₹500 across India.   •   100% Genuine Agro Products • Direct from Brands.   •   ';
-
   @override
   Widget build(BuildContext context) {
     final langCtrl = LanguageController.instance;
@@ -37,9 +34,9 @@ class _TopInfoBarState extends State<TopInfoBar> {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: _ContinuousMarquee(
-                            text: _marqueeText,
+                            text: langCtrl.tr('marquee_banner'),
                             fontSize: 11.5,
                           ),
                         ),
@@ -61,7 +58,7 @@ class _TopInfoBarState extends State<TopInfoBar> {
                         child: Padding(
                           padding: const EdgeInsets.only(right: 20),
                           child: _ContinuousMarquee(
-                            text: _marqueeText,
+                            text: langCtrl.tr('marquee_banner'),
                             fontSize: fontSize,
                           ),
                         ),
@@ -83,7 +80,7 @@ class _TopInfoBarState extends State<TopInfoBar> {
                           ),
                           _divider(itemGap),
                           _navLink(
-                            'Bulk Enquiry',
+                            langCtrl.tr('bulk_enquiry'),
                             fontSize: fontSize,
                             onTap: () {
                               Navigator.push(
@@ -147,7 +144,7 @@ class _TopInfoBarState extends State<TopInfoBar> {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text('Language set to ${lang.name} (${lang.nativeName})'),
+                content: Text('${langCtrl.tr('language_set_to')} ${lang.name} (${lang.nativeName})'),
                 duration: const Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
               ),

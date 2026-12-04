@@ -293,7 +293,7 @@ class _ProductCardState extends State<ProductCard> {
                                                 ),
                                                 const SizedBox(width: 6),
                                                 Text(
-                                                  'Quick view',
+                                                  LanguageController.instance.tr('quick_view'),
                                                   style: GoogleFonts.mukta(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w700,
@@ -397,7 +397,7 @@ class _ProductCardState extends State<ProductCard> {
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
-                                      'Save ₹$savings',
+                                      '${LanguageController.instance.tr('save_rs')} ₹$savings',
                                       style: GoogleFonts.mukta(
                                         fontSize: isCompact ? 9.5 : 10.5,
                                         fontWeight: FontWeight.w700,
@@ -535,7 +535,9 @@ class _ProductCardState extends State<ProductCard> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  hasMultiple ? 'PACK SIZE • ${variants.length} OPTIONS' : 'PACK SIZE',
+                  hasMultiple
+                      ? '${LanguageController.instance.tr('pack_size').toUpperCase()} • ${variants.length} ${LanguageController.instance.tr('options')}'
+                      : LanguageController.instance.tr('pack_size').toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.mukta(

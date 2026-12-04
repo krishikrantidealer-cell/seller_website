@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
 
@@ -201,7 +202,7 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
                 Container(width: 24, height: 1.8, color: _brandRed),
                 const SizedBox(width: 10),
                 Text(
-                  'SHOP BY CROP',
+                  LanguageController.instance.tr('shop_by_crop_upper'),
                   style: GoogleFonts.mukta(
                     color: _brandRed,
                     fontSize: 11.5,
@@ -440,7 +441,7 @@ class _ViewAllCropsButtonState extends State<_ViewAllCropsButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'View All Crops',
+                LanguageController.instance.tr('view_all_crops'),
                 style: GoogleFonts.mukta(
                   color: Colors.white,
                   fontSize: widget.isMobile ? 13.5 : 15,

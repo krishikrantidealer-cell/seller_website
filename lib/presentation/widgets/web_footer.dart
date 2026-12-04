@@ -89,15 +89,15 @@ class WebFooter extends StatelessWidget {
                         _brandColumn(context, compact: true, showScrollTop: true),
                         const SizedBox(height: 18),
                         _MobileFooterAccordion(
-                          title: 'SHOP',
+                          title: LanguageController.instance.tr('shop_heading'),
                           child: _shopColumn(context, hideTitle: true),
                         ),
                         _MobileFooterAccordion(
-                          title: 'CUSTOMER SUPPORT',
+                          title: LanguageController.instance.tr('customer_support_heading'),
                           child: _supportLinksColumn(context, hideTitle: true),
                         ),
                         _MobileFooterAccordion(
-                          title: 'COMPANY',
+                          title: LanguageController.instance.tr('company_heading'),
                           child: _companyColumn(context, hideTitle: true),
                         ),
                         const SizedBox(height: 16),
@@ -408,7 +408,7 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Track Your Order',
+          LanguageController.instance.tr('track_your_order'),
           onTap: () {
             Navigator.push(
               context,
@@ -417,15 +417,15 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Returns & Refunds',
+          LanguageController.instance.tr('returns_refunds'),
           onTap: () => _showPolicyDialog(
             context,
-            'Returns & Refunds',
+            LanguageController.instance.tr('returns_refunds'),
             'We offer a 7-day Easy Replacement & Refund guarantee for damaged, leaked, or incorrect shipments. Contact our support helpline at ${AppConstants.helplineNumber}.',
           ),
         ),
         _footerLink(
-          'Agronomist Consultation',
+          LanguageController.instance.tr('agronomist_consultation'),
           onTap: () async {
             final clean =
                 AppConstants.helplineNumber.replaceAll(RegExp(r'[^0-9]'), '');

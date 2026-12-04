@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
 import 'view_all_pill_button.dart';
@@ -149,7 +150,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                             Row(
                               children: [
                                 Text(
-                                  'SHOP BY PESTS',
+                                  LanguageController.instance.tr('shop_by_pests_upper'),
                                   style: GoogleFonts.mukta(
                                     fontSize: widget.isMobile ? 10.5 : 11.5,
                                     fontWeight: FontWeight.w800,
@@ -189,7 +190,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                       if (!widget.isMobile) ...[
                         const SizedBox(width: 12),
                         ViewAllPillButton(
-                          label: 'View All Pests',
+                          label: LanguageController.instance.tr('view_all_pests'),
                           compact: true,
                           onTap: widget.onViewAllPests,
                         ),

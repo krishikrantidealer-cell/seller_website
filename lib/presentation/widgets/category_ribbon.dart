@@ -284,7 +284,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                 },
                               ),
                               _OffersMenuItem(
-                                title: 'Seasonal Offers',
+                                title: LanguageController.instance.tr('seasonal_offers'),
                                 subtitle: 'Current season campaigns',
                                 onTap: () {
                                   _removeOverlay();
@@ -302,7 +302,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                 },
                               ),
                               _OffersMenuItem(
-                                title: 'Special Offers',
+                                title: LanguageController.instance.tr('special_offers'),
                                 subtitle: 'Promotions — terms on page',
                                 onTap: () {
                                   _removeOverlay();
@@ -713,7 +713,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                   vertical: 6,
                                 ),
                                 child: Text(
-                                  'Bulk Deals',
+                                  LanguageController.instance.tr('nav_bulk_deals'),
                                   style: GoogleFonts.mukta(
                                     color: const Color(0xFF1C1917),
                                     fontSize: 13.5,
@@ -811,7 +811,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                   vertical: 6,
                                 ),
                                 child: Text(
-                                  'About Us',
+                                  LanguageController.instance.tr('nav_about_us'),
                                   style: GoogleFonts.mukta(
                                     color: const Color(0xFF1C1917),
                                     fontSize: 13.5,
@@ -837,7 +837,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Expert support',
+                            LanguageController.instance.tr('expert_support'),
                             style: GoogleFonts.mukta(
                               color: const Color(0xFF15803D),
                               fontSize: 13,

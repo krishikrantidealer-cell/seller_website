@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
@@ -141,7 +142,7 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                   if (!widget.isMobile) ...[
                     const SizedBox(width: 12),
                     ViewAllPillButton(
-                      label: 'View All Offers',
+                      label: LanguageController.instance.tr('view_all_offers'),
                       compact: true,
                       onTap: widget.onViewAllOffers,
                     ),
@@ -193,7 +194,7 @@ class _BuyOneGetOneSectionState extends State<BuyOneGetOneSection> {
                 const SizedBox(height: 16),
                 Center(
                   child: ViewAllPillButton(
-                    label: 'View All',
+                    label: LanguageController.instance.tr('view_all'),
                     isMobile: true,
                     onTap: widget.onViewAllOffers,
                   ),

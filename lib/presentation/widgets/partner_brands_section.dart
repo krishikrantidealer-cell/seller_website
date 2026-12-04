@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import 'shimmer_skeleton.dart';
 import 'view_all_pill_button.dart';
@@ -535,7 +536,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                     if (!widget.isMobile) ...[
                       const SizedBox(width: 12),
                       ViewAllPillButton(
-                        label: 'View All Brands',
+                        label: LanguageController.instance.tr('view_all_brands'),
                         compact: true,
                         onTap: () => _showAllBrandsDialog(brands),
                       ),
@@ -689,7 +690,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                 const SizedBox(height: 14),
                 Center(
                   child: ViewAllPillButton(
-                    label: 'View All',
+                    label: LanguageController.instance.tr('view_all'),
                     isMobile: true,
                     onTap: () => _showAllBrandsDialog(brands),
                   ),
@@ -891,7 +892,9 @@ class _ViewAllBrandsButtonState extends State<_ViewAllBrandsButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.isMobile ? 'View All' : 'View All Brands',
+                widget.isMobile
+                    ? LanguageController.instance.tr('view_all')
+                    : LanguageController.instance.tr('view_all_brands'),
                 style: GoogleFonts.mukta(
                   fontSize: widget.isMobile ? 11.5 : 13.5,
                   fontWeight: FontWeight.w700,
