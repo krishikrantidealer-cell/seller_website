@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import 'product_card.dart';
@@ -309,7 +310,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(
+        title: TrText(
           'Clear Browsing History?',
           style: GoogleFonts.mukta(
             fontSize: 18,
@@ -317,7 +318,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
             color: const Color(0xFF1C1917),
           ),
         ),
-        content: Text(
+        content: TrText(
           'Remove all recently viewed products from your browsing history?',
           style: GoogleFonts.mukta(
             fontSize: 14,
@@ -327,7 +328,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(
+            child: TrText(
               'Cancel',
               style: GoogleFonts.mukta(
                 fontSize: 14,
@@ -344,7 +345,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text(
+            child: TrText(
               'Clear',
               style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700),
             ),

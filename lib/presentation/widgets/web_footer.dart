@@ -171,7 +171,7 @@ class WebFooter extends StatelessWidget {
                 ),
               ),
               _footerLink(
-                'Return & Exchange Policy',
+                'Return & Refund Policy',
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -436,7 +436,7 @@ class WebFooter extends StatelessWidget {
           },
         ),
         _footerLink(
-          'Return & Exchange Policy',
+          'Return & Refund Policy',
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(

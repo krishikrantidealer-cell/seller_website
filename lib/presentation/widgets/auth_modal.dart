@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
 import '../profile/farmer_profile_view.dart';
@@ -77,7 +78,7 @@ Future<bool?> showSignOutConfirmationDialog(BuildContext context) {
               const SizedBox(height: 16),
 
               // Title
-              Text(
+              TrText(
                 'Sign Out from BioCrop?',
                 style: GoogleFonts.mukta(
                   fontSize: 18,
@@ -89,7 +90,7 @@ Future<bool?> showSignOutConfirmationDialog(BuildContext context) {
               const SizedBox(height: 8),
 
               // Subtitle
-              Text(
+              TrText(
                 'Are you sure you want to sign out? You will need to verify your mobile number with OTP to access your orders and profile again.',
                 style: GoogleFonts.mukta(
                   fontSize: 12.5,
@@ -113,7 +114,7 @@ Future<bool?> showSignOutConfirmationDialog(BuildContext context) {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text(
+                      child: TrText(
                         'Cancel',
                         style: GoogleFonts.mukta(
                           fontSize: 13,
@@ -136,7 +137,7 @@ Future<bool?> showSignOutConfirmationDialog(BuildContext context) {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      child: Text(
+                      child: TrText(
                         'Yes, Sign Out',
                         style: GoogleFonts.mukta(
                           fontSize: 13,

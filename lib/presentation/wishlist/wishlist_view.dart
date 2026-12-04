@@ -54,20 +54,20 @@ class _WishlistViewState extends State<WishlistView> {
           children: [
             const Icon(Icons.delete_outline_rounded, color: AppColors.primaryCrimson, size: 24),
             const SizedBox(width: 8),
-            Text(
+            TrText(
               'Clear Wishlist?',
               style: GoogleFonts.mukta(fontWeight: FontWeight.w700, fontSize: 17),
             ),
           ],
         ),
-        content: Text(
+        content: TrText(
           'Are you sure you want to remove all saved products from your wishlist?',
           style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: TrText(
               'Cancel',
               style: GoogleFonts.mukta(color: AppColors.textMuted, fontWeight: FontWeight.w600),
             ),
@@ -78,7 +78,7 @@ class _WishlistViewState extends State<WishlistView> {
               WishlistController.instance.clear();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Wishlist cleared', style: GoogleFonts.mukta()),
+                  content: TrText('Wishlist cleared', style: GoogleFonts.mukta()),
                   backgroundColor: AppColors.primaryDarkGreen,
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -89,7 +89,7 @@ class _WishlistViewState extends State<WishlistView> {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text('Clear All', style: GoogleFonts.mukta(fontWeight: FontWeight.w700)),
+            child: TrText('Clear All', style: GoogleFonts.mukta(fontWeight: FontWeight.w700)),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/cart_state.dart';
@@ -123,18 +124,18 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(
+        title: TrText(
           'Cancel Order #${order.id}?',
           style: GoogleFonts.mukta(fontSize: 17, fontWeight: FontWeight.w800),
         ),
-        content: Text(
+        content: TrText(
           'Are you sure you want to cancel this order? This action cannot be undone.',
           style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Keep Order', style: GoogleFonts.mukta(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+            child: TrText('Keep Order', style: GoogleFonts.mukta(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -144,7 +145,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text('Yes, Cancel', style: GoogleFonts.mukta(fontWeight: FontWeight.w700)),
+            child: TrText('Yes, Cancel', style: GoogleFonts.mukta(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
