@@ -489,8 +489,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
   }
 
   Widget _buildOrderCard(OrderModel order, bool isMobile) {
-    final firstItem = order.items.isNotEmpty ? order.items.first : null;
-    final extraItems = order.items.length > 1 ? order.items.length - 1 : 0;
+    final items = order.items;
 
     return Container(
       decoration: BoxDecoration(
@@ -564,52 +563,114 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      OrderProductThumbnail(
-                        imageUrl: firstItem?.product.imageUrl ?? '',
-                        size: isMobile ? 58 : 60,
-                        extraCount: extraItems,
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TrText(
-                              firstItem?.product.title ?? 'Agricultural Order',
-                              maxLines: isMobile ? 2 : 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.mukta(
-                                fontSize: isMobile ? 13.5 : 14.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                                height: 1.2,
+                            if (items.isEmpty)
+                              TrText(
+                                'Agricultural Order',
+                                style: GoogleFonts.mukta(
+                                  fontSize: isMobile ? 13.5 : 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              )
+                            else
+                              for (int i = 0; i < items.length; i++) ...[
+                                if (i > 0)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8),
+                                    child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+                                  ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    OrderProductThumbnail(
+                                      imageUrl: items[i].product.imageUrl,
+                                      size: isMobile ? 50 : 54,
+                                    ),
+                                    const SizedBox(width: 11),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          TrText(
+                                            items[i].product.title,
+                                            maxLines: isMobile ? 2 : 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.mukta(
+                                              fontSize: isMobile ? 13 : 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.textPrimary,
+                                              height: 1.2,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Wrap(
+                                            crossAxisAlignment: WrapCrossAlignment.center,
+                                            spacing: 8,
+                                            runSpacing: 2,
+                                            children: [
+                                              TrText(
+                                                '${items[i].variant.label.isNotEmpty ? items[i].variant.label : 'Standard'} × ${items[i].quantity}',
+                                                style: GoogleFonts.mukta(
+                                                  fontSize: 11.5,
+                                                  color: AppColors.textMuted,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              Text(
+                                                '₹${items[i].totalPrice.toStringAsFixed(0)}',
+                                                style: GoogleFonts.mukta(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            const SizedBox(height: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  TrText(
+                                    'Order Total (${order.totalItemCount} ${order.totalItemCount == 1 ? 'item' : 'items'})',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  Text(
+                                    '₹${order.totalAmount.toStringAsFixed(0)}',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: isMobile ? 14.5 : 15.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  OrderPaymentBadge(order: order),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 2,
-                              children: [
-                                TrText(
-                                  extraItems > 0
-                                      ? '${firstItem?.variant.label ?? ''} × ${firstItem?.quantity ?? 1} • +$extraItems more'
-                                      : '${firstItem?.variant.label ?? 'Standard'} • Qty: ${order.totalItemCount}',
-                                  style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted),
-                                ),
-                                Text(
-                                  '₹${order.totalAmount.toStringAsFixed(0)}',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: isMobile ? 14.5 : 15.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                OrderPaymentBadge(order: order),
-                              ],
-                            ),
                             if (!isMobile) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               _buildShipmentStrip(order, false),
                             ],
                           ],
