@@ -19,7 +19,6 @@ import '../../logic/product/product_bloc.dart';
 import '../../logic/product/product_event.dart';
 import '../../logic/product/product_state.dart';
 import '../widgets/app_product_image.dart';
-import '../widgets/category_icon_badge.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
 import '../shell/main_shell_view.dart';
@@ -194,29 +193,6 @@ class _HomeViewState extends State<HomeView> {
     ].join(' ').toLowerCase();
     final tokens = trimmedLowerQuery.split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
     return tokens.every(searchable.contains);
-  }
-
-  /// Returns products belonging to a Level 0 [category] (including its Level 1 & Level 2 descendants),
-  /// respecting any active search filter on the Home screen.
-  List<ProductItem> _getProductsForLevel0Category(CategoryItem category, List<ProductItem> allProducts) {
-    final hasSearch = _searchFilter.trim().isNotEmpty;
-    final list = allProducts.where((p) {
-      if (!category.matchesProduct(p)) return false;
-      if (hasSearch) {
-        final q = _searchFilter.trim().toLowerCase();
-        return p.title.toLowerCase().contains(q) ||
-            p.technicalName.toLowerCase().contains(q) ||
-            p.category.toLowerCase().contains(q);
-      }
-      return true;
-    }).toList();
-    final backendKey = category.backendId ?? category.id;
-    list.sort((a, b) {
-      final ao = a.categorySortOrders[backendKey] ?? a.categorySortOrders[category.id] ?? a.displayOrder;
-      final bo = b.categorySortOrders[backendKey] ?? b.categorySortOrders[category.id] ?? b.displayOrder;
-      return ao.compareTo(bo);
-    });
-    return ProductItem.sortInStockFirst(list);
   }
 
   String _getCategoryTitle(String catId) {
@@ -535,14 +511,12 @@ class _HomeViewState extends State<HomeView> {
                             else
                               _buildProductGrid(filtered, constraints, maxItems: filtered.length),
                           ]
-                          // Default Home Screen: Show Recently Viewed, then Collections, then Categories
+                          // Default Home Screen: Ordered sections per storefront layout
                           else ...[
+                            // 2. Recently Viewed
                             ListenableBuilder(
                               listenable: RecentlyViewedController.instance,
                               builder: (context, _) {
-                                if (isCatalogLoading || isCatalogError) {
-                                  return const SizedBox.shrink();
-                                }
                                 final recentProducts = RecentlyViewedController.instance
                                     .resolveProducts(allProducts, limit: 12);
                                 if (recentProducts.isEmpty) {
@@ -579,14 +553,13 @@ class _HomeViewState extends State<HomeView> {
                                 );
                               },
                             ),
+                            // 3. Best Sellers
                             ListenableBuilder(
                               listenable: CollectionController.instance,
                               builder: (context, _) {
                                 final collections =
                                     CollectionController.instance.collections;
-                                if (isCatalogLoading ||
-                                    isCatalogError ||
-                                    collections.isEmpty) {
+                                if (collections.isEmpty) {
                                   return const SizedBox.shrink();
                                 }
 
@@ -616,56 +589,43 @@ class _HomeViewState extends State<HomeView> {
                                           }),
                                       );
 
-                                final remainingCollections = collections
-                                    .where((c) => c.id != bestSellerCol?.id)
-                                    .toList();
+                                if (bestSellerCol == null ||
+                                    bestSellerProducts.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
 
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (bestSellerCol != null &&
-                                        bestSellerProducts.isNotEmpty)
-                                      Padding(
-                                        padding: EdgeInsets.only(
-                                            bottom: isMobile ? 22 : 34),
-                                        child: FarmerFavouritesSection(
-                                          allProducts: bestSellerProducts,
-                                          categories: categories,
-                                          isMobile: isMobile,
-                                          onViewAll: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    CollectionDetailView(
-                                                  collection: bestSellerCol!,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          onProductTap: (product) {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    ProductDetailView(
-                                                        product: product),
-                                              ),
-                                            );
-                                          },
-                                          onAddToCart: (p, v) =>
-                                              _onAddToCart(p, v),
-                                          onBuyNow: (p, v) => _onBuyNow(p, v),
+                                return Padding(
+                                  padding: EdgeInsets.only(
+                                      bottom: isMobile ? 10 : 16),
+                                  child: FarmerFavouritesSection(
+                                    allProducts: bestSellerProducts,
+                                    categories: categories,
+                                    isMobile: isMobile,
+                                    onViewAll: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              CollectionDetailView(
+                                            collection: bestSellerCol!,
+                                          ),
                                         ),
-                                      ),
-                                    if (remainingCollections.isNotEmpty)
-                                      ..._buildCollectionsSections(
-                                        remainingCollections,
-                                        allProducts,
-                                        isMobile,
-                                        constraints,
-                                      ),
-                                  ],
+                                      );
+                                    },
+                                    onProductTap: (product) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ProductDetailView(
+                                                  product: product),
+                                        ),
+                                      );
+                                    },
+                                    onAddToCart: (p, v) =>
+                                        _onAddToCart(p, v),
+                                    onBuyNow: (p, v) => _onBuyNow(p, v),
+                                  ),
                                 );
                               },
                             ),
@@ -678,7 +638,63 @@ class _HomeViewState extends State<HomeView> {
               },
             ),
 
-            // Full-Bleed Shop by Crop Section (edge-to-edge across entire screen)
+            // 4. Full-Bleed Explore Our Partner Brands Section (Shop by Brands)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty &&
+                allProducts.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,
+                ),
+                child: PartnerBrandsSection(
+                  allProducts: allProducts,
+                  isMobile: MediaQuery.of(context).size.width < 600,
+                  onSelectBrand: (brandQuery) {
+                    MainNavHeader.globalSearchNotifier.value = brandQuery;
+                  },
+                ),
+              ),
+
+            // 5. Featured Sub-Categories: Insecticides, Fertilizers, PGR, Fungicides, Bio Products, NPK
+            // (Level-0 categories like Crop Protection / Crop Nutrition are intentionally omitted)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
+                  return Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(
+                      isMobile ? 8 : 20,
+                      0,
+                      isMobile ? 8 : 20,
+                      isMobile ? 8 : 14,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1680),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: _buildFeaturedSubcategorySections(
+                            categories,
+                            allProducts,
+                            isMobile,
+                            constraints,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+            // 6. Full-Bleed Shop by Crop Section (edge-to-edge across entire screen)
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -729,7 +745,7 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            // Full-Bleed Shop by Disease Section (under Shop by Crop)
+            // 7. Full-Bleed Shop by Disease Section
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -781,7 +797,7 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            // Full-Bleed Shop by Pests Section (dynamic from `shop-by-pests` collection)
+            // 8. Full-Bleed Shop by Pests Section (dynamic from `shop-by-pests` collection)
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -833,93 +849,7 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            // Full-Bleed Explore Our Partner Brands Section (auto-scrolling, EBS highlighted)
-            if (!isCatalogLoading &&
-                !isCatalogError &&
-                _selectedCategory == 'all' &&
-                _selectedCollectionId == null &&
-                _searchFilter.isEmpty &&
-                allProducts.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,
-                ),
-                child: PartnerBrandsSection(
-                  allProducts: allProducts,
-                  isMobile: MediaQuery.of(context).size.width < 600,
-                  onSelectBrand: (brandQuery) {
-                    MainNavHeader.globalSearchNotifier.value = brandQuery;
-                  },
-                ),
-              ),
-
-            // Full-Bleed Bulk Deals Section (dynamic from `bulk-deals` collection)
-            if (!isCatalogLoading &&
-                !isCatalogError &&
-                _selectedCategory == 'all' &&
-                _selectedCollectionId == null &&
-                _searchFilter.isEmpty)
-              ListenableBuilder(
-                listenable: CollectionController.instance,
-                builder: (context, _) {
-                  final collections = CollectionController.instance.collections;
-                  final bulkCol =
-                      collections.cast<StoreCollection?>().firstWhere(
-                    (c) =>
-                        c != null &&
-                        (c.slug.toLowerCase().contains('bulk') ||
-                            c.name.toLowerCase().contains('bulk')),
-                    orElse: () => null,
-                  );
-                  if (bulkCol == null) return const SizedBox.shrink();
-                  final bulkProducts = ProductItem.sortInStockFirst(
-                    allProducts
-                        .where((p) => bulkCol.matchesProduct(p))
-                        .toList()
-                      ..sort((a, b) {
-                        final ao = a.collectionSortOrders[bulkCol.id] ??
-                            a.displayOrder;
-                        final bo = b.collectionSortOrders[bulkCol.id] ??
-                            b.displayOrder;
-                        return ao.compareTo(bo);
-                      }),
-                  );
-                  if (bulkProducts.isEmpty) return const SizedBox.shrink();
-                  final isMob = MediaQuery.of(context).size.width < 600;
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
-                    child: BulkDealsSection(
-                      collection: bulkCol,
-                      products: bulkProducts,
-                      isMobile: isMob,
-                      onSelectProduct: (product) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ProductDetailView(
-                              product: product,
-                            ),
-                          ),
-                        );
-                      },
-                      onAddToCart: (p, v) => _onAddToCart(p, v),
-                      onBuyNow: (p, v) => _onBuyNow(p, v),
-                      onExploreBulkDeals: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => CollectionDetailView(
-                              collection: bulkCol,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-
-            // Full-Bleed New Arrivals Section (dynamic from `new-arrivals` collection)
+            // 9. Full-Bleed New Arrivals Section (dynamic from `new-arrivals` collection)
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -987,7 +917,7 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            // Full-Bleed Seasonal Offers Section (dynamic from `seasonal-offers` collection)
+            // 10. Full-Bleed Seasonal Offers Section (dynamic from `seasonal-offers` collection)
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -1037,7 +967,7 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            // Full-Bleed Exclusive B1G1 Offers Section (dynamic from `buy-1-get-1` collection)
+            // 11. Full-Bleed Exclusive B1G1 Offers Section (dynamic from `buy-1-get-1` collection)
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -1103,42 +1033,130 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isMobile = constraints.maxWidth < 600;
-                return Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(
-                    isMobile ? 8 : 20,
-                    0,
-                    isMobile ? 8 : 20,
-                    isMobile ? 24 : 44,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1680),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Level 0 Major Category Sections rendered one by one
-                          if (!isCatalogLoading &&
-                              !isCatalogError &&
-                              _selectedCategory == 'all' &&
-                              _selectedCollectionId == null &&
-                              _searchFilter.isEmpty) ...[
-                            ..._buildAllLevel0CategorySections(categories, allProducts, isMobile, constraints),
-                            ..._buildFeaturedSubcategorySections(categories, allProducts, isMobile, constraints),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-
-            // Why Shop With EBS section above footer
+            // 12. Why Shop With EBS section
             const WhyShopWithEbsSection(),
+
+            // 13. The Rest: Bulk Deals & Any Remaining Collections
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final bulkCol =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('bulk') ||
+                            c.name.toLowerCase().contains('bulk')),
+                    orElse: () => null,
+                  );
+                  if (bulkCol == null) return const SizedBox.shrink();
+                  final bulkProducts = ProductItem.sortInStockFirst(
+                    allProducts
+                        .where((p) => bulkCol.matchesProduct(p))
+                        .toList()
+                      ..sort((a, b) {
+                        final ao = a.collectionSortOrders[bulkCol.id] ??
+                            a.displayOrder;
+                        final bo = b.collectionSortOrders[bulkCol.id] ??
+                            b.displayOrder;
+                        return ao.compareTo(bo);
+                      }),
+                  );
+                  if (bulkProducts.isEmpty) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: BulkDealsSection(
+                      collection: bulkCol,
+                      products: bulkProducts,
+                      isMobile: isMob,
+                      onSelectProduct: (product) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailView(
+                              product: product,
+                            ),
+                          ),
+                        );
+                      },
+                      onAddToCart: (p, v) => _onAddToCart(p, v),
+                      onBuyNow: (p, v) => _onBuyNow(p, v),
+                      onExploreBulkDeals: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: bulkCol,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
+                  return ListenableBuilder(
+                    listenable: CollectionController.instance,
+                    builder: (context, _) {
+                      final collections =
+                          CollectionController.instance.collections;
+                      if (collections.isEmpty) return const SizedBox.shrink();
+                      StoreCollection? bestSellerCol;
+                      for (final c in collections) {
+                        if (_isBestSellerCollection(c)) {
+                          bestSellerCol = c;
+                          break;
+                        }
+                      }
+                      final remainingCollections = collections
+                          .where((c) => c.id != bestSellerCol?.id)
+                          .toList();
+                      final sectionWidgets = _buildCollectionsSections(
+                        remainingCollections,
+                        allProducts,
+                        isMobile,
+                        constraints,
+                      );
+                      if (sectionWidgets.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.fromLTRB(
+                          isMobile ? 8 : 20,
+                          0,
+                          isMobile ? 8 : 20,
+                          isMobile ? 24 : 44,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1680),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: sectionWidgets,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
 
             // Integrated Footer with Trust Badges
             const WebFooter(),
@@ -1227,74 +1245,6 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  List<Widget> _buildAllLevel0CategorySections(
-    List<CategoryItem> categories,
-    List<ProductItem> allProducts,
-    bool isMobile,
-    BoxConstraints constraints,
-  ) {
-    final List<Widget> sections = [];
-    final orderedCategories = List<CategoryItem>.from(categories)
-      ..sort((a, b) {
-        int rank(CategoryItem c) {
-          final n = c.name.trim().toLowerCase();
-          if (n.contains('crop protection')) return 0;
-          if (n.contains('crop nutrition') || n.contains('crop nutrient')) {
-            return 1;
-          }
-          return 2;
-        }
-        return rank(a).compareTo(rank(b));
-      });
-
-    for (final category in orderedCategories) {
-      final catNameLower = category.name.trim().toLowerCase();
-      if (catNameLower == 'bulk' || category.id.trim().toLowerCase() == 'bulk') {
-        continue;
-      }
-      final categoryProducts = _getProductsForLevel0Category(category, allProducts);
-      // Hide categories that have no products on the home screen
-      if (categoryProducts.isEmpty) {
-        continue;
-      }
-
-      sections.add(
-        Padding(
-          padding: EdgeInsets.only(top: isMobile ? 20 : 30),
-          child: Column(
-            key: ValueKey('home_level0_section_${category.id}'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildLevel0CategoryHeader(
-                category,
-                categoryProducts.length,
-                isMobile,
-              ),
-              SizedBox(height: isMobile ? 10 : 14),
-              _buildProductGrid(
-                categoryProducts,
-                constraints,
-                maxItems: isMobile ? 4 : 6,
-              ),
-              if (isMobile) ...[
-                const SizedBox(height: 14),
-                Center(
-                  child: ViewAllPillButton(
-                    label: LanguageController.instance.tr('view_all'),
-                    isMobile: true,
-                    onTap: () => _openCategoryDetail(category.id, null),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    return sections;
-  }
-
   List<Widget> _buildFeaturedSubcategorySections(
     List<CategoryItem> categories,
     List<ProductItem> allProducts,
@@ -1308,6 +1258,14 @@ class _HomeViewState extends State<HomeView> {
       bool Function(CategoryGroup g) match,
     })>[
       (
+        displayTitle: 'Insecticides',
+        eyebrow: 'SUB-CATEGORY',
+        match: (g) {
+          final n = g.name.trim().toLowerCase();
+          return n.contains('insecticid') && !n.contains('bio');
+        },
+      ),
+      (
         displayTitle: 'Fertilizers',
         eyebrow: 'SUB-CATEGORY',
         match: (g) {
@@ -1316,14 +1274,6 @@ class _HomeViewState extends State<HomeView> {
               !n.contains('bio') &&
               !n.contains('npk') &&
               !n.contains('water soluble');
-        },
-      ),
-      (
-        displayTitle: 'Insecticides',
-        eyebrow: 'SUB-CATEGORY',
-        match: (g) {
-          final n = g.name.trim().toLowerCase();
-          return n.contains('insecticid') && !n.contains('bio');
         },
       ),
       (
@@ -1535,38 +1485,6 @@ class _HomeViewState extends State<HomeView> {
       ],
     );
       },
-    );
-  }
-
-  Widget _buildLevel0CategoryHeader(
-    CategoryItem category,
-    int productCount,
-    bool isMobile,
-  ) {
-    final hasIcon = CategoryIconBadge.hasAnyIcon(
-      categoryImageUrl: category.categoryImageUrl,
-      iconUrl: category.iconUrl,
-      iconEmoji: category.icon,
-    );
-    final l = LanguageController.instance;
-    final prodWord = productCount == 1 ? l.tr('product_upper') : l.tr('products_upper');
-    return _buildTwoToneSectionHeading(
-      eyebrow: category.groups.isNotEmpty
-          ? '$productCount $prodWord • ${category.groups.length} ${l.tr('subcategories_upper')}'
-          : '$productCount $prodWord',
-      title: category.name,
-      isMobile: isMobile,
-      leadingIcon: hasIcon
-          ? CategoryIconBadge(
-              categoryImageUrl: category.categoryImageUrl,
-              iconUrl: category.iconUrl,
-              iconEmoji: category.icon,
-              size: isMobile ? 24 : 28,
-              emojiSize: isMobile ? 14 : 16,
-              borderRadius: 6,
-            )
-          : null,
-      onViewAll: () => _openCategoryDetail(category.id, null),
     );
   }
 
