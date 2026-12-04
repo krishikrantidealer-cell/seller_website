@@ -96,16 +96,14 @@ class WhyShopWithEbsSection extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(height: isMobile ? 24 : 38),
+                    SizedBox(height: isMobile ? 18 : 38),
 
                     if (!isMobile && !isTablet)
                       _buildDesktopTimelineCards()
-                    else if (isTablet)
-                      _buildGridCards(columns: 2)
                     else
-                      _buildGridCards(columns: 1),
+                      _buildGridCards(isMobile: isMobile),
 
-                    SizedBox(height: isMobile ? 20 : 28),
+                    SizedBox(height: isMobile ? 16 : 28),
                     _buildHelpBar(isMobile),
                   ],
                 ),
@@ -163,24 +161,8 @@ class WhyShopWithEbsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildGridCards({required int columns}) {
-    if (columns == 1) {
-      return Column(
-        children: [
-          for (int i = 0; i < _items.length; i++) ...[
-            Column(
-              children: [
-                _StepBadge(step: _items[i].step),
-                const SizedBox(height: 10),
-                _WhyShopCard(item: _items[i], isCompact: true),
-              ],
-            ),
-            if (i < _items.length - 1) const SizedBox(height: 16),
-          ],
-        ],
-      );
-    }
-
+  Widget _buildGridCards({required bool isMobile}) {
+    final gap = isMobile ? 10.0 : 16.0;
     return Column(
       children: [
         for (int row = 0; row < 2; row++) ...[
@@ -190,22 +172,27 @@ class WhyShopWithEbsSection extends StatelessWidget {
               children: [
                 for (int col = 0; col < 2; col++) ...[
                   Expanded(
-                    child: Column(
-                      children: [
-                        _StepBadge(step: _items[row * 2 + col].step),
-                        const SizedBox(height: 10),
-                        Expanded(
-                          child: _WhyShopCard(item: _items[row * 2 + col]),
-                        ),
-                      ],
-                    ),
+                    child: isMobile
+                        ? _WhyShopCard(
+                            item: _items[row * 2 + col],
+                            isCompact: true,
+                          )
+                        : Column(
+                            children: [
+                              _StepBadge(step: _items[row * 2 + col].step),
+                              const SizedBox(height: 10),
+                              Expanded(
+                                child: _WhyShopCard(item: _items[row * 2 + col]),
+                              ),
+                            ],
+                          ),
                   ),
-                  if (col == 0) const SizedBox(width: 16),
+                  if (col == 0) SizedBox(width: gap),
                 ],
               ],
             ),
           ),
-          if (row == 0) const SizedBox(height: 18),
+          if (row == 0) SizedBox(height: isMobile ? 10 : 18),
         ],
       ],
     );
@@ -321,11 +308,13 @@ class WhyShopWithEbsSection extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [whatsappBtn, expertBtn],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: whatsappBtn)),
+                    const SizedBox(width: 8),
+                    Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: expertBtn)),
+                  ],
                 ),
               ],
             )
@@ -454,51 +443,72 @@ class _WhyShopCardState extends State<_WhyShopCard> {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 22,
+              height: widget.isCompact ? 14 : 22,
               child: CustomPaint(
                 painter: _CardBottomWavePainter(isHighlighted: _hovered),
               ),
             ),
+            if (widget.isCompact)
+              Positioned(
+                top: 10,
+                left: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2E7D32),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    widget.item.step,
+                    style: GoogleFonts.mukta(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
             Padding(
               padding: EdgeInsets.fromLTRB(
-                18,
-                widget.isCompact ? 22 : 28,
-                18,
-                widget.isCompact ? 32 : 38,
+                widget.isCompact ? 12 : 18,
+                widget.isCompact ? 18 : 28,
+                widget.isCompact ? 12 : 18,
+                widget.isCompact ? 22 : 38,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: widget.isCompact ? 44 : 60,
+                    height: widget.isCompact ? 44 : 60,
                     decoration: const BoxDecoration(
                       color: Color(0xFFEBF5EA),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       widget.item.icon,
-                      size: 28,
+                      size: widget.isCompact ? 22 : 28,
                       color: AppColors.primaryDarkGreen,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: widget.isCompact ? 10 : 16),
                   Text(
                     widget.item.title,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.mukta(
-                      fontSize: 16.5,
+                      fontSize: widget.isCompact ? 13.5 : 16.5,
                       fontWeight: FontWeight.w800,
                       color: AppColors.primaryDarkGreen,
+                      height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: widget.isCompact ? 4 : 8),
                   Text(
                     widget.item.description,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.mukta(
-                      fontSize: 13,
-                      height: 1.45,
+                      fontSize: widget.isCompact ? 11.5 : 13,
+                      height: 1.38,
                       color: AppColors.textSecondary,
                     ),
                   ),
