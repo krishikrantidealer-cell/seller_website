@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../category/category_detail_view.dart';
 import '../wishlist/wishlist_view.dart';
@@ -133,7 +134,7 @@ class WebFooter extends StatelessWidget {
         runSpacing: 10,
         children: [
           Text(
-            '© 2026 Essential Bio Crop Science. All rights reserved.',
+            '© 2026 Essential Bio Crop Science. ${LanguageController.instance.tr('all_rights_reserved')}',
             style: GoogleFonts.mukta(color: _mutedText, fontSize: 12),
           ),
           Wrap(
@@ -141,34 +142,34 @@ class WebFooter extends StatelessWidget {
             runSpacing: 6,
             children: [
               _footerLink(
-                'Privacy Policy',
+                LanguageController.instance.tr('privacy_policy'),
                 onTap: () => _showPolicyDialog(
                   context,
-                  'Privacy Policy',
+                  LanguageController.instance.tr('privacy_policy'),
                   'At ${AppConstants.appName}, we prioritize customer confidentiality. We only collect essential contact, shipping, and order details necessary to fulfill agricultural product deliveries. Your personal information is never sold or shared with unauthorized third parties. All online payments are encrypted through PCI-DSS compliant secure gateways.',
                 ),
               ),
               _footerLink(
-                'Terms & Conditions',
+                LanguageController.instance.tr('terms_of_service'),
                 onTap: () => _showPolicyDialog(
                   context,
-                  'Terms & Conditions',
+                  LanguageController.instance.tr('terms_of_service'),
                   'All agricultural inputs, seeds, bio-fertilizers, and crop protection products listed on ${AppConstants.appName} are 100% genuine and verified. Recommendations, dosages, and application methods provided on this site are for general guidance; farmers are advised to adhere to product packaging instructions according to local soil and crop conditions.',
                 ),
               ),
               _footerLink(
-                'Refund Policy',
+                LanguageController.instance.tr('refund_policy'),
                 onTap: () => _showPolicyDialog(
                   context,
-                  'Refund & Cancellation Policy',
+                  LanguageController.instance.tr('refund_policy'),
                   'We ensure complete peace of mind with our 7-day Easy Replacement & Refund guarantee for damaged, leaked, or incorrect shipments. Orders can be cancelled prior to warehouse dispatch through My Orders or by contacting our Farmer Support Helpline at ${AppConstants.helplineNumber}.',
                 ),
               ),
               _footerLink(
-                'Shipping Policy',
+                LanguageController.instance.tr('shipping_policy'),
                 onTap: () => _showPolicyDialog(
                   context,
-                  'Shipping Policy',
+                  LanguageController.instance.tr('shipping_policy'),
                   'Orders placed on ${AppConstants.appName} are dispatched from verified agricultural warehouses across India. Most orders ship within 24–48 business hours with live tracking available in My Orders.',
                 ),
               ),

@@ -58,25 +58,34 @@ class SellerWebsiteApp extends StatelessWidget {
             )..add(const InitializeProducts()),
           ),
         ],
-        child: MaterialApp(
-          title: 'EBS Essential BioCrop Science | Agriculture E-Commerce',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          scrollBehavior: const AppScrollBehavior(),
-          navigatorObservers: [AppProductImage.routeObserver],
-          home: const MainShellView(),
-          builder: (context, child) {
-            return Overlay(
-              initialEntries: [
-                OverlayEntry(
-                  builder: (context) => Stack(
-                    children: [
-                      ?child,
-                      const FloatingWhatsAppButton(),
-                    ],
-                  ),
-                ),
-              ],
+        child: AnimatedBuilder(
+          animation: LanguageController.instance,
+          builder: (context, _) {
+            return MaterialApp(
+              title: 'EBS Essential BioCrop Science | Agriculture E-Commerce',
+              debugShowCheckedModeBanner: false,
+              locale: Locale(LanguageController.instance.current.code),
+              supportedLocales: LanguageController.supportedLanguages
+                  .map((l) => Locale(l.code))
+                  .toList(),
+              theme: AppTheme.lightTheme,
+              scrollBehavior: const AppScrollBehavior(),
+              navigatorObservers: [AppProductImage.routeObserver],
+              home: const MainShellView(),
+              builder: (context, child) {
+                return Overlay(
+                  initialEntries: [
+                    OverlayEntry(
+                      builder: (context) => Stack(
+                        children: [
+                          ?child,
+                          const FloatingWhatsAppButton(),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         ),

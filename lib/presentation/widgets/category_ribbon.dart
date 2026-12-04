@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
@@ -533,7 +535,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  'Home',
+                                  LanguageController.instance.tr('nav_home'),
                                   style: GoogleFonts.mukta(
                                     color: isHomeActive
                                         ? const Color(0xFFC81E1E)
@@ -583,7 +585,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          'Shop Products',
+                                          LanguageController.instance.tr('nav_shop_products'),
                                           style: GoogleFonts.mukta(
                                             color: _activeOpenTab == 'all'
                                                 ? const Color(0xFFC81E1E)
@@ -662,7 +664,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'Brands',
+                                        LanguageController.instance.tr('nav_brands'),
                                         style: GoogleFonts.mukta(
                                           color: _activeOpenTab == 'brands'
                                               ? const Color(0xFFC81E1E)
@@ -759,7 +761,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          'Offers',
+                                          LanguageController.instance.tr('nav_offers'),
                                           style: GoogleFonts.mukta(
                                             color: _activeOpenTab == 'offers'
                                                 ? const Color(0xFFC81E1E)
@@ -1170,7 +1172,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                             borderRadius: 4,
                           )
                         : null,
-                    title: Text(
+                    title: TrText(
                       cat.name,
                       style: GoogleFonts.mukta(
                         fontWeight: isCatSelected
@@ -1382,7 +1384,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                       const SizedBox(width: 8),
                     ],
                     Expanded(
-                      child: Text(
+                      child: TrText(
                         cat.name,
                         style: GoogleFonts.mukta(
                           fontSize: 16,
@@ -1653,7 +1655,7 @@ class _MegaMenuPopup extends StatelessWidget {
                                       const SizedBox(width: 7),
                                     ],
                                     Flexible(
-                                      child: Text(
+                                      child: TrText(
                                         cat.name.toUpperCase(),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

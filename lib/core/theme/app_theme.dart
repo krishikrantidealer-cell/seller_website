@@ -6,9 +6,20 @@ class AppTheme {
   static ThemeData get lightTheme {
     final baseTextTheme = GoogleFonts.muktaTextTheme();
 
+    const scriptFallbacks = [
+      'Noto Sans Devanagari',
+      'Noto Sans Gurmukhi',
+      'Noto Sans Gujarati',
+      'Noto Sans Telugu',
+      'Noto Sans Tamil',
+      'Noto Sans',
+      'sans-serif',
+    ];
+
     return ThemeData(
       useMaterial3: true,
       fontFamily: GoogleFonts.mukta().fontFamily,
+      fontFamilyFallback: scriptFallbacks,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primaryGreen,
         primary: AppColors.primaryGreen,

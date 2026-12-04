@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/models/cart_state.dart';
@@ -219,7 +221,7 @@ class _ProductCardState extends State<ProductCard> {
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Text(
-                                      '$discount% OFF',
+                                      '$discount% ${LanguageController.instance.tr('off')}',
                                       style: GoogleFonts.mukta(
                                         color: Colors.white,
                                         fontSize: isCompact ? 9.5 : 10.5,
@@ -326,7 +328,7 @@ class _ProductCardState extends State<ProductCard> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           // Brand / Manufacturer
-                          Text(
+                          TrText(
                             brandLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -341,7 +343,7 @@ class _ProductCardState extends State<ProductCard> {
                           SizedBox(height: isCompact ? 2 : 3),
 
                           // Product Title
-                          Text(
+                          TrText(
                             widget.product.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -752,7 +754,7 @@ class _ProductCardState extends State<ProductCard> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Text(
-          'Out of Stock',
+          LanguageController.instance.tr('out_of_stock'),
           style: GoogleFonts.mukta(
             fontSize: isCompact ? 11 : 12,
             fontWeight: FontWeight.w700,
@@ -780,7 +782,7 @@ class _ProductCardState extends State<ProductCard> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Text(
-          'Add to Cart',
+          LanguageController.instance.tr('add_to_cart'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.mukta(
@@ -812,7 +814,7 @@ class _ProductCardState extends State<ProductCard> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Text(
-          'Buy Now',
+          LanguageController.instance.tr('buy_now'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.mukta(

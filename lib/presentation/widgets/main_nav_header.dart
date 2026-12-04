@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 
 import '../../data/models/cart_state.dart';
@@ -713,7 +714,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                 filled: true,
                                 fillColor: Colors.white,
                                 hoverColor: Colors.white,
-                                hintText: 'Search products, crops, brands...',
+                                hintText: LanguageController.instance.tr('search_placeholder'),
                                 hintStyle: GoogleFonts.mukta(
                                   color: AppColors.textMuted,
                                   fontSize: 12,
@@ -778,7 +779,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                 const Icon(Icons.science_outlined, size: 16, color: AppColors.primaryDarkGreen),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Technical',
+                                  LanguageController.instance.tr('technical'),
                                   style: GoogleFonts.mukta(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -850,7 +851,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                   isCollapsed: true,
                                   filled: false,
                                   hintText:
-                                      'Search products, crops, brands or crop problems...',
+                                      LanguageController.instance.tr('search_placeholder'),
                                   hintStyle: GoogleFonts.mukta(
                                     color: const Color(0xFF78716C),
                                     fontSize: 13.5,
@@ -898,7 +899,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                   ),
                                 ),
                                 child: Text(
-                                  'Search',
+                                  LanguageController.instance.tr('search_btn'),
                                   style: GoogleFonts.mukta(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
@@ -947,7 +948,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Account',
+                                    LanguageController.instance.tr('account'),
                                     style: GoogleFonts.mukta(
                                       color: const Color(0xFF1C1917),
                                       fontWeight: FontWeight.w600,
@@ -1007,7 +1008,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                         ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Wishlist',
+                                    LanguageController.instance.tr('wishlist'),
                                     style: GoogleFonts.mukta(
                                       color: count > 0
                                           ? const Color(0xFFC81E1E)
@@ -1058,7 +1059,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Cart',
+                                    LanguageController.instance.tr('cart'),
                                     style: GoogleFonts.mukta(
                                       color: const Color(0xFF1C1917),
                                       fontWeight: FontWeight.w600,

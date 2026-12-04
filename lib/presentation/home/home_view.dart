@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
@@ -1273,7 +1275,7 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(height: 14),
                 Center(
                   child: ViewAllPillButton(
-                    label: 'View All',
+                    label: LanguageController.instance.tr('view_all'),
                     isMobile: true,
                     onTap: () => _openCategoryDetail(category.id, null),
                   ),
@@ -1437,12 +1439,16 @@ class _HomeViewState extends State<HomeView> {
     required VoidCallback onViewAll,
   }) {
     const brandRed = Color(0xFFC81E1E);
-    final words = title.trim().split(RegExp(r'\s+'));
-    final firstPart =
-        words.length > 1 ? '${words.sublist(0, words.length - 1).join(' ')} ' : '';
-    final lastWord = words.isNotEmpty ? words.last : title;
+    return AnimatedBuilder(
+      animation: DynamicTranslationService.instance,
+      builder: (context, _) {
+        final displayTitle = DynamicTranslationService.instance.translateSync(title);
+        final words = displayTitle.trim().split(RegExp(r'\s+'));
+        final firstPart =
+            words.length > 1 ? '${words.sublist(0, words.length - 1).join(' ')} ' : '';
+        final lastWord = words.isNotEmpty ? words.last : displayTitle;
 
-    return Row(
+        return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -1516,12 +1522,14 @@ class _HomeViewState extends State<HomeView> {
         if (!isMobile) ...[
           const SizedBox(width: 12),
           ViewAllPillButton(
-            label: 'View All',
+            label: LanguageController.instance.tr('view_all'),
             compact: true,
             onTap: onViewAll,
           ),
         ],
       ],
+    );
+      },
     );
   }
 
@@ -1563,7 +1571,7 @@ class _HomeViewState extends State<HomeView> {
     } else if (_selectedCategory != 'all') {
       title = _getCategoryTitle(_selectedCategory);
     } else {
-      title = 'Best Sellers';
+      title = LanguageController.instance.tr('best_sellers');
     }
 
     return Container(
@@ -1815,7 +1823,7 @@ class _HomeViewState extends State<HomeView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'View All',
+                LanguageController.instance.tr('view_all'),
                 style: GoogleFonts.mukta(
                   fontSize: isMobile ? 11.5 : 12.5,
                   fontWeight: FontWeight.w600,
@@ -2051,7 +2059,7 @@ class _HomeViewState extends State<HomeView> {
                                   ],
                                 ),
                                 const SizedBox(height: 5),
-                                Text(
+                                TrText(
                                   sub.name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -2129,7 +2137,7 @@ class _HomeViewState extends State<HomeView> {
                   const SizedBox(height: 14),
                   Center(
                     child: ViewAllPillButton(
-                      label: 'View All',
+                      label: LanguageController.instance.tr('view_all'),
                       isMobile: true,
                       onTap: () {
                         Navigator.push(

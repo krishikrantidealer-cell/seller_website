@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 
 class WhyShopWithEbsSection extends StatelessWidget {
@@ -72,7 +73,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'WHY SHOP WITH US',
+                      LanguageController.instance.tr('why_shop_with_us'),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 11 : 12,
@@ -91,9 +92,9 @@ class WhyShopWithEbsSection extends StatelessWidget {
                           color: AppColors.textPrimary,
                           height: 1.15,
                         ),
-                        children: const [
-                          TextSpan(text: 'Why Shop With '),
-                          TextSpan(
+                        children: [
+                          TextSpan(text: LanguageController.instance.tr('why_shop_with')),
+                          const TextSpan(
                             text: 'EBS?',
                             style: TextStyle(color: _brandRed),
                           ),
@@ -182,9 +183,9 @@ class WhyShopWithEbsSection extends StatelessWidget {
                 color: AppColors.textPrimary,
                 height: 1.15,
               ),
-              children: const [
-                TextSpan(text: 'Why Shop with '),
-                TextSpan(text: 'EBS?', style: TextStyle(color: _brandRed)),
+              children: [
+                TextSpan(text: LanguageController.instance.tr('why_shop_with')),
+                const TextSpan(text: 'EBS?', style: TextStyle(color: _brandRed)),
               ],
             ),
           ),
@@ -279,7 +280,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Need help choosing a product?',
+                  LanguageController.instance.tr('need_help_choosing'),
                   style: GoogleFonts.mukta(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
@@ -288,7 +289,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Our crop-care support team is here to help.',
+                  LanguageController.instance.tr('need_help_choosing_desc'),
                   style: GoogleFonts.mukta(
                     fontSize: 12,
                     color: const Color(0xFFD1D5DB),
@@ -302,7 +303,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                         onPressed: () => _launchExternal('tel:+919098544263'),
                         icon: const Icon(Icons.headset_mic_outlined, size: 15),
                         label: Text(
-                          'Ask an Expert',
+                          LanguageController.instance.tr('ask_expert'),
                           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -322,7 +323,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                         ),
                         icon: const Icon(Icons.chat_bubble_outline_rounded, size: 15),
                         label: Text(
-                          'WhatsApp',
+                          LanguageController.instance.tr('whatsapp'),
                           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                         style: ElevatedButton.styleFrom(

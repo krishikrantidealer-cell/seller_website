@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
@@ -493,7 +495,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     padding: EdgeInsets.zero,
                   ),
                   label: Text(
-                    'Buy Now',
+                    LanguageController.instance.tr('buy_now'),
                     style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -538,7 +540,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryGreen),
                             const SizedBox(width: 5),
                             Text(
-                              'Back',
+                              LanguageController.instance.tr('back'),
                               style: GoogleFonts.mukta(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -553,21 +555,21 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     InkWell(
                       onTap: () => Navigator.of(context).pop(),
                       child: Text(
-                        'Home',
+                        LanguageController.instance.tr('nav_home'),
                         style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ),
                     const SizedBox(width: 6),
                     const Icon(Icons.chevron_right_rounded, size: 15, color: AppColors.textMuted),
                     const SizedBox(width: 6),
-                    Text(
+                    TrText(
                       _product.category,
                       style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     const SizedBox(width: 6),
                     const Icon(Icons.chevron_right_rounded, size: 15, color: AppColors.textMuted),
                     const SizedBox(width: 6),
-                    Text(
+                    TrText(
                       _product.title,
                       style: GoogleFonts.mukta(
                         fontSize: 12,
@@ -947,7 +949,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   color: AppColors.lightGreen,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(
+                child: TrText(
                   _product.category.toUpperCase(),
                   style: GoogleFonts.mukta(
                     fontSize: 10.5,
@@ -963,8 +965,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   const Icon(Icons.storefront_rounded, size: 14, color: AppColors.textSecondary),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text(
-                      'Brand: ${_product.brandName.isNotEmpty ? _product.brandName : _product.vendor}',
+                    child: TrText(
+                      '${LanguageController.instance.tr('brand')}: ${_product.brandName.isNotEmpty ? _product.brandName : _product.vendor}',
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.mukta(
                         fontSize: 11.5,
@@ -981,7 +983,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           const SizedBox(height: 10),
 
           // Main Product Title
-          Text(
+          TrText(
             _product.title,
             style: GoogleFonts.mukta(
               fontSize: isMobile ? 17 : 21,
@@ -1018,8 +1020,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Text(
-                      'Active Composition: ${_product.technicalName}',
+                    child: TrText(
+                      '${LanguageController.instance.tr('active_composition')}: ${_product.technicalName}',
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 11 : 12,
                         fontWeight: FontWeight.w600,
@@ -1338,7 +1340,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                           ),
                         ),
                         Text(
-                          'Out of Stock',
+                          LanguageController.instance.tr('out_of_stock'),
                           style: GoogleFonts.mukta(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
@@ -1371,7 +1373,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                 onPressed: _onBuyNow,
                                 icon: const Icon(Icons.bolt_rounded, size: 20),
                                 label: Text(
-                                  'Buy Now',
+                                  LanguageController.instance.tr('buy_now'),
                                   style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w700),
                                 ),
                                 style: ElevatedButton.styleFrom(
@@ -1397,7 +1399,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                           child: Text(
-                            'Out of Stock',
+                            LanguageController.instance.tr('out_of_stock'),
                             style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -1484,7 +1486,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   ],
                   Flexible(
                     child: Text(
-                      'Add to Cart',
+                      LanguageController.instance.tr('add_to_cart'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.mukta(
@@ -1939,7 +1941,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Product Description',
+                  LanguageController.instance.tr('description'),
                   style: GoogleFonts.mukta(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -2352,8 +2354,32 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           )
         : _renderPlainText(_decodePlainTextEntities(cleaned), isMobile: isMobile);
 
+    final Widget activeDescriptionContent = LanguageController.instance.current.code == 'en'
+        ? descriptionContent
+        : AnimatedBuilder(
+            animation: DynamicTranslationService.instance,
+            builder: (context, _) {
+              final plain = _decodePlainTextEntities(
+                cleaned
+                    .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+                    .replaceAll(
+                      RegExp(r'</(p|div|li|h1|h2|h3|h4|tr)>', caseSensitive: false),
+                      '\n',
+                    )
+                    .replaceAll(RegExp(r'<[^>]*>'), '')
+                    .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+                    .trim(),
+              );
+              final lines = plain.split('\n').where((l) => l.trim().isNotEmpty).toList();
+              final translatedLines = lines
+                  .map((l) => DynamicTranslationService.instance.translateSync(l.trim()))
+                  .join('\n\n');
+              return _renderPlainText(translatedLines, isMobile: isMobile);
+            },
+          );
+
     if (!collapsible) {
-      return descriptionContent;
+      return activeDescriptionContent;
     }
 
     // 3 lines on mobile (~63px at 14px * 1.5 line height), ~4.5 lines on desktop
@@ -2375,7 +2401,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 children: [
                   SingleChildScrollView(
                     physics: const NeverScrollableScrollPhysics(),
-                    child: descriptionContent,
+                    child: activeDescriptionContent,
                   ),
                   if (!_isDescriptionExpanded)
                     Positioned(
