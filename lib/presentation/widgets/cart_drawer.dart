@@ -482,17 +482,17 @@ class QuickCartDrawer extends StatelessWidget {
 
                       final navigator = Navigator.of(context);
                       final messenger = ScaffoldMessenger.of(context);
+                      final user = AuthController.instance.currentUser;
                       final result = await FastrrCheckoutGateway.instance.openCheckout(
                         storeKey: '12910235',
                         items: items,
                         totalAmount: cart.subtotal,
+                        customerPhone: user?.phoneNumber,
+                        customerName: user?.name,
                       );
 
                       if (result.success) {
                         cart.clear();
-                        if (navigator.canPop()) {
-                          navigator.pop();
-                        }
                         if (AuthController.instance.isLoggedIn) {
                           navigator.push(
                             MaterialPageRoute(builder: (_) => const MyOrdersView()),
@@ -505,6 +505,15 @@ class QuickCartDrawer extends StatelessWidget {
                             ),
                           );
                         }
+                      } else if (result.errorMessage != null &&
+                          result.errorMessage!.isNotEmpty &&
+                          result.errorMessage != 'Checkout dismissed') {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(result.errorMessage!),
+                            backgroundColor: const Color(0xFFB91C1C),
+                          ),
+                        );
                       }
                     },
                     icon: const Icon(Icons.lock_rounded, size: 16),

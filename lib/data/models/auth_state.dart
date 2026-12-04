@@ -6,7 +6,9 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/websocket_service.dart';
 import '../../core/storage/token_storage.dart';
+import 'cart_state.dart';
 import 'order_models.dart';
+import 'wishlist_state.dart';
 
 /// User representation for authenticated farmers/customers
 class UserModel {
@@ -146,6 +148,11 @@ class AuthController extends ChangeNotifier {
   AuthController._internal({ApiClient? apiClient, TokenStorage? tokenStorage})
       : _apiClient = apiClient ?? ApiClient(),
         _tokenStorage = tokenStorage ?? TokenStorage() {
+    ApiClient.onSessionExpired = () {
+      if (_currentUser != null) {
+        logout();
+      }
+    };
     WebSocketService().authRevokedUpdates.listen((_) {
       if (_currentUser != null) {
         logout();
@@ -541,14 +548,21 @@ class AuthController extends ChangeNotifier {
   }
 
   /// Log out from session and clear stored tokens, downgrading WS to /ws/public
-  void logout() {
+  Future<void> logout() async {
+    final prevPhone = _currentUser?.phoneNumber;
     _currentUser = null;
     _pendingPhone = null;
     _errorMessage = null;
     notifyListeners();
     OrdersController.instance.clear();
+    CartController.instance.clear();
+    WishlistController.instance.clear();
     try {
-      _tokenStorage.clearSession();
+      if (prevPhone != null && prevPhone.isNotEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove('seller_website_profile_v1_$prevPhone');
+      }
+      await _tokenStorage.clearSession();
     } catch (_) {}
     // Reconnect on /ws/public so catalog/banner live updates continue after logout
     WebSocketService().connect(forceReconnect: true);

@@ -11,6 +11,8 @@ import 'fastrr_checkout_gateway.dart';
 FastrrCheckoutGateway createFastrrGateway() => WebFastrrCheckoutGateway();
 
 class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
+  bool _isInFlight = false;
+
   @override
   Future<FastrrCheckoutResult> openCheckout({
     required String storeKey,
@@ -19,7 +21,20 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
     String? customerPhone,
     String? customerName,
   }) async {
+    if (_isInFlight) {
+      return const FastrrCheckoutResult(
+        success: false,
+        errorMessage: 'Checkout is already open',
+      );
+    }
+    _isInFlight = true;
     final completer = Completer<FastrrCheckoutResult>();
+    void finish(FastrrCheckoutResult result) {
+      _isInFlight = false;
+      if (!completer.isCompleted) {
+        completer.complete(result);
+      }
+    }
 
     String? checkoutToken;
     String? confirmToken;
@@ -70,6 +85,7 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
       if (tokenResp.statusCode < 200 || tokenResp.statusCode >= 300 || decoded is! Map) {
         final msg = (decoded is Map ? decoded['message'] : null)?.toString() ??
             'Failed to initialize Fastrr Checkout (${tokenResp.statusCode}).';
+        _isInFlight = false;
         return FastrrCheckoutResult(success: false, errorMessage: msg);
       }
 
@@ -81,12 +97,14 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
         storeUrl = data['storeUrl']?.toString();
       }
       if (checkoutToken == null || checkoutToken.isEmpty) {
+        _isInFlight = false;
         return const FastrrCheckoutResult(
           success: false,
           errorMessage: 'Backend did not return a valid Fastrr checkout token.',
         );
       }
     } catch (e) {
+      _isInFlight = false;
       return FastrrCheckoutResult(
         success: false,
         errorMessage: 'Unable to reach checkout server: $e',
@@ -160,31 +178,25 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
                   .timeout(const Duration(seconds: 10));
             }
           } catch (_) {}
-          if (!completer.isCompleted) {
-            completer.complete(FastrrCheckoutResult(
-              success: true,
-              rawResponse: raw,
-            ));
-          }
+          finish(FastrrCheckoutResult(
+            success: true,
+            rawResponse: raw,
+          ));
         }());
       }).toJS;
 
       final dismissCallback = (() {
-        if (!completer.isCompleted) {
-          completer.complete(const FastrrCheckoutResult(
-            success: false,
-            errorMessage: 'Checkout dismissed by customer',
-          ));
-        }
+        finish(const FastrrCheckoutResult(
+          success: false,
+          errorMessage: 'Checkout dismissed by customer',
+        ));
       }).toJS;
 
       final failureCallback = ((JSString error) {
-        if (!completer.isCompleted) {
-          completer.complete(FastrrCheckoutResult(
-            success: false,
-            errorMessage: error.toDart,
-          ));
-        }
+        finish(FastrrCheckoutResult(
+          success: false,
+          errorMessage: error.toDart,
+        ));
       }).toJS;
 
       globalContext.callMethod(
@@ -195,12 +207,10 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
         failureCallback,
       );
     } catch (e) {
-      if (!completer.isCompleted) {
-        completer.complete(FastrrCheckoutResult(
-          success: false,
-          errorMessage: e.toString(),
-        ));
-      }
+      finish(FastrrCheckoutResult(
+        success: false,
+        errorMessage: e.toString(),
+      ));
     }
 
     return completer.future;

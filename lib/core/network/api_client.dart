@@ -7,6 +7,8 @@ import '../storage/token_storage.dart';
 import 'api_exception.dart';
 
 class ApiClient {
+  static void Function()? onSessionExpired;
+
   final http.Client _client;
   final TokenStorage _tokenStorage;
   final String _baseUrl;
@@ -101,6 +103,7 @@ class ApiClient {
         }
       }
       await _tokenStorage.clearSession();
+      onSessionExpired?.call();
       _refreshCompleter!.complete(false);
       return false;
     } catch (_) {
