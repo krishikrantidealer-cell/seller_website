@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../constants/api_endpoints.dart';
 import '../storage/token_storage.dart';
+import 'api_client.dart';
 
 /// Real-time Enterprise WebSocket Client for Seller Website.
 /// Connects to `/ws` on `ebs_biocrop_backend`, maintains a 15-second PING/PONG
@@ -59,30 +60,37 @@ class WebSocketService {
   /// - Anonymous storefront visitors connect to `/ws/public` for real-time catalog updates.
   Future<void> connect({String? customUrl, String? token, String? userId, bool forceReconnect = false}) async {
     if (!enabled || _isTestEnvironment) return;
+    if (_isConnecting && !forceReconnect) return;
 
-    final storage = _tokenStorage ?? TokenStorage();
-    final effectiveToken = token ?? await storage.getAccessToken();
-    final effectiveUserId = userId ?? await storage.getUserId();
-    final hasAuth = effectiveToken != null &&
-        effectiveToken.isNotEmpty &&
-        effectiveUserId != null &&
-        effectiveUserId.isNotEmpty;
-
-    // Upgrade guest /ws/public connection to authenticated /ws when credentials become available.
-    if ((_isConnected || _isConnecting) && !forceReconnect) {
-      if (_isPublicChannel && hasAuth) {
-        disconnect();
-      } else {
-        return;
-      }
-    } else if (forceReconnect) {
-      disconnect();
-    }
-
-    _manualDisconnect = false;
     _isConnecting = true;
+    String? effectiveToken = token;
+    String? effectiveUserId = userId;
+    bool hasAuth = false;
 
     try {
+      final storage = _tokenStorage ?? TokenStorage();
+      effectiveToken ??= await storage.getAccessToken();
+      effectiveUserId ??= await storage.getUserId();
+      hasAuth = effectiveToken != null &&
+          effectiveToken.isNotEmpty &&
+          effectiveUserId != null &&
+          effectiveUserId.isNotEmpty;
+
+      // Upgrade guest /ws/public connection to authenticated /ws when credentials become available.
+      if (_isConnected && !forceReconnect) {
+        if (_isPublicChannel && hasAuth) {
+          disconnect();
+          _isConnecting = true;
+        } else {
+          _isConnecting = false;
+          return;
+        }
+      } else if (forceReconnect) {
+        disconnect();
+        _isConnecting = true;
+      }
+
+      _manualDisconnect = false;
       _isPublicChannel = (customUrl == null || customUrl.isEmpty) && !hasAuth;
       final wsUri = _resolveWebSocketUri(
         customUrl: customUrl,
@@ -120,7 +128,20 @@ class WebSocketService {
       // Await ready so handshake failures (e.g. WebSocketChannelException) are
       // caught cleanly instead of leaking as unhandled zone errors.
       await _channel!.ready;
+      if (!_isConnected) {
+        _isConnected = true;
+        _isConnecting = false;
+        _connectionStateController.add(true);
+        _retryCount = 0;
+        if (!_isTestEnvironment) {
+          _startHeartbeat();
+        }
+      }
     } catch (_) {
+      if (hasAuth && (customUrl == null || customUrl.isEmpty)) {
+        // Refresh expired JWT before retrying so we don't loop on 401
+        await ApiClient.shared.refreshSessionIfNeeded();
+      }
       _handleDisconnect();
     }
   }

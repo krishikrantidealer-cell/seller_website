@@ -39,6 +39,10 @@ class CartController extends ChangeNotifier {
         return;
       }
       final raw = prefs.getString(_storageKey);
+      if (_clearedExplicitly) {
+        await prefs.remove(_storageKey);
+        return;
+      }
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
       if (decoded is! List) return;
@@ -52,10 +56,15 @@ class CartController extends ChangeNotifier {
         final variant = ProductVariant.fromPublicJson(varMap);
         final qty = (m['quantity'] is num) ? (m['quantity'] as num).toInt() : 1;
         if (prod.id.isNotEmpty && variant.id.isNotEmpty && qty > 0) {
-          _items['${prod.id}_${variant.id}'] = CartItem(product: prod, variant: variant, quantity: qty);
+          final key = '${prod.id}_${variant.id}';
+          if (_items.containsKey(key)) {
+            _items[key]!.quantity += qty;
+          } else {
+            _items[key] = CartItem(product: prod, variant: variant, quantity: qty);
+          }
         }
       }
-      if (_items.isNotEmpty) notifyListeners();
+      if (_items.isNotEmpty) super.notifyListeners();
     } catch (_) {}
   }
 

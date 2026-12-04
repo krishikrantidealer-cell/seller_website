@@ -778,12 +778,12 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
                   )
                 : TextButton.icon(
                     onPressed: () async {
-                      for (final c in _controllers) {
-                        c.clear();
-                      }
-                      _focusNodes[0].requestFocus();
                       final sent = await auth.resendOtp();
-                      if (sent) {
+                      if (sent && mounted) {
+                        for (final c in _controllers) {
+                          c.clear();
+                        }
+                        _focusNodes[0].requestFocus();
                         _startTimer();
                       }
                     },

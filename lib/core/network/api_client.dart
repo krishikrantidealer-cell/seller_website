@@ -8,12 +8,13 @@ import 'api_exception.dart';
 
 class ApiClient {
   static void Function()? onSessionExpired;
+  static final ApiClient shared = ApiClient();
+  static Completer<bool>? _sharedRefreshCompleter;
 
   final http.Client _client;
   final TokenStorage _tokenStorage;
   final String _baseUrl;
   final Duration _timeout;
-  Completer<bool>? _refreshCompleter;
 
   ApiClient({
     http.Client? client,
@@ -64,15 +65,17 @@ class ApiClient {
     return headers;
   }
 
+  Future<bool> refreshSessionIfNeeded() => _refreshAccessToken();
+
   Future<bool> _refreshAccessToken() async {
-    if (_refreshCompleter != null) {
-      return _refreshCompleter!.future;
+    if (_sharedRefreshCompleter != null) {
+      return _sharedRefreshCompleter!.future;
     }
-    _refreshCompleter = Completer<bool>();
+    _sharedRefreshCompleter = Completer<bool>();
     try {
       final refreshToken = await _tokenStorage.getRefreshToken();
       if (refreshToken == null || refreshToken.isEmpty) {
-        _refreshCompleter!.complete(false);
+        _sharedRefreshCompleter!.complete(false);
         return false;
       }
       final uri = _buildUri(ApiEndpoints.refreshToken);
@@ -97,20 +100,20 @@ class ApiClient {
               role: (await _tokenStorage.getRole()) ?? 'ROLE_CUSTOMER',
               phoneNumber: await _tokenStorage.getPhoneNumber(),
             );
-            _refreshCompleter!.complete(true);
+            _sharedRefreshCompleter!.complete(true);
             return true;
           }
         }
       }
       await _tokenStorage.clearSession();
       onSessionExpired?.call();
-      _refreshCompleter!.complete(false);
+      _sharedRefreshCompleter!.complete(false);
       return false;
     } catch (_) {
-      _refreshCompleter!.complete(false);
+      _sharedRefreshCompleter!.complete(false);
       return false;
     } finally {
-      _refreshCompleter = null;
+      _sharedRefreshCompleter = null;
     }
   }
 

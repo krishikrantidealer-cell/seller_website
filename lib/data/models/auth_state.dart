@@ -146,7 +146,7 @@ class AuthController extends ChangeNotifier {
   bool _sessionRestored = false;
 
   AuthController._internal({ApiClient? apiClient, TokenStorage? tokenStorage})
-      : _apiClient = apiClient ?? ApiClient(),
+      : _apiClient = apiClient ?? ApiClient.shared,
         _tokenStorage = tokenStorage ?? TokenStorage() {
     ApiClient.onSessionExpired = () {
       if (_currentUser != null) {
@@ -247,6 +247,13 @@ class AuthController extends ChangeNotifier {
       notifyListeners();
       return true;
     } on ApiException catch (e) {
+      final match = RegExp(r'(\d+)\s*s', caseSensitive: false).firstMatch(e.message);
+      if (match != null) {
+        final parsed = int.tryParse(match.group(1)!);
+        if (parsed != null && parsed > 0) {
+          _cooldownSeconds = parsed;
+        }
+      }
       _errorMessage = e.message;
       _isLoading = false;
       notifyListeners();
@@ -341,6 +348,13 @@ class AuthController extends ChangeNotifier {
       await fetchRemoteProfile();
       return true;
     } on ApiException catch (e) {
+      final match = RegExp(r'(\d+)\s*s', caseSensitive: false).firstMatch(e.message);
+      if (match != null) {
+        final parsed = int.tryParse(match.group(1)!);
+        if (parsed != null && parsed > 0) {
+          _cooldownSeconds = parsed;
+        }
+      }
       _errorMessage = e.message;
       _isLoading = false;
       notifyListeners();
@@ -557,6 +571,9 @@ class AuthController extends ChangeNotifier {
     OrdersController.instance.clear();
     CartController.instance.clear();
     WishlistController.instance.clear();
+    try {
+      await _apiClient.post(ApiEndpoints.logout, requiresAuth: true).timeout(const Duration(seconds: 4));
+    } catch (_) {}
     try {
       if (prevPhone != null && prevPhone.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();

@@ -127,7 +127,7 @@ class OrderConfirmationResult {
 class CheckoutService {
   final ApiClient _apiClient;
 
-  CheckoutService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
+  CheckoutService({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient.shared;
 
   /// Check pincode serviceability via Shiprocket (Public)
   Future<ShiprocketServiceabilityResult> checkServiceability(String pincode) async {
