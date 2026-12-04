@@ -319,6 +319,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
                       cartItemCount: CartController.instance.totalCount,
                       onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                      showCartOnMobile: true,
                     );
                   },
                 ),

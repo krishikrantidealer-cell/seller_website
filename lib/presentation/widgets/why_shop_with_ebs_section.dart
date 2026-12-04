@@ -54,6 +54,10 @@ class WhyShopWithEbsSection extends StatelessWidget {
         final isMobile = width < 680;
         final isTablet = width >= 680 && width < 1024;
 
+        if (isMobile) {
+          return _buildMobileSection();
+        }
+
         return CustomPaint(
           painter: _RollingHillsBackgroundPainter(),
           child: Container(
@@ -112,6 +116,231 @@ class WhyShopWithEbsSection extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMobileSection() {
+    const mobileCards = [
+      (
+        icon: Icons.verified_user_outlined,
+        iconBg: Color(0xFFFEE2E2),
+        iconColor: _brandRed,
+        title: 'Product Confidence',
+        desc: 'Clear product information to help you make informed choices.',
+      ),
+      (
+        icon: Icons.local_shipping_outlined,
+        iconBg: Color(0xFFFEE2E2),
+        iconColor: _brandRed,
+        title: 'Pan-India Reach',
+        desc: 'Delivery support across India.',
+      ),
+      (
+        icon: Icons.headset_mic_outlined,
+        iconBg: Color(0xFFFEE2E2),
+        iconColor: _brandRed,
+        title: 'Expert Guidance',
+        desc: 'Get guidance from our agri experts on choosing the right product.',
+      ),
+      (
+        icon: Icons.chat_bubble_outline_rounded,
+        iconBg: Color(0xFFDCFCE7),
+        iconColor: Color(0xFF15803D),
+        title: 'Dedicated Support',
+        desc: 'Assistance through Call and WhatsApp.',
+      ),
+    ];
+
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFFDF8F4),
+      padding: const EdgeInsets.fromLTRB(16, 26, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(width: 18, height: 2, color: _brandRed),
+              const SizedBox(width: 8),
+              Text(
+                'THE EBS ADVANTAGE',
+                style: GoogleFonts.mukta(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: _brandRed,
+                  letterSpacing: 1.3,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          RichText(
+            text: TextSpan(
+              style: GoogleFonts.mukta(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+                height: 1.15,
+              ),
+              children: const [
+                TextSpan(text: 'Why Shop with '),
+                TextSpan(text: 'EBS?', style: TextStyle(color: _brandRed)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          for (int row = 0; row < 2; row++) ...[
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int col = 0; col < 2; col++) ...[
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFF1ECE7)),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x07000000),
+                              blurRadius: 10,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: mobileCards[row * 2 + col].iconBg,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                mobileCards[row * 2 + col].icon,
+                                size: 18,
+                                color: mobileCards[row * 2 + col].iconColor,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              mobileCards[row * 2 + col].title,
+                              style: GoogleFonts.mukta(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                                height: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              mobileCards[row * 2 + col].desc,
+                              style: GoogleFonts.mukta(
+                                fontSize: 11.5,
+                                height: 1.35,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (col == 0) const SizedBox(width: 10),
+                  ],
+                ],
+              ),
+            ),
+            if (row == 0) const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1F1D1B), Color(0xFF47161B)],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x1A000000),
+                  blurRadius: 14,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Need help choosing a product?',
+                  style: GoogleFonts.mukta(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Our crop-care support team is here to help.',
+                  style: GoogleFonts.mukta(
+                    fontSize: 12,
+                    color: const Color(0xFFD1D5DB),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _launchExternal('tel:+919098544263'),
+                        icon: const Icon(Icons.headset_mic_outlined, size: 15),
+                        label: Text(
+                          'Ask an Expert',
+                          style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _brandRed,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _launchExternal(
+                          'https://wa.me/919098544263?text=Hello%20EBS%20Krishi%20Dukaan%2C%20I%20need%20help%20choosing%20a%20product.',
+                        ),
+                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 15),
+                        label: Text(
+                          'WhatsApp',
+                          style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF43A047),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

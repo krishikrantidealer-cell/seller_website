@@ -383,6 +383,7 @@ class ProductItem {
         for (final cand in candidates) {
           if (cand != null && cand.isNotEmpty) {
             addCandidate(cand);
+            break; // One primary URL per ProductImage so 1-image products don't show duplicate thumbnails
           }
         }
       }

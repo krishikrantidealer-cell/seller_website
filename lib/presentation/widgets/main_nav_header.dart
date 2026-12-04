@@ -31,6 +31,7 @@ class MainNavHeader extends StatefulWidget {
   final VoidCallback? onTechnicalSearchTap;
 
   final VoidCallback? onMenuTap;
+  final bool showCartOnMobile;
 
   const MainNavHeader({
     super.key,
@@ -40,6 +41,7 @@ class MainNavHeader extends StatefulWidget {
     this.onCartTap,
     this.onTechnicalSearchTap,
     this.onMenuTap,
+    this.showCartOnMobile = false,
   });
 
   @override
@@ -601,6 +603,56 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                         const SizedBox(width: 8),
                         // On mobile, Home / Cart / Wishlist / Profile live in MobileBottomNavBar,
                         // keeping the top bar clean with Menu + Logo + Support call icon.
+                        if (widget.showCartOnMobile) ...[
+                          Material(
+                            color: AppColors.lightGreen.withValues(alpha: 0.65),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: widget.onCartTap,
+                              child: Tooltip(
+                                message: 'Cart',
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      const Icon(
+                                        Icons.shopping_cart_outlined,
+                                        color: AppColors.primaryGreen,
+                                        size: 25,
+                                      ),
+                                      if ((widget.cartItemCount ?? 0) > 0)
+                                        Positioned(
+                                          right: -5,
+                                          top: -5,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFC62828),
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                            constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              '${widget.cartItemCount}',
+                                              style: GoogleFonts.mukta(
+                                                color: Colors.white,
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.w800,
+                                                height: 1.0,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                         Material(
                           color: AppColors.lightGreen.withValues(alpha: 0.65),
                           shape: const CircleBorder(),

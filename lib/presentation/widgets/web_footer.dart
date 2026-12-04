@@ -85,26 +85,21 @@ class WebFooter extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _brandColumn(context, compact: true),
-                        const SizedBox(height: 20),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: _shopColumn(context)),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _supportLinksColumn(context),
-                                  const SizedBox(height: 20),
-                                  _companyColumn(context),
-                                ],
-                              ),
-                            ),
-                          ],
+                        _brandColumn(context, compact: true, showScrollTop: true),
+                        const SizedBox(height: 18),
+                        _MobileFooterAccordion(
+                          title: 'SHOP',
+                          child: _shopColumn(context, hideTitle: true),
                         ),
-                        const SizedBox(height: 20),
+                        _MobileFooterAccordion(
+                          title: 'CUSTOMER SUPPORT',
+                          child: _supportLinksColumn(context, hideTitle: true),
+                        ),
+                        _MobileFooterAccordion(
+                          title: 'COMPANY',
+                          child: _companyColumn(context, hideTitle: true),
+                        ),
+                        const SizedBox(height: 16),
                         _supportColumn(context, compact: true),
                       ],
                     );
@@ -184,7 +179,7 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _brandColumn(BuildContext context, {bool compact = false}) {
+  Widget _brandColumn(BuildContext context, {bool compact = false, bool showScrollTop = false}) {
     return Container(
       padding: EdgeInsets.all(compact ? 16 : 22),
       decoration: BoxDecoration(
@@ -203,47 +198,77 @@ class WebFooter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SvgPicture.asset(
-              'assets/images/ebs_logo.svg',
-              height: 44,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.eco_rounded,
-                      color: AppColors.primaryGreen, size: 22),
-                  const SizedBox(width: 8),
-                  RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: 'EBS ',
-                          style: GoogleFonts.mukta(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryCrimson,
-                          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SvgPicture.asset(
+                  'assets/images/ebs_logo.svg',
+                  height: 44,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.eco_rounded,
+                          color: AppColors.primaryGreen, size: 22),
+                      const SizedBox(width: 8),
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'EBS ',
+                              style: GoogleFonts.mukta(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primaryCrimson,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'Krishi Dukaan',
+                              style: GoogleFonts.mukta(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+                          ],
                         ),
-                        TextSpan(
-                          text: 'Krishi Dukaan',
-                          style: GoogleFonts.mukta(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+              if (showScrollTop)
+                InkWell(
+                  onTap: () {
+                    final ctrl = PrimaryScrollController.maybeOf(context);
+                    if (ctrl != null && ctrl.hasClients) {
+                      ctrl.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 450),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2F2B29),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF423D3A)),
+                    ),
+                    child: const Icon(Icons.arrow_upward_rounded, size: 17, color: Colors.white),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 18),
           Text(
@@ -281,11 +306,11 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _shopColumn(BuildContext context) {
+  Widget _shopColumn(BuildContext context, {bool hideTitle = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _columnTitle('SHOP'),
+        if (!hideTitle) _columnTitle('SHOP'),
         _footerLink(
           'Shop All Products',
           onTap: () {
@@ -367,11 +392,11 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _supportLinksColumn(BuildContext context) {
+  Widget _supportLinksColumn(BuildContext context, {bool hideTitle = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _columnTitle('CUSTOMER SUPPORT'),
+        if (!hideTitle) _columnTitle('CUSTOMER SUPPORT'),
         _footerLink(
           'My Saved Wishlist',
           onTap: () {
@@ -425,11 +450,11 @@ class WebFooter extends StatelessWidget {
     );
   }
 
-  Widget _companyColumn(BuildContext context) {
+  Widget _companyColumn(BuildContext context, {bool hideTitle = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _columnTitle('COMPANY'),
+        if (!hideTitle) _columnTitle('COMPANY'),
         _footerLink(
           'About Us',
           onTap: () => _showPolicyDialog(
@@ -990,5 +1015,69 @@ class YouTubeLogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _MobileFooterAccordion extends StatefulWidget {
+  final String title;
+  final Widget child;
+
+  const _MobileFooterAccordion({
+    required this.title,
+    required this.child,
+  });
+
+  @override
+  State<_MobileFooterAccordion> createState() => _MobileFooterAccordionState();
+}
+
+class _MobileFooterAccordionState extends State<_MobileFooterAccordion> {
+  bool _expanded = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  widget.title,
+                  style: GoogleFonts.mukta(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFC62828),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _expanded ? Icons.remove_rounded : Icons.add_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_expanded) ...[
+          widget.child,
+          const SizedBox(height: 8),
+        ],
+        const Divider(height: 1, color: Color(0xFF2D2A28)),
+      ],
+    );
+  }
 }
 
