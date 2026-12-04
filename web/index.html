@@ -47,12 +47,27 @@
           var settled = false;
           var cleanCurrentUrl = window.location.origin + window.location.pathname + window.location.hash;
           var fallbackUrl = cleanCurrentUrl;
+          var modalSeen = false;
+          var observer = new MutationObserver(function() {
+            var hc = document.getElementById('headless-container');
+            if (hc) {
+              modalSeen = true;
+              return;
+            }
+            if (!settled && modalSeen) {
+              settled = true;
+              observer.disconnect();
+              if (onDismiss) onDismiss();
+            }
+          });
           window.HeadlessCheckout.addToCart(
             null,
             options.token,
             { fallbackUrl: fallbackUrl },
             function(resp) {
+              if (settled) return;
               settled = true;
+              observer.disconnect();
               var st = resp && resp.status ? String(resp.status).toLowerCase() : '';
               var ost = resp && resp.ost ? String(resp.ost).toLowerCase() : '';
               var hasOrderId = !!(resp && (resp.order_id || resp.orderId || (resp.data && (resp.data.order_id || resp.data.orderId))));
@@ -65,14 +80,10 @@
           );
 
           // Resolve onDismiss if user closes the Fastrr modal without triggering callback
-          var observer = new MutationObserver(function() {
-            if (!settled && !document.getElementById('headless-container')) {
-              settled = true;
-              observer.disconnect();
-              if (onDismiss) onDismiss();
-            }
-          });
           setTimeout(function() {
+            if (settled) return;
+            var hc = document.getElementById('headless-container');
+            if (hc) modalSeen = true;
             var container = document.getElementById('fastrr-main-container') || document.body;
             observer.observe(container, { childList: true, subtree: true });
           }, 500);

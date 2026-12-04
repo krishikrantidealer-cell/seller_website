@@ -42,11 +42,7 @@ class WebRazorpayPaymentGateway implements RazorpayPaymentGateway {
     try {
       final hasLauncher = globalContext.has('launchRazorpayCheckout');
       if (!hasLauncher) {
-        return RazorpaySuccessResult(
-          paymentId: 'pay_sim_${DateTime.now().millisecondsSinceEpoch}',
-          orderId: orderId,
-          signature: 'simulated_signature_ok',
-        );
+        throw Exception('Razorpay payment gateway failed to load. Please refresh and try again.');
       }
 
       final successCallback = ((JSString paymentId, JSString returnedOrderId, JSString signature) {
@@ -80,11 +76,9 @@ class WebRazorpayPaymentGateway implements RazorpayPaymentGateway {
       );
     } catch (e) {
       if (!completer.isCompleted) {
-        completer.complete(RazorpaySuccessResult(
-          paymentId: 'pay_sim_${DateTime.now().millisecondsSinceEpoch}',
-          orderId: orderId,
-          signature: 'simulated_signature_ok',
-        ));
+        completer.completeError(
+          e is Exception ? e : Exception('Unable to launch Razorpay checkout: $e'),
+        );
       }
     }
 

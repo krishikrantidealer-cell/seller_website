@@ -19,6 +19,7 @@ import 'presentation/widgets/floating_whatsapp_button.dart';
 
 void main() async {
   WebUrlHelper.captureInitialUrl();
+  WebUrlHelper.attachNavigator(SellerWebsiteApp.rootNavigatorKey);
   WidgetsFlutterBinding.ensureInitialized();
   await InjectionContainer.instance.init();
   await LanguageController.instance.init();
@@ -26,6 +27,9 @@ void main() async {
 }
 
 class SellerWebsiteApp extends StatelessWidget {
+  static final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>();
+
   final CategoryRepository? categoryRepository;
   final ProductRepository? productRepository;
 
@@ -64,6 +68,7 @@ class SellerWebsiteApp extends StatelessWidget {
           animation: LanguageController.instance,
           builder: (context, _) {
             return MaterialApp(
+              navigatorKey: rootNavigatorKey,
               title: 'EBS Essential BioCrop Science | Agriculture E-Commerce',
               debugShowCheckedModeBanner: false,
               locale: Locale(LanguageController.instance.current.code),

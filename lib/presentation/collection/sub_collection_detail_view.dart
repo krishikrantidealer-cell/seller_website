@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
-import '../../data/models/cart_state.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
 import '../../data/services/product_api_service.dart';
@@ -134,7 +133,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
   }
 
   void _onAddToCart(ProductItem product, ProductVariant variant) {
-    CartController.instance.addItem(product, variant, 1);
+    // ProductCard already adds the selected variant to CartController before invoking this callback.
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     CartToast.show(
       context,
@@ -144,7 +143,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
   }
 
   void _onBuyNow(ProductItem product, ProductVariant variant) {
-    CartController.instance.addItem(product, variant, 1);
+    // ProductCard already adds the selected variant to CartController before invoking this callback.
     _scaffoldKey.currentState?.openEndDrawer();
   }
 

@@ -126,6 +126,7 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
     try {
       final hasLauncher = globalContext.has('launchFastrrCheckout');
       if (!hasLauncher) {
+        _isInFlight = false;
         return const FastrrCheckoutResult(
           success: false,
           errorMessage: 'Fastrr Checkout SDK not detected in browser.',
@@ -140,10 +141,17 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
             final parsed = jsonDecode(raw);
             final Map<String, dynamic> confirmPayload =
                 parsed is Map ? Map<String, dynamic>.from(parsed) : <String, dynamic>{};
+            final nestedData = confirmPayload['data'] is Map
+                ? Map<String, dynamic>.from(confirmPayload['data'] as Map)
+                : null;
             orderId = (confirmPayload['order_id'] ??
                     confirmPayload['orderId'] ??
                     confirmPayload['fastrr_order_id'] ??
-                    confirmPayload['id'])
+                    confirmPayload['id'] ??
+                    nestedData?['order_id'] ??
+                    nestedData?['orderId'] ??
+                    nestedData?['fastrr_order_id'] ??
+                    nestedData?['id'])
                 ?.toString();
             if (confirmPayload['items'] == null && confirmPayload['line_items'] == null) {
               confirmPayload['items'] = items
@@ -169,15 +177,31 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
               confirmPayload['fastrrToken'] = checkoutToken;
             }
             if (orderId != null && orderId.isNotEmpty) {
-              await http
+              final confirmResp = await http
                   .post(
                     Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.fastrrCheckoutConfirm}'),
                     headers: reqHeaders,
                     body: jsonEncode(confirmPayload),
                   )
                   .timeout(const Duration(seconds: 10));
+              if (confirmResp.statusCode < 200 || confirmResp.statusCode >= 300) {
+                finish(FastrrCheckoutResult(
+                  success: false,
+                  errorMessage:
+                      'Order confirmation failed (${confirmResp.statusCode}). Please check My Orders or contact support.',
+                  rawResponse: raw,
+                ));
+                return;
+              }
             }
-          } catch (_) {}
+          } catch (e) {
+            finish(FastrrCheckoutResult(
+              success: false,
+              errorMessage: 'Failed to confirm order with server: $e',
+              rawResponse: raw,
+            ));
+            return;
+          }
           finish(FastrrCheckoutResult(
             success: true,
             rawResponse: raw,

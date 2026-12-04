@@ -1,7 +1,14 @@
 import 'dart:js_interop';
+import 'package:flutter/widgets.dart';
 
 @JS('window.history.replaceState')
 external void _historyReplaceState(JSAny? data, String unused, String url);
+
+@JS('window.history.pushState')
+external void _historyPushState(JSAny? data, String unused, String url);
+
+@JS('window.addEventListener')
+external void _addWindowListener(String type, JSFunction listener);
 
 class WebUrlHelper {
   static final List<String> _routeStack = ['/'];
@@ -9,6 +16,29 @@ class WebUrlHelper {
   static bool _capturedFastrrRedirect = false;
   static bool _capturedFastrrSuccess = false;
   static bool _captured = false;
+  static bool _popStateAttached = false;
+  static bool _isHandlingPopState = false;
+  static GlobalKey<NavigatorState>? _navigatorKey;
+
+  static void attachNavigator(GlobalKey<NavigatorState> navigatorKey) {
+    _navigatorKey = navigatorKey;
+    if (_popStateAttached) return;
+    _popStateAttached = true;
+    try {
+      _addWindowListener(
+        'popstate',
+        ((JSAny? _) {
+          final nav = _navigatorKey?.currentState;
+          if (nav != null && nav.canPop()) {
+            _isHandlingPopState = true;
+            nav.maybePop().whenComplete(() {
+              _isHandlingPopState = false;
+            });
+          }
+        }).toJS,
+      );
+    } catch (_) {}
+  }
 
   /// Must be called at the very start of main() BEFORE runApp(), because
   /// Flutter Web's MaterialApp Navigator resets window.location to '/' on boot.
@@ -61,7 +91,7 @@ class WebUrlHelper {
     if (_routeStack.isEmpty || _routeStack.last != norm) {
       _routeStack.add(norm);
     }
-    _applyUrl(norm);
+    _applyUrl(norm, push: true);
   }
 
   static void popRoute(String route) {
@@ -70,6 +100,7 @@ class WebUrlHelper {
     if (idx > 0) {
       _routeStack.removeAt(idx);
     }
+    if (_isHandlingPopState) return;
     _applyUrl(_routeStack.isNotEmpty ? _routeStack.last : '/');
   }
 
@@ -86,10 +117,14 @@ class WebUrlHelper {
     return clean.startsWith('/') ? clean : '/$clean';
   }
 
-  static void _applyUrl(String route) {
+  static void _applyUrl(String route, {bool push = false}) {
     final target = route == '/' ? '/' : '/#$route';
     try {
-      _historyReplaceState(null, '', target);
+      if (push) {
+        _historyPushState(null, '', target);
+      } else {
+        _historyReplaceState(null, '', target);
+      }
     } catch (_) {}
   }
 }

@@ -1,5 +1,8 @@
+import 'package:flutter/widgets.dart';
+
 class WebUrlHelper {
   static void captureInitialUrl() {}
+  static void attachNavigator(GlobalKey<NavigatorState> navigatorKey) {}
   static String get initialRoutePath => '/';
   static bool get hasFastrrRedirect => false;
   static bool get isFastrrSuccess => false;

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
-import '../../data/models/cart_state.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
 import '../../data/services/product_api_service.dart';
@@ -175,7 +174,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
   }
 
   void _onAddToCart(ProductItem product, ProductVariant variant) {
-    CartController.instance.addItem(product, variant, 1);
+    // ProductCard already adds the selected variant to CartController before invoking this callback.
     CartToast.show(
       context,
       message: 'Added ${product.title} (${variant.label}) to cart',
@@ -184,7 +183,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
   }
 
   void _onBuyNow(ProductItem product, ProductVariant variant) {
-    CartController.instance.addItem(product, variant, 1);
+    // ProductCard already adds the selected variant to CartController before invoking this callback.
     _scaffoldKey.currentState?.openEndDrawer();
   }
 

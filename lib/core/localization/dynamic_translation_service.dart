@@ -21,6 +21,8 @@ class DynamicTranslationService extends ChangeNotifier {
   final Set<String> _loadedLangs = {};
   final Set<String> _pendingTexts = {};
   final Set<String> _inFlightTexts = {};
+  final Set<String> _failedTexts = {};
+  int _langGeneration = 0;
   Timer? _flushTimer;
 
   bool get isTranslating =>
@@ -29,8 +31,10 @@ class DynamicTranslationService extends ChangeNotifier {
 
   void _onLanguageChanged() {
     final code = LanguageController.instance.current.code;
+    _langGeneration++;
     _pendingTexts.clear();
     _inFlightTexts.clear();
+    _failedTexts.clear();
     _flushTimer?.cancel();
     if (code != 'en') {
       _loadCacheForLang(code);
@@ -87,7 +91,9 @@ class DynamicTranslationService extends ChangeNotifier {
       return cached;
     }
 
-    if (!_inFlightTexts.contains(clean) && !_pendingTexts.contains(clean)) {
+    if (!_inFlightTexts.contains(clean) &&
+        !_pendingTexts.contains(clean) &&
+        !_failedTexts.contains(clean)) {
       final wasIdle = !isTranslating;
       _pendingTexts.add(clean);
       _scheduleFlush();
@@ -110,6 +116,7 @@ class DynamicTranslationService extends ChangeNotifier {
       return;
     }
 
+    final requestGen = _langGeneration;
     final batch = _pendingTexts.take(35).toList();
     _pendingTexts.removeAll(batch);
     _inFlightTexts.addAll(batch);
@@ -118,6 +125,7 @@ class DynamicTranslationService extends ChangeNotifier {
       _scheduleFlush();
     }
 
+    var succeeded = false;
     try {
       final uri = Uri.parse('${AppConstants.apiBaseUrl}/translate/batch');
       final response = await http
@@ -134,11 +142,15 @@ class DynamicTranslationService extends ChangeNotifier {
           )
           .timeout(const Duration(seconds: 7));
 
+      if (requestGen != _langGeneration) return;
+
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        succeeded = true;
         final decoded = jsonDecode(response.body);
         final data = decoded is Map ? decoded['data'] : null;
         if (data is Map) {
           final map = _cacheByLang.putIfAbsent(lang, () => {});
+          final returnedKeys = <String>{};
           bool changed = false;
           data.forEach((k, v) {
             if (k != null && v != null) {
@@ -146,21 +158,37 @@ class DynamicTranslationService extends ChangeNotifier {
               final vs = v.toString();
               if (vs.isNotEmpty) {
                 map[ks] = vs;
+                returnedKeys.add(ks);
                 changed = true;
               }
             }
           });
+          // Mark any unreturned keys as failed for this language session to prevent infinite re-queuing.
+          for (final item in batch) {
+            if (!returnedKeys.contains(item) && !(map[item]?.isNotEmpty ?? false)) {
+              _failedTexts.add(item);
+            }
+          }
           if (changed) {
             notifyListeners();
             _persistCacheForLang(lang);
           }
+        } else {
+          _failedTexts.addAll(batch);
         }
+      } else {
+        _failedTexts.addAll(batch);
       }
     } catch (_) {
-      // Keep original English text on transient failure
+      // Keep original English text on transient failure and avoid infinite 60ms retry storm
+      if (requestGen == _langGeneration && !succeeded) {
+        _failedTexts.addAll(batch);
+      }
     } finally {
-      _inFlightTexts.removeAll(batch);
-      notifyListeners();
+      if (requestGen == _langGeneration) {
+        _inFlightTexts.removeAll(batch);
+        notifyListeners();
+      }
     }
   }
 }
