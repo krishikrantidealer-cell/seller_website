@@ -374,17 +374,24 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         : (user?.villageOrTown ?? '').trim();
     final state = (user?.state ?? '').trim();
     final pin = (user?.pinCode ?? '').trim();
+    final locationParts = [if (city.isNotEmpty) city, if (state.isNotEmpty) state].join(', ');
+    final hasAddress = addr.isNotEmpty || locationParts.isNotEmpty || pin.isNotEmpty;
+
+    void openEditor() {
+      _syncFromUser(user, forceEditState: false);
+      setState(() => _isEditing = true);
+    }
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 26),
+      padding: EdgeInsets.all(isMobile ? 14 : 22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFEDE7DE)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 12,
+            color: Color(0x0A000000),
+            blurRadius: 14,
             offset: Offset(0, 4),
           ),
         ],
@@ -392,199 +399,311 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Compact Header with non-colliding Edit pill
           Row(
             children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: const Color(0xFFFECACA)),
+                ),
+                child: const Icon(
+                  Icons.badge_outlined,
+                  size: 17,
+                  color: Color(0xFFC81E1E),
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _sectionTitle(Icons.verified_user_outlined, 'Profile & Delivery Address'),
-                    const SizedBox(height: 2),
                     TrText(
-                      'Used automatically for fast checkout and order updates',
-                      style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
+                      'Delivery & Contact Details',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.mukta(
+                        fontSize: isMobile ? 14.5 : 16,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF111827),
+                        height: 1.15,
+                      ),
+                    ),
+                    TrText(
+                      'Auto-filled at checkout for faster orders',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.mukta(
+                        fontSize: 11.5,
+                        color: AppColors.textMuted,
+                        height: 1.2,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              ElevatedButton.icon(
-                onPressed: () {
-                  _syncFromUser(user, forceEditState: false);
-                  setState(() => _isEditing = true);
-                },
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: TrText('Edit Profile', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF0FDF4),
-                  foregroundColor: AppColors.primaryDarkGreen,
-                  elevation: 0,
-                  side: const BorderSide(color: Color(0xFFBBF7D0)),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              const SizedBox(width: 8),
+              Material(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(999),
+                child: InkWell(
+                  onTap: openEditor,
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFFECACA)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.edit_outlined, size: 13.5, color: Color(0xFFC81E1E)),
+                        const SizedBox(width: 4),
+                        TrText(
+                          'Edit',
+                          style: GoogleFonts.mukta(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFFC81E1E),
+                            height: 1.1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          const Divider(color: Color(0xFFE2E8F0), height: 1),
-          const SizedBox(height: 18),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final twoCol = constraints.maxWidth >= 520;
-              final tiles = [
-                _infoTile(
-                  icon: Icons.person_outline_rounded,
-                  label: 'FULL NAME',
-                  value: fullName.isNotEmpty ? fullName : '—',
-                ),
-                _infoTile(
-                  icon: Icons.phone_android_rounded,
-                  label: 'MOBILE NUMBER',
-                  value: phone.isNotEmpty ? phone : '—',
-                ),
-                if (altPhone.isNotEmpty)
-                  _infoTile(
-                    icon: Icons.phone_outlined,
-                    label: 'ALTERNATE PHONE',
-                    value: altPhone,
-                  ),
-                if (email.isNotEmpty)
-                  _infoTile(
-                    icon: Icons.email_outlined,
-                    label: 'EMAIL ADDRESS',
-                    value: email,
-                  ),
-              ];
-              if (!twoCol) {
-                return Column(
-                  children: [
-                    for (int i = 0; i < tiles.length; i++) ...[
-                      tiles[i],
-                      if (i < tiles.length - 1) const SizedBox(height: 10),
-                    ],
-                  ],
-                );
-              }
-              return Wrap(
-                spacing: 14,
-                runSpacing: 14,
-                children: tiles
-                    .map((t) => SizedBox(
-                          width: (constraints.maxWidth - 14) / 2,
-                          child: t,
-                        ))
-                    .toList(),
-              );
-            },
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+
+          // Compact 2-Column Contact Strip
           Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(isMobile ? 14 : 18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFF8FAFC), Color(0xFFF0FDF4)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFD1FAE5)),
+              color: const Color(0xFFFAF8F5),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFEDE7DE)),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryDarkGreen,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.location_on_rounded, size: 20, color: Colors.white),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                IntrinsicHeight(
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          TrText(
+                      Expanded(
+                        child: _compactContactCell(
+                          icon: Icons.person_outline_rounded,
+                          label: 'FULL NAME',
+                          value: fullName.isNotEmpty ? fullName : '—',
+                        ),
+                      ),
+                      Container(width: 1, color: const Color(0xFFEDE7DE)),
+                      Expanded(
+                        child: _compactContactCell(
+                          icon: Icons.phone_android_rounded,
+                          label: 'MOBILE',
+                          value: phone.isNotEmpty ? phone : '—',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (altPhone.isNotEmpty || email.isNotEmpty) ...[
+                  const Divider(height: 1, thickness: 1, color: Color(0xFFEDE7DE)),
+                  IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        if (altPhone.isNotEmpty)
+                          Expanded(
+                            child: _compactContactCell(
+                              icon: Icons.phone_outlined,
+                              label: 'ALT PHONE',
+                              value: altPhone,
+                            ),
+                          ),
+                        if (altPhone.isNotEmpty && email.isNotEmpty)
+                          Container(width: 1, color: const Color(0xFFEDE7DE)),
+                        if (email.isNotEmpty)
+                          Expanded(
+                            child: _compactContactCell(
+                              icon: Icons.email_outlined,
+                              label: 'EMAIL',
+                              value: email,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Creative Shipping-Pass Style Delivery Address Card
+          if (hasAddress)
+            Container(
+              width: double.infinity,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Subtle top ribbon
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF0FDF4),
+                      border: Border(bottom: BorderSide(color: Color(0xFFDCFCE7))),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.location_on_rounded, size: 14, color: AppColors.primaryDarkGreen),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: TrText(
                             'DEFAULT DELIVERY ADDRESS',
                             style: GoogleFonts.mukta(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primaryDarkGreen,
                               letterSpacing: 0.4,
+                              height: 1.1,
                             ),
                           ),
+                        ),
+                        if (pin.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFFBBF7D0)),
+                            ),
+                            child: Text(
+                              'PIN $pin',
+                              style: GoogleFonts.mukta(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primaryDarkGreen,
+                                height: 1.1,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (addr.isNotEmpty)
+                          Text(
+                            addr,
+                            style: GoogleFonts.mukta(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF111827),
+                              height: 1.3,
+                            ),
+                          ),
+                        if (locationParts.isNotEmpty) ...[
+                          if (addr.isNotEmpty) const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              const Icon(Icons.near_me_outlined, size: 13, color: Color(0xFF6B7280)),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  locationParts,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.mukta(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF4B5563),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        addr.isNotEmpty ? addr : '—',
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            InkWell(
+              onTap: openEditor,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFECACA)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.add_location_alt_outlined, size: 18, color: Color(0xFFC81E1E)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TrText(
+                        'Add your delivery address for faster checkout',
                         style: GoogleFonts.mukta(
-                          fontSize: 14.5,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF991B1B),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          if (city.isNotEmpty) _addressChip(Icons.location_city_rounded, city),
-                          if (state.isNotEmpty) _addressChip(Icons.map_outlined, state),
-                          if (pin.isNotEmpty) _addressChip(Icons.pin_drop_outlined, 'PIN $pin'),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, size: 18, color: Color(0xFFC81E1E)),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _infoTile({
+  Widget _compactContactCell({
     required IconData icon,
     required String label,
     required String value,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Icon(icon, size: 17, color: AppColors.primaryDarkGreen),
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, size: 15, color: const Color(0xFF6B7280)),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 TrText(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.mukta(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.textMuted,
-                    letterSpacing: 0.3,
+                    letterSpacing: 0.35,
+                    height: 1.1,
                   ),
                 ),
                 Text(
@@ -592,38 +711,13 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.mukta(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: const Color(0xFF111827),
+                    height: 1.2,
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _addressChip(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: AppColors.primaryDarkGreen),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: GoogleFonts.mukta(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryDarkGreen,
             ),
           ),
         ],
@@ -1666,9 +1760,11 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       children: [
         Icon(icon, size: 18, color: AppColors.primaryGreen),
         const SizedBox(width: 7),
-        Text(
-          title,
-          style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+        Expanded(
+          child: TrText(
+            title,
+            style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          ),
         ),
       ],
     );

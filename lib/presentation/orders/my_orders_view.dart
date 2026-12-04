@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/cart_state.dart';
@@ -74,7 +76,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: TrText(
                 'Added ${order.items.length} item(s) from #${order.id} to your cart',
                 style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
@@ -92,7 +94,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: OrdersController.instance,
+      animation: Listenable.merge([OrdersController.instance, LanguageController.instance]),
       builder: (context, _) {
         final ctrl = OrdersController.instance;
         final orders = ctrl.filteredOrders;
@@ -240,7 +242,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                 Expanded(
                   child: Row(
                     children: [
-                      Text(
+                      TrText(
                         'My Orders',
                         style: GoogleFonts.mukta(
                           fontSize: 17.5,
@@ -324,7 +326,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                 children: [
                   const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryDarkGreen),
                   const SizedBox(width: 5),
-                  Text(
+                  TrText(
                     'Back',
                     style: GoogleFonts.mukta(
                       fontSize: 12,
@@ -340,7 +342,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
           Expanded(
             child: Row(
               children: [
-                Text(
+                TrText(
                   'Home',
                   style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
                 ),
@@ -349,7 +351,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                   child: Icon(Icons.chevron_right_rounded, size: 15, color: AppColors.textMuted),
                 ),
                 Flexible(
-                  child: Text(
+                  child: TrText(
                     'My Orders & Tracking',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -411,7 +413,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                     color: isSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
                   ),
                 ),
-                child: Text(
+                child: TrText(
                   f.$2,
                   style: GoogleFonts.mukta(
                     fontSize: 12,
@@ -433,7 +435,9 @@ class _MyOrdersViewState extends State<MyOrdersView> {
         onChanged: ctrl.setSearchQuery,
         style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textPrimary),
         decoration: InputDecoration(
-          hintText: 'Search Order ID, AWB, or product...',
+          hintText: LanguageController.instance.current.code == 'en'
+              ? 'Search Order ID, AWB, or product...'
+              : 'ऑर्डर आईडी, AWB या उत्पाद खोजें...',
           hintStyle: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
           prefixIcon: const Icon(Icons.search_rounded, size: 17, color: AppColors.textMuted),
           suffixIcon: ctrl.searchQuery.isNotEmpty
@@ -570,7 +574,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            TrText(
                               firstItem?.product.title ?? 'Agricultural Order',
                               maxLines: isMobile ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
@@ -587,7 +591,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                               spacing: 8,
                               runSpacing: 2,
                               children: [
-                                Text(
+                                TrText(
                                   extraItems > 0
                                       ? '${firstItem?.variant.label ?? ''} × ${firstItem?.quantity ?? 1} • +$extraItems more'
                                       : '${firstItem?.variant.label ?? 'Standard'} • Qty: ${order.totalItemCount}',
@@ -622,7 +626,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                                 child: ElevatedButton.icon(
                                   onPressed: () => launchShiprocketTracking(context, order),
                                   icon: const Icon(Icons.open_in_new_rounded, size: 13.5),
-                                  label: Text('Track Live', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                                  label: TrText('Track Live', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF2563EB),
                                     foregroundColor: Colors.white,
@@ -635,7 +639,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                             ElevatedButton.icon(
                               onPressed: () => _openDetail(order),
                               icon: const Icon(Icons.arrow_forward_rounded, size: 13.5),
-                              label: Text('Details', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+                              label: TrText('Details', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryGreen,
                                 foregroundColor: Colors.white,
@@ -648,7 +652,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                             OutlinedButton.icon(
                               onPressed: () => _repeatOrder(order),
                               icon: const Icon(Icons.repeat_rounded, size: 13.5),
-                              label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600)),
+                              label: TrText('Buy Again', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600)),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.textPrimary,
                                 side: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -696,7 +700,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                             : Icons.arrow_forward_rounded,
                         size: 14,
                       ),
-                      label: Text(
+                      label: TrText(
                         (order.hasAwb && order.isInTransit) ? 'Track Live' : 'View Details',
                         style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
@@ -716,7 +720,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                     child: OutlinedButton.icon(
                       onPressed: () => _repeatOrder(order),
                       icon: const Icon(Icons.repeat_rounded, size: 14),
-                      label: Text('Buy Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      label: TrText('Buy Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textPrimary,
                         side: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -760,7 +764,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             const Icon(Icons.cancel_outlined, size: 15, color: Color(0xFFDC2626)),
             const SizedBox(width: 7),
             Expanded(
-              child: Text(
+              child: TrText(
                 'This order was cancelled.',
                 style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF991B1B)),
               ),
@@ -793,7 +797,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             const SizedBox(width: 8),
             InkWell(
               onTap: () => launchShiprocketTracking(context, order),
-              child: Text(
+              child: TrText(
                 'Track ↗',
                 style: GoogleFonts.mukta(
                   fontSize: 12,
@@ -820,7 +824,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             const Icon(Icons.task_alt_rounded, size: 15, color: Color(0xFF16A34A)),
             const SizedBox(width: 7),
             Expanded(
-              child: Text(
+              child: TrText(
                 'Delivered',
                 style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF166534)),
               ),
@@ -842,7 +846,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
           const Icon(Icons.schedule_rounded, size: 15, color: AppColors.textMuted),
           const SizedBox(width: 7),
           Expanded(
-            child: Text(
+            child: TrText(
               'Preparing shipment via Shiprocket',
               style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
             ),
@@ -918,12 +922,12 @@ class _MyOrdersViewState extends State<MyOrdersView> {
         children: [
           const Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.textMuted),
           const SizedBox(height: 12),
-          Text(
+          TrText(
             'Could not load your orders',
             style: GoogleFonts.mukta(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 6),
-          Text(
+          TrText(
             'Please check your connection and try again.',
             style: GoogleFonts.mukta(fontSize: 13, color: AppColors.textMuted),
           ),
@@ -931,7 +935,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
           ElevatedButton.icon(
             onPressed: () => ctrl.fetchOrders(),
             icon: const Icon(Icons.refresh_rounded, size: 16),
-            label: Text('Retry', style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700)),
+            label: TrText('Retry', style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryGreen,
               foregroundColor: Colors.white,
@@ -963,12 +967,12 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             child: const Icon(Icons.shopping_bag_outlined, size: 36, color: AppColors.primaryGreen),
           ),
           const SizedBox(height: 14),
-          Text(
+          TrText(
             isFiltered ? 'No matching orders found' : 'No orders placed yet',
             style: GoogleFonts.mukta(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 6),
-          Text(
+          TrText(
             isFiltered
                 ? 'Try clearing your search or switching the status filter.'
                 : 'Your placed orders and live Shiprocket tracking links will appear here.',
@@ -992,7 +996,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text(
+            child: TrText(
               isFiltered ? 'Show All Orders' : 'Browse Products',
               style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700),
             ),

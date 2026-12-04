@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/dynamic_translation_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/order_models.dart';
 import '../../widgets/app_product_image.dart';
@@ -35,7 +36,7 @@ class OrderStatusBadge extends StatelessWidget {
         children: [
           Icon(status.icon, size: compact ? 13 : 15, color: status.color),
           const SizedBox(width: 5),
-          Text(
+          TrText(
             status.displayName,
             style: GoogleFonts.mukta(
               fontSize: compact ? 11.5 : 12.5,
@@ -71,7 +72,7 @@ class OrderPaymentBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: border),
       ),
-      child: Text(
+      child: TrText(
         label,
         style: GoogleFonts.mukta(
           fontSize: 10.5,
@@ -166,7 +167,7 @@ Future<void> launchShiprocketTracking(BuildContext context, OrderModel order) as
   if (url.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: TrText(
           'Tracking link will appear automatically once your shipment is handed to the courier.',
           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
@@ -242,7 +243,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                           ],
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        TrText(
                           'Tax Invoice & Order Summary',
                           style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted),
                         ),
@@ -288,7 +289,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
               const SizedBox(height: 14),
 
               // Delivery Address
-              Text(
+              TrText(
                 'Deliver To',
                 style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textMuted),
               ),
@@ -319,15 +320,15 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                   children: [
                     Expanded(
                       flex: 5,
-                      child: Text('Item', style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      child: TrText('Item', style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
                     ),
                     Expanded(
                       flex: 2,
-                      child: Text('Qty', textAlign: TextAlign.center, style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      child: TrText('Qty', textAlign: TextAlign.center, style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
                     ),
                     Expanded(
                       flex: 3,
-                      child: Text('Total', textAlign: TextAlign.right, style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      child: TrText('Total', textAlign: TextAlign.right, style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
@@ -388,7 +389,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Grand Total', style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w800)),
+                  TrText('Grand Total', style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w800)),
                   Text(
                     '₹${order.totalAmount.toStringAsFixed(0)}',
                     style: GoogleFonts.mukta(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primaryGreen),
@@ -407,14 +408,14 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                         ));
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Invoice details copied!', style: GoogleFonts.mukta(fontSize: 12.5)),
+                            content: TrText('Invoice details copied!', style: GoogleFonts.mukta(fontSize: 12.5)),
                             backgroundColor: AppColors.primaryGreen,
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       },
                       icon: const Icon(Icons.copy_rounded, size: 15),
-                      label: Text('Copy Summary', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      label: TrText('Copy Summary', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textPrimary,
                         side: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -433,7 +434,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: Text('Done', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      child: TrText('Done', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -450,7 +451,7 @@ Widget _invoiceMetaRow(String label, String value, {bool bold = false}) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Text(label, style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted)),
+      TrText(label, style: GoogleFonts.mukta(fontSize: 12, color: AppColors.textMuted)),
       const SizedBox(width: 12),
       Flexible(
         child: Text(
@@ -471,7 +472,7 @@ Widget _invoiceTotalRow(String label, String value, {Color? valueColor}) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Text(label, style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textSecondary)),
+      TrText(label, style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textSecondary)),
       Text(
         value,
         style: GoogleFonts.mukta(
@@ -515,12 +516,12 @@ void showOrderHelpSheet(BuildContext context, OrderModel order) {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
+          TrText(
             'Need Help with #${order.id}?',
             style: GoogleFonts.mukta(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 4),
-          Text(
+          TrText(
             'Our Krishi Support team can help with dispatch updates, address corrections, or crop usage queries.',
             style: GoogleFonts.mukta(fontSize: 12.5, color: AppColors.textSecondary),
           ),
@@ -591,8 +592,8 @@ Widget _helpActionTile({
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-              Text(subtitle, style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted)),
+              TrText(title, style: GoogleFonts.mukta(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              TrText(subtitle, style: GoogleFonts.mukta(fontSize: 11.5, color: AppColors.textMuted)),
             ],
           ),
         ),
@@ -606,7 +607,7 @@ Widget _helpActionTile({
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             elevation: 0,
           ),
-          child: Text(buttonLabel, style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
+          child: TrText(buttonLabel, style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
         ),
       ],
     ),
