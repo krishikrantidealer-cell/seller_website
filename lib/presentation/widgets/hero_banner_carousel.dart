@@ -188,7 +188,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         final isMobile = constraints.maxWidth < 650;
         final isTablet = constraints.maxWidth < 950;
         final bannerHeight = isMobile
-            ? (constraints.maxWidth * 0.48).clamp(185.0, 280.0)
+            ? (constraints.maxWidth / 3.0).clamp(125.0, 240.0)
             : (constraints.maxWidth / 3.0).clamp(240.0, 640.0);
 
         if (_isLoading) {
@@ -387,7 +387,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                   imageUrl: banner.imageUrl,
                   width: double.infinity,
                   height: double.infinity,
-                  fit: BoxFit.cover,
+                  fit: isMobile ? BoxFit.contain : BoxFit.cover,
                   fallbackIcon: banner.icon,
                 ),
               ),
