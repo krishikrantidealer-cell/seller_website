@@ -168,6 +168,9 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           surfaceKey,
           list,
           fallbackKey: fallbackKey,
+          allCatalog: (_searchFilter.isEmpty && _selectedTechnicalName == null && !_isBestSellersMode)
+              ? _allProducts
+              : null,
         );
     }
 

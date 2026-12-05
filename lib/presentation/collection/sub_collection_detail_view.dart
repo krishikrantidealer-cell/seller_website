@@ -131,6 +131,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
           'subcollection:$colKey:$subKey',
           searched,
           fallbackKey: 'collection:$colKey',
+          allCatalog: query.isEmpty ? ProductController.instance.products : null,
         );
     }
 
