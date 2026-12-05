@@ -292,7 +292,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF9FAFB),
+      backgroundColor: AppColors.background,
       drawer: MobileNavigationDrawer(
         selectedCategoryId: _product.categoryId ?? 'all',
         onCategorySelected: (_, _) {
@@ -351,11 +351,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             // Main Product Details Section
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1680),
+                constraints: const BoxConstraints(maxWidth: 1360),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: isMobileScreen ? 12 : 24,
-                    vertical: isMobileScreen ? 8 : 16,
+                    horizontal: isMobileScreen ? 10 : 24,
+                    vertical: isMobileScreen ? 8 : 14,
                   ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -366,12 +366,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Left: Image Viewport & Visuals
+                            // Left: Image Viewport & Trust Strip
                             Expanded(
                               flex: 5,
                               child: _buildGallerySection(context, isMobile: false),
                             ),
-                            const SizedBox(width: 32),
+                            const SizedBox(width: 24),
                             // Right: Product Specs, Pack Size Selector, Price, Buy Actions
                             Expanded(
                               flex: 6,
@@ -386,8 +386,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildGallerySection(context, isMobile: isMobile),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           _buildPurchaseSection(context, isMobile: isMobile),
+                          const SizedBox(height: 12),
+                          _buildDesktopAssurancesCard(isMobile: true),
                         ],
                       );
                     },
@@ -396,14 +398,14 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               ),
             ),
 
-            const SizedBox(height: 28),
+            SizedBox(height: isMobileScreen ? 16 : 22),
 
             // Tabs: Description & Specifications (Side-by-Side on desktop), Farmer Reviews
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1680),
+                constraints: const BoxConstraints(maxWidth: 1360),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: isMobileScreen ? 12 : 24),
+                  padding: EdgeInsets.symmetric(horizontal: isMobileScreen ? 10 : 24),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       return _buildTabsSection(isMobile: constraints.maxWidth < 650);
@@ -415,12 +417,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
             // Similar Products Section (only shown when similar products actually exist)
             if (similarProducts.isNotEmpty) ...[
-              const SizedBox(height: 36),
+              SizedBox(height: isMobileScreen ? 24 : 32),
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1680),
+                  constraints: const BoxConstraints(maxWidth: 1360),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: isMobileScreen ? 12 : 24),
+                    padding: EdgeInsets.symmetric(horizontal: isMobileScreen ? 10 : 24),
                     child: _buildSimilarProductsSection(similarProducts, isMobileScreen),
                   ),
                 ),
@@ -520,11 +522,14 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   Widget _buildBreadcrumbBar(BuildContext context, bool isMobile) {
     return Container(
       width: double.infinity,
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 24, vertical: 10),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 24, vertical: 8),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1680),
+          constraints: const BoxConstraints(maxWidth: 1360),
           child: SizedBox(
             width: double.infinity,
             child: Align(
@@ -599,7 +604,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
   Widget _buildGallerySection(BuildContext context, {required bool isMobile}) {
     final discount = _selectedVariant.discountPercent;
-    final imageHeight = isMobile ? 280.0 : 420.0;
+    final imageHeight = isMobile ? 250.0 : 370.0;
 
     // Deduplicate images so that identical URLs / sizes don't create duplicate thumbnails
     final List<String> distinctImages = [];
@@ -620,17 +625,24 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Main Display Container with white background
+        // Main Display Container with subtle warm spotlight backdrop
         Container(
           width: double.infinity,
           height: imageHeight,
           decoration: BoxDecoration(
-            color: Colors.white,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white,
+                AppColors.warmBackground.withValues(alpha: 0.45),
+              ],
+            ),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
+                color: Colors.black.withValues(alpha: 0.035),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -641,7 +653,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             children: [
               Center(
                 child: Padding(
-                  padding: EdgeInsets.all(isMobile ? 16.0 : 28.0),
+                  padding: EdgeInsets.all(isMobile ? 14.0 : 24.0),
                   child: AppProductImage(
                     imageUrl: distinctImages.isNotEmpty &&
                             _selectedImageIndex < distinctImages.length
@@ -660,16 +672,25 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   top: 12,
                   left: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.discountRed,
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primaryCrimson, AppColors.primaryDarkCrimson],
+                      ),
                       borderRadius: BorderRadius.circular(6),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryCrimson.withValues(alpha: 0.25),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: Text(
                       '$discount% OFF',
                       style: GoogleFonts.mukta(
                         color: Colors.white,
-                        fontSize: isMobile ? 10.5 : 12,
+                        fontSize: isMobile ? 10.5 : 11.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -682,8 +703,15 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryDarkGreen,
                     borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primaryDarkGreen.withValues(alpha: 0.2),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -820,19 +848,40 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           ),
         ],
 
-        // Authentic EBS Quality & Delivery Assurances (balances desktop gallery with purchase card)
+        // Compact 3-Column Trust Strip (balances desktop gallery with purchase card)
         if (!isMobile) ...[
-          const SizedBox(height: 14),
-          _buildDesktopAssurancesCard(),
+          const SizedBox(height: 12),
+          _buildDesktopAssurancesCard(isMobile: false),
         ],
       ],
     );
   }
 
-  Widget _buildDesktopAssurancesCard() {
+  Widget _buildDesktopAssurancesCard({bool isMobile = false}) {
+    final items = [
+      (
+        icon: Icons.biotech_outlined,
+        title: 'Lab Tested Potency',
+        subtitle: 'Certified pure formulation',
+      ),
+      (
+        icon: Icons.local_shipping_outlined,
+        title: 'Safe Agri-Transit',
+        subtitle: 'Tamper-evident dispatch',
+      ),
+      (
+        icon: Icons.published_with_changes_rounded,
+        title: '7-Day Replacement',
+        subtitle: 'Transit damage covered',
+      ),
+    ];
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 10 : 14,
+        vertical: isMobile ? 10 : 12,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -845,83 +894,62 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
+          for (int i = 0; i < items.length; i++) ...[
+            if (i > 0)
               Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(Icons.verified_user_rounded, size: 15, color: AppColors.primaryGreen),
+                width: 1,
+                height: 36,
+                margin: EdgeInsets.symmetric(horizontal: isMobile ? 6 : 10),
+                color: AppColors.border,
               ),
-              const SizedBox(width: 8),
-              Text(
-                'EBS BioCrop Quality Assurances',
-                style: GoogleFonts.mukta(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: const BoxDecoration(
+                      color: AppColors.lightGreen,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      items[i].icon,
+                      size: isMobile ? 15 : 16,
+                      color: AppColors.primaryDarkGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    items[i].title,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.mukta(
+                      fontSize: isMobile ? 10.5 : 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      height: 1.15,
+                    ),
+                  ),
+                  Text(
+                    items[i].subtitle,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.mukta(
+                      fontSize: isMobile ? 9.5 : 10.5,
+                      color: AppColors.textSecondary,
+                      height: 1.2,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _buildAssuranceRow(
-            Icons.biotech_outlined,
-            'Lab Tested Potency',
-            'Certified pure formulation with active bio-inoculants.',
-          ),
-          const SizedBox(height: 10),
-          _buildAssuranceRow(
-            Icons.local_shipping_outlined,
-            'Safe Agri-Transit Guarantee',
-            'Tamper-evident packaging dispatched directly from seller hub.',
-          ),
-          const SizedBox(height: 10),
-          _buildAssuranceRow(
-            Icons.published_with_changes_rounded,
-            '7-Day Return & Replacement',
-            'Hassle-free replacement for any transit damage or discrepancies.',
-          ),
+            ),
+          ],
         ],
       ),
-    );
-  }
-
-  Widget _buildAssuranceRow(IconData icon, String title, String subtitle) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 17, color: AppColors.primaryGreen),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.mukta(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: GoogleFonts.mukta(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
@@ -930,14 +958,14 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     final savings = _selectedVariant.discountAmount;
 
     return Container(
-      padding: EdgeInsets.all(isMobile ? 14 : 22),
+      padding: EdgeInsets.all(isMobile ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.035),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -996,17 +1024,22 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             );
                           },
                     borderRadius: BorderRadius.circular(6),
-                    child: Padding(
+                    child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 3,
+                        horizontal: 8,
+                        vertical: 3.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warmBackground,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.storefront_rounded,
-                            size: 14,
+                            size: 13,
                             color: brandQuery.isEmpty
                                 ? AppColors.textSecondary
                                 : AppColors.primaryDarkGreen,
@@ -1017,7 +1050,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                               '${LanguageController.instance.tr('brand')}: $rawBrand',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.mukta(
-                                fontSize: 11.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: brandQuery.isEmpty
                                     ? AppColors.textSecondary
@@ -1033,7 +1066,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             const SizedBox(width: 3),
                             const Icon(
                               Icons.arrow_forward_ios_rounded,
-                              size: 10,
+                              size: 9.5,
                               color: AppColors.primaryDarkGreen,
                             ),
                           ],
@@ -1046,89 +1079,88 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             ],
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // Main Product Title
           TrText(
             _product.title,
             style: GoogleFonts.mukta(
-              fontSize: isMobile ? 17 : 21,
-              fontWeight: FontWeight.w700,
+              fontSize: isMobile ? 16.5 : 19.5,
+              fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
-              height: 1.3,
+              height: 1.25,
             ),
           ),
 
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
 
-          // Technical Name / Active Formula (clickable to search matching products)
-          InkWell(
-            onTap: _product.technicalName.trim().isEmpty
-                ? null
-                : () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => TechnicalSearchView(
-                          initialQuery: _product.technicalName.trim(),
-                        ),
-                      ),
-                    );
-                  },
-            borderRadius: BorderRadius.circular(4),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-              decoration: BoxDecoration(
-                color: AppColors.primaryCrimson.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: TrText(
-                      '${LanguageController.instance.tr('active_composition')}: ${_product.technicalName}',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 11 : 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryCrimson,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.search_rounded,
-                    size: isMobile ? 13 : 14,
-                    color: AppColors.primaryCrimson,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Rating & Reviews row (Responsive Wrap)
+          // Technical Name / Active Formula + Rating Strip (Compact)
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             runSpacing: 6,
             children: [
+              InkWell(
+                onTap: _product.technicalName.trim().isEmpty
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => TechnicalSearchView(
+                              initialQuery: _product.technicalName.trim(),
+                            ),
+                          ),
+                        );
+                      },
+                borderRadius: BorderRadius.circular(6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.softRose,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.primaryCrimson.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: TrText(
+                          '${LanguageController.instance.tr('active_composition')}: ${_product.technicalName}',
+                          style: GoogleFonts.mukta(
+                            fontSize: isMobile ? 10.5 : 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryCrimson,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Icon(
+                        Icons.search_rounded,
+                        size: isMobile ? 12.5 : 13.5,
+                        color: AppColors.primaryCrimson,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                 decoration: BoxDecoration(
-                  color: AppColors.ratingAmber.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(5),
+                  color: AppColors.ratingAmber.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded, size: 14, color: AppColors.ratingAmber),
+                    const Icon(Icons.star_rounded, size: 13.5, color: AppColors.ratingAmber),
                     const SizedBox(width: 3),
                     Text(
                       _averageRating.toStringAsFixed(1),
                       style: GoogleFonts.mukta(
-                        fontSize: 12,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                         color: const Color(0xFFB45309),
                       ),
@@ -1150,130 +1182,134 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 },
                 borderRadius: BorderRadius.circular(4),
                 child: Text(
-                  '$_totalReviewsCount Verified Reviews',
+                  '$_totalReviewsCount Reviews',
                   style: GoogleFonts.mukta(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryGreen,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDarkGreen,
                     decoration: TextDecoration.underline,
                   ),
-                ),
-              ),
-              const Text('•', style: TextStyle(color: AppColors.textMuted)),
-              Text(
-                '100% Quality Verified',
-                style: GoogleFonts.mukta(
-                  fontSize: 11.5,
-                  color: AppColors.textMuted,
                 ),
               ),
             ],
           ),
 
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 14),
-            child: Divider(color: AppColors.border, height: 1),
-          ),
+          const SizedBox(height: 10),
 
-          // Price, Per-Unit Rate & Savings (clean, no outer box)
+          // Compact Price Hero Strip (Theme-aligned)
           Builder(
             builder: (context) {
               final perUnitText = _formatPerUnitPrice(_selectedVariant);
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 10,
-                    runSpacing: 4,
-                    children: [
+              return Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 10 : 14,
+                  vertical: isMobile ? 8 : 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.warmBackground,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 6,
+                  children: [
+                    Text(
+                      '₹${_selectedVariant.displayRate.toStringAsFixed(0)}',
+                      style: GoogleFonts.mukta(
+                        fontSize: isMobile ? 25 : 28,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryDarkGreen,
+                        height: 1.05,
+                      ),
+                    ),
+                    if (_selectedVariant.printedMrp > _selectedVariant.displayRate)
                       Text(
-                        '₹${_selectedVariant.displayRate.toStringAsFixed(0)}',
+                        '₹${_selectedVariant.printedMrp.toStringAsFixed(0)}',
                         style: GoogleFonts.mukta(
-                          fontSize: isMobile ? 28 : 32,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF1F3A2E),
+                          fontSize: isMobile ? 16 : 18,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textMuted,
+                          decoration: TextDecoration.lineThrough,
                           height: 1.1,
                         ),
                       ),
-                      if (_selectedVariant.printedMrp > _selectedVariant.displayRate)
-                        Text(
-                          '₹${_selectedVariant.printedMrp.toStringAsFixed(0)}',
-                          style: GoogleFonts.mukta(
-                            fontSize: isMobile ? 20 : 22,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textMuted,
-                            decoration: TextDecoration.lineThrough,
-                            height: 1.1,
+                    if (discount > 0 || savings >= 1)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.softRose,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: AppColors.primaryCrimson.withValues(alpha: 0.22),
                           ),
                         ),
-                    ],
-                  ),
-                  if (perUnitText != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      '($perUnitText)',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 14.5 : 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1D4ED8),
-                      ),
-                    ),
-                  ],
-                  if (discount > 0 || savings >= 1) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: RichText(
-                        text: TextSpan(
+                        child: Text(
+                          discount > 0
+                              ? 'Save ₹${savings.toStringAsFixed(0)} ($discount% OFF)'
+                              : 'Save ₹${savings.toStringAsFixed(0)}',
                           style: GoogleFonts.mukta(
-                            fontSize: isMobile ? 12.5 : 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            fontSize: isMobile ? 11 : 12,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primaryCrimson,
                           ),
-                          children: [
-                            TextSpan(text: '🎉 You Save ₹${savings.toStringAsFixed(0)}'),
-                            if (discount > 0)
-                              TextSpan(
-                                text: ' ($discount% OFF)',
-                                style: const TextStyle(
-                                  color: AppColors.discountRed,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                          ],
                         ),
                       ),
-                    ),
+                    if (perUnitText != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          perUnitText,
+                          style: GoogleFonts.mukta(
+                            fontSize: isMobile ? 11 : 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryDarkGreen,
+                          ),
+                        ),
+                      ),
                   ],
-                ],
+                ),
               );
             },
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
           // PROMINENT PACK SIZE / VARIANT SELECTOR
-          Text(
-            'Select Variant',
-            style: GoogleFonts.mukta(
-              fontSize: isMobile ? 16 : 17,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Select Variant',
+                style: GoogleFonts.mukta(
+                  fontSize: isMobile ? 14 : 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                '${_product.variants.length} pack${_product.variants.length == 1 ? '' : 's'} available',
+                style: GoogleFonts.mukta(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
-          // Variant Cards Grid (Clean & Professional)
+          // Variant Cards Grid (Compact & Theme-Aligned)
           LayoutBuilder(
             builder: (context, constraints) {
-              final spacing = isMobile ? 8.0 : 10.0;
-              final columns = constraints.maxWidth >= 540 ? 3 : 2;
+              final spacing = isMobile ? 8.0 : 9.0;
+              final columns = constraints.maxWidth >= 500 ? 3 : 2;
               final cardWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
 
               return Wrap(
@@ -1281,30 +1317,33 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 runSpacing: spacing,
                 children: _product.variants.map((v) {
                   final isSelected = v.id == _selectedVariant.id;
+                  final vDiscount = v.discountPercent;
 
                   return SizedBox(
                     width: cardWidth,
                     child: InkWell(
                       onTap: () => _onVariantSelected(v),
-                      borderRadius: BorderRadius.circular(isMobile ? 10 : 12),
+                      borderRadius: BorderRadius.circular(10),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 160),
                         padding: EdgeInsets.symmetric(
-                          horizontal: isMobile ? 10 : 14,
-                          vertical: isMobile ? 8 : 12,
+                          horizontal: isMobile ? 9 : 11,
+                          vertical: isMobile ? 7 : 9,
                         ),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFF2FBF6) : Colors.white,
-                          borderRadius: BorderRadius.circular(isMobile ? 10 : 12),
+                          color: isSelected
+                              ? AppColors.lightGreen.withValues(alpha: 0.45)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? AppColors.primaryGreen : const Color(0xFFE2E8F0),
+                            color: isSelected ? AppColors.primaryGreen : AppColors.border,
                             width: isSelected ? 1.8 : 1.0,
                           ),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: AppColors.primaryGreen.withValues(alpha: 0.10),
-                                    blurRadius: 8,
+                                    color: AppColors.primaryGreen.withValues(alpha: 0.12),
+                                    blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
                                 ]
@@ -1321,19 +1360,19 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                   isSelected
                                       ? Icons.check_circle_rounded
                                       : Icons.radio_button_unchecked_rounded,
-                                  size: isMobile ? 14 : 16,
+                                  size: isMobile ? 14 : 15,
                                   color: isSelected
                                       ? AppColors.primaryGreen
-                                      : const Color(0xFFCBD5E1),
+                                      : AppColors.borderHover,
                                 ),
-                                SizedBox(width: isMobile ? 5 : 6),
+                                const SizedBox(width: 5),
                                 Expanded(
                                   child: Text(
                                     v.label,
                                     maxLines: isMobile ? 1 : 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.mukta(
-                                      fontSize: isMobile ? 11.5 : 14.5,
+                                      fontSize: isMobile ? 11.5 : 13,
                                       fontWeight: FontWeight.w700,
                                       color: isSelected
                                           ? AppColors.primaryDarkGreen
@@ -1344,15 +1383,16 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                 ),
                               ],
                             ),
-                            SizedBox(height: isMobile ? 4 : 6),
+                            const SizedBox(height: 4),
                             Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 6,
+                              spacing: 5,
+                              runSpacing: 2,
                               children: [
                                 Text(
                                   '₹${v.displayRate.toStringAsFixed(0)}',
                                   style: GoogleFonts.mukta(
-                                    fontSize: isMobile ? 13.5 : 16,
+                                    fontSize: isMobile ? 13 : 14.5,
                                     fontWeight: FontWeight.w800,
                                     color: isSelected
                                         ? AppColors.primaryDarkGreen
@@ -1363,9 +1403,18 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                   Text(
                                     '₹${v.printedMrp.toStringAsFixed(0)}',
                                     style: GoogleFonts.mukta(
-                                      fontSize: isMobile ? 10.5 : 12,
+                                      fontSize: isMobile ? 10 : 11,
                                       color: AppColors.textMuted,
                                       decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                                if (vDiscount > 0)
+                                  Text(
+                                    '$vDiscount% off',
+                                    style: GoogleFonts.mukta(
+                                      fontSize: isMobile ? 9.5 : 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primaryCrimson,
                                     ),
                                   ),
                               ],
@@ -1380,7 +1429,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             },
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // Stock Status (only shown when Out of Stock) & Purchase Actions
           Builder(
@@ -1476,19 +1525,31 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             },
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
-          // Agronomist consultation helpline
+          // Compact Agronomist consultation helpline
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 10 : 12,
+              vertical: isMobile ? 8 : 9,
+            ),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFBBF7D0)),
+              color: AppColors.lightGreen.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.primaryGreen.withValues(alpha: 0.25),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.support_agent_rounded, size: 24, color: AppColors.primaryGreen),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.support_agent_rounded, size: 16, color: Colors.white),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1497,16 +1558,17 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       Text(
                         'Need Agronomy Advisory or Dosage Guidance?',
                         style: GoogleFonts.mukta(
-                          fontSize: isMobile ? 11.5 : 12.5,
+                          fontSize: isMobile ? 11.5 : 12,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF166534),
+                          color: AppColors.primaryDarkGreen,
                         ),
                       ),
                       Text(
                         'Speak with an EBS certified agronomist: ${AppConstants.orderCallNumber}',
                         style: GoogleFonts.mukta(
-                          fontSize: isMobile ? 10.5 : 11.5,
-                          color: const Color(0xFF15803D),
+                          fontSize: isMobile ? 10.5 : 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryGreen,
                         ),
                       ),
                     ],
@@ -1766,7 +1828,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isExpanded ? AppColors.primaryGreen.withValues(alpha: 0.35) : const Color(0xFFE2E8F0),
+          color: isExpanded ? AppColors.primaryGreen.withValues(alpha: 0.4) : AppColors.border,
           width: isExpanded ? 1.4 : 1,
         ),
         boxShadow: [
@@ -1900,7 +1962,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             decoration: const BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
-              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+              border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
               children: [
