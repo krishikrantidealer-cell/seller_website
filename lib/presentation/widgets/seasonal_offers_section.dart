@@ -141,73 +141,82 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
               ),
               SizedBox(height: widget.isMobile ? 14 : 22),
 
-              // Dynamic Seasonal Banner Box (uploaded image or placeholder box)
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                onEnter: (e) {
-                  if (e.kind == PointerDeviceKind.mouse) {
-                    setState(() => _isBannerHovered = true);
-                  }
-                },
-                onExit: (_) => setState(() => _isBannerHovered = false),
-                child: GestureDetector(
-                  onTap: widget.onExploreDeals,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    width: double.infinity,
-                    height: widget.isMobile ? 185 : 310,
-                    transform: _isBannerHovered
-                        ? Matrix4.translationValues(0, -3, 0)
-                        : Matrix4.identity(),
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          BorderRadius.circular(widget.isMobile ? 16 : 22),
-                      border: Border.all(
-                        color: bannerUrl.isNotEmpty
-                            ? (_isBannerHovered
-                                ? _brandRed.withValues(alpha: 0.5)
-                                : const Color(0xFFE7DFD3))
-                            : (_isBannerHovered
-                                ? _brandRed
-                                : const Color(0xFFD9C7BA)),
-                        width: 1.4,
-                      ),
-                      color: bannerUrl.isNotEmpty ? Colors.white : null,
-                      gradient: bannerUrl.isEmpty
-                          ? const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFFFFF8F5),
-                                Color(0xFFFDF0EA),
-                              ],
-                            )
-                          : null,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black
-                              .withValues(alpha: _isBannerHovered ? 0.1 : 0.05),
-                          blurRadius: _isBannerHovered ? 22 : 14,
-                          offset: Offset(0, _isBannerHovered ? 8 : 4),
+              // Dynamic Seasonal Banner Box (matches HeroBannerCarousel 3:1 sizing)
+              LayoutBuilder(
+                builder: (context, bannerConstraints) {
+                  final bannerHeight = widget.isMobile
+                      ? (bannerConstraints.maxWidth / 3.0).clamp(125.0, 240.0)
+                      : (bannerConstraints.maxWidth / 3.0).clamp(240.0, 640.0);
+                  return MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    onEnter: (e) {
+                      if (e.kind == PointerDeviceKind.mouse) {
+                        setState(() => _isBannerHovered = true);
+                      }
+                    },
+                    onExit: (_) => setState(() => _isBannerHovered = false),
+                    child: GestureDetector(
+                      onTap: widget.onExploreDeals,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        width: double.infinity,
+                        height: bannerHeight,
+                        transform: _isBannerHovered
+                            ? Matrix4.translationValues(0, -3, 0)
+                            : Matrix4.identity(),
+                        decoration: BoxDecoration(
+                          borderRadius:
+                              BorderRadius.circular(widget.isMobile ? 16 : 22),
+                          border: Border.all(
+                            color: bannerUrl.isNotEmpty
+                                ? (_isBannerHovered
+                                    ? _brandRed.withValues(alpha: 0.5)
+                                    : const Color(0xFFE7DFD3))
+                                : (_isBannerHovered
+                                    ? _brandRed
+                                    : const Color(0xFFD9C7BA)),
+                            width: 1.4,
+                          ),
+                          color: bannerUrl.isNotEmpty
+                              ? const Color(0xFFFBF9F5)
+                              : null,
+                          gradient: bannerUrl.isEmpty
+                              ? const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xFFFFF8F5),
+                                    Color(0xFFFDF0EA),
+                                  ],
+                                )
+                              : null,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                  alpha: _isBannerHovered ? 0.1 : 0.05),
+                              blurRadius: _isBannerHovered ? 22 : 14,
+                              offset: Offset(0, _isBannerHovered ? 8 : 4),
+                            ),
+                          ],
                         ),
-                      ],
+                        child: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(widget.isMobile ? 15 : 21),
+                          child: bannerUrl.isNotEmpty
+                              ? AppProductImage(
+                                  imageUrl: bannerUrl,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.contain,
+                                  fallbackIcon: Icons.campaign_rounded,
+                                )
+                              : _buildBannerPlaceholderBox(),
+                        ),
+                      ),
                     ),
-                    child: ClipRRect(
-                      borderRadius:
-                          BorderRadius.circular(widget.isMobile ? 15 : 21),
-                      child: bannerUrl.isNotEmpty
-                          ? AppProductImage(
-                              imageUrl: bannerUrl,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.contain,
-                              fallbackIcon: Icons.campaign_rounded,
-                            )
-                          : _buildBannerPlaceholderBox(),
-                    ),
-                  ),
-                ),
+                  );
+                },
               ),
               if (widget.isMobile) ...[
                 const SizedBox(height: 14),
