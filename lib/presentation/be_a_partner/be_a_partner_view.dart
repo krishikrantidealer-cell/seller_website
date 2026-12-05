@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import '../../core/constants/api_endpoints.dart';
 import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
@@ -50,20 +53,69 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     super.dispose();
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
       _isSubmitting = true;
     });
 
-    Future.delayed(const Duration(milliseconds: 900), () {
+    try {
+      final uri = Uri.parse('${ApiEndpoints.baseUrl}/partner-leads');
+      final response = await http
+          .post(
+            uri,
+            headers: const {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode({
+              'name': _nameController.text.trim(),
+              'phone': _phoneController.text.trim(),
+              'email': _emailController.text.trim(),
+              'city': _cityController.text.trim(),
+              'country': _countryController.text.trim().isEmpty
+                  ? 'India'
+                  : _countryController.text.trim(),
+              'companyName': _companyNameController.text.trim(),
+              'webAddress': _webAddressController.text.trim(),
+              'companyActivities': _activitiesController.text.trim(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+
       if (!mounted) return;
-      setState(() {
-        _isSubmitting = false;
-        _isSubmitted = true;
-      });
-    });
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        setState(() {
+          _isSubmitting = false;
+          _isSubmitted = true;
+        });
+      } else {
+        String errMsg = 'Could not submit inquiry. Please try again.';
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map && decoded['message'] != null) {
+            errMsg = decoded['message'].toString();
+          }
+        } catch (_) {}
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errMsg),
+            backgroundColor: AppColors.primaryCrimson,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Network error while submitting: $e'),
+          backgroundColor: AppColors.primaryCrimson,
+        ),
+      );
+    }
   }
 
   @override
