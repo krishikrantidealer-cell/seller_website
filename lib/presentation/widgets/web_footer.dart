@@ -267,6 +267,15 @@ class WebFooter extends StatelessWidget {
               if (showScrollTop)
                 InkWell(
                   onTap: () {
+                    final scrollable = Scrollable.maybeOf(context, axis: Axis.vertical);
+                    if (scrollable != null) {
+                      scrollable.position.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 450),
+                        curve: Curves.easeOutCubic,
+                      );
+                      return;
+                    }
                     final ctrl = PrimaryScrollController.maybeOf(context);
                     if (ctrl != null && ctrl.hasClients) {
                       ctrl.animateTo(
