@@ -235,7 +235,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Order placed successfully! Log in with your phone number to view it in My Orders.'),
-              backgroundColor: AppColors.primaryGreen,
+              backgroundColor: AppColors.primaryCrimson,
             ),
           );
         }
@@ -245,7 +245,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result.errorMessage!),
-            backgroundColor: AppColors.primaryDarkGreen,
+            backgroundColor: AppColors.primaryDarkCrimson,
           ),
         );
       }
@@ -472,7 +472,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     style: GoogleFonts.mukta(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Text(
@@ -500,7 +500,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   onPressed: _onBuyNow,
                   icon: const Icon(Icons.bolt_rounded, size: 16),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryGreen,
+                    backgroundColor: AppColors.textPrimary,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -545,21 +545,21 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
+                          color: AppColors.softRose,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.3)),
+                          border: Border.all(color: AppColors.primaryCrimson.withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryGreen),
+                            const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryCrimson),
                             const SizedBox(width: 5),
                             Text(
                               LanguageController.instance.tr('back'),
                               style: GoogleFonts.mukta(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primaryCrimson,
                               ),
                             ),
                           ],
@@ -703,11 +703,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.textPrimary,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primaryDarkGreen.withValues(alpha: 0.2),
+                        color: AppColors.textPrimary.withValues(alpha: 0.2),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -746,7 +746,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                           ScaffoldMessenger.of(context).hideCurrentSnackBar();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              backgroundColor: AppColors.primaryDarkGreen,
+                              backgroundColor: AppColors.primaryDarkCrimson,
                               behavior: SnackBarBehavior.floating,
                               duration: const Duration(seconds: 2),
                               content: Row(
@@ -828,7 +828,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: _selectedImageIndex == i ? AppColors.primaryGreen : AppColors.border,
+                          color: _selectedImageIndex == i ? AppColors.primaryCrimson : AppColors.border,
                           width: _selectedImageIndex == i ? 2.0 : 1.0,
                         ),
                       ),
@@ -911,13 +911,13 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: const BoxDecoration(
-                      color: AppColors.lightGreen,
+                      color: AppColors.softRose,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       items[i].icon,
                       size: isMobile ? 15 : 16,
-                      color: AppColors.primaryDarkGreen,
+                      color: AppColors.primaryDarkCrimson,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -984,7 +984,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
+                  color: AppColors.textPrimary,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: TrText(
@@ -992,7 +992,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   style: GoogleFonts.mukta(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDarkGreen,
+                    color: Colors.white,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -1042,7 +1042,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             size: 13,
                             color: brandQuery.isEmpty
                                 ? AppColors.textSecondary
-                                : AppColors.primaryDarkGreen,
+                                : AppColors.primaryDarkCrimson,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -1054,11 +1054,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                 fontWeight: FontWeight.w700,
                                 color: brandQuery.isEmpty
                                     ? AppColors.textSecondary
-                                    : AppColors.primaryDarkGreen,
+                                    : AppColors.primaryDarkCrimson,
                                 decoration: brandQuery.isEmpty
                                     ? TextDecoration.none
                                     : TextDecoration.underline,
-                                decorationColor: AppColors.primaryDarkGreen,
+                                decorationColor: AppColors.primaryDarkCrimson,
                               ),
                             ),
                           ),
@@ -1067,7 +1067,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             const Icon(
                               Icons.arrow_forward_ios_rounded,
                               size: 9.5,
-                              color: AppColors.primaryDarkGreen,
+                              color: AppColors.primaryDarkCrimson,
                             ),
                           ],
                         ],
@@ -1186,7 +1186,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   style: GoogleFonts.mukta(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.primaryDarkCrimson,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -1221,7 +1221,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 25 : 28,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.textPrimary,
                         height: 1.05,
                       ),
                     ),
@@ -1261,15 +1261,16 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: AppColors.lightGreen,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Text(
                           perUnitText,
                           style: GoogleFonts.mukta(
                             fontSize: isMobile ? 11 : 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primaryDarkGreen,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -1332,17 +1333,17 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.lightGreen.withValues(alpha: 0.45)
+                              ? AppColors.softRose.withValues(alpha: 0.45)
                               : Colors.white,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected ? AppColors.primaryGreen : AppColors.border,
+                            color: isSelected ? AppColors.primaryCrimson : AppColors.border,
                             width: isSelected ? 1.8 : 1.0,
                           ),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: AppColors.primaryGreen.withValues(alpha: 0.12),
+                                    color: AppColors.primaryCrimson.withValues(alpha: 0.12),
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
@@ -1362,7 +1363,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                       : Icons.radio_button_unchecked_rounded,
                                   size: isMobile ? 14 : 15,
                                   color: isSelected
-                                      ? AppColors.primaryGreen
+                                      ? AppColors.primaryCrimson
                                       : AppColors.borderHover,
                                 ),
                                 const SizedBox(width: 5),
@@ -1375,7 +1376,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                       fontSize: isMobile ? 11.5 : 13,
                                       fontWeight: FontWeight.w700,
                                       color: isSelected
-                                          ? AppColors.primaryDarkGreen
+                                          ? AppColors.primaryDarkCrimson
                                           : AppColors.textPrimary,
                                       height: 1.2,
                                     ),
@@ -1395,7 +1396,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                     fontSize: isMobile ? 13 : 14.5,
                                     fontWeight: FontWeight.w800,
                                     color: isSelected
-                                        ? AppColors.primaryDarkGreen
+                                        ? AppColors.primaryDarkCrimson
                                         : AppColors.textPrimary,
                                   ),
                                 ),
@@ -1492,7 +1493,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                   style: GoogleFonts.mukta(fontSize: 15, fontWeight: FontWeight.w700),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryGreen,
+                                  backgroundColor: AppColors.textPrimary,
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1534,10 +1535,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               vertical: isMobile ? 8 : 9,
             ),
             decoration: BoxDecoration(
-              color: AppColors.lightGreen.withValues(alpha: 0.55),
+              color: AppColors.softRose.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                color: AppColors.primaryCrimson.withValues(alpha: 0.25),
               ),
             ),
             child: Row(
@@ -1545,7 +1546,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: const BoxDecoration(
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.support_agent_rounded, size: 16, color: Colors.white),
@@ -1560,7 +1561,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         style: GoogleFonts.mukta(
                           fontSize: isMobile ? 11.5 : 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDarkGreen,
+                          color: AppColors.primaryDarkCrimson,
                         ),
                       ),
                       Text(
@@ -1568,7 +1569,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         style: GoogleFonts.mukta(
                           fontSize: isMobile ? 10.5 : 11,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primaryGreen,
+                          color: AppColors.primaryCrimson,
                         ),
                       ),
                     ],
@@ -1598,8 +1599,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             child: OutlinedButton(
               onPressed: _onAddToCart,
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryGreen,
-                side: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+                foregroundColor: AppColors.primaryCrimson,
+                side: const BorderSide(color: AppColors.primaryCrimson, width: 1.5),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 backgroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1633,11 +1634,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         return Container(
           height: btnHeight,
           decoration: BoxDecoration(
-            color: AppColors.primaryGreen,
+            color: AppColors.primaryCrimson,
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primaryGreen.withValues(alpha: 0.2),
+                color: AppColors.primaryCrimson.withValues(alpha: 0.2),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),
@@ -1733,7 +1734,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 width: 3.5,
                 height: 18,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1756,7 +1757,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         _buildAccordionCard(
           index: 0,
           icon: Icons.description_outlined,
-          iconColor: AppColors.primaryGreen,
+          iconColor: AppColors.primaryCrimson,
           title: 'Product Description',
           content: _buildProductDescriptionAndSpecs(isMobile: true),
         ),
@@ -1766,7 +1767,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           _buildAccordionCard(
             index: 2,
             icon: Icons.quiz_outlined,
-            iconColor: AppColors.primaryGreen,
+            iconColor: AppColors.primaryCrimson,
             title: 'FAQs',
             subtitle: 'Common grower questions & answers',
             content: _buildFaqSection(
@@ -1828,7 +1829,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isExpanded ? AppColors.primaryGreen.withValues(alpha: 0.4) : AppColors.border,
+          color: isExpanded ? AppColors.primaryCrimson.withValues(alpha: 0.4) : AppColors.border,
           width: isExpanded ? 1.4 : 1,
         ),
         boxShadow: [
@@ -1862,13 +1863,13 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: isExpanded ? AppColors.lightGreen : const Color(0xFFF1F5F9),
+                      color: isExpanded ? AppColors.softRose : const Color(0xFFF1F5F9),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       icon,
                       size: 16,
-                      color: isExpanded ? AppColors.primaryGreen : iconColor,
+                      color: isExpanded ? AppColors.primaryCrimson : iconColor,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1881,7 +1882,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                           style: GoogleFonts.mukta(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: isExpanded ? AppColors.primaryGreen : AppColors.textPrimary,
+                            color: isExpanded ? AppColors.primaryCrimson : AppColors.textPrimary,
                           ),
                         ),
                         if (subtitle != null && subtitle.isNotEmpty)
@@ -1979,16 +1980,16 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       duration: const Duration(milliseconds: 180),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
-                        color: _activeTabIndex == i ? AppColors.primaryGreen : Colors.transparent,
+                        color: _activeTabIndex == i ? AppColors.primaryCrimson : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: _activeTabIndex == i ? AppColors.primaryGreen : const Color(0xFFE2E8F0),
+                          color: _activeTabIndex == i ? AppColors.primaryCrimson : const Color(0xFFE2E8F0),
                           width: 1,
                         ),
                         boxShadow: _activeTabIndex == i
                             ? [
                                 BoxShadow(
-                                  color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                                  color: AppColors.primaryCrimson.withValues(alpha: 0.25),
                                   blurRadius: 4,
                                   offset: const Offset(0, 2),
                                 ),
@@ -2061,10 +2062,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
+                  color: AppColors.softRose,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.description_rounded, size: 16, color: AppColors.primaryDarkGreen),
+                child: const Icon(Icons.description_rounded, size: 16, color: AppColors.primaryDarkCrimson),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -2235,10 +2236,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
+                  color: AppColors.softRose,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.quiz_outlined, size: 16, color: AppColors.primaryDarkGreen),
+                child: const Icon(Icons.quiz_outlined, size: 16, color: AppColors.primaryDarkCrimson),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -2272,11 +2273,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF0FDF4) : Colors.transparent,
+          color: isSelected ? AppColors.softRose : Colors.transparent,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
           border: Border(
             bottom: BorderSide(
-              color: isSelected ? AppColors.primaryGreen : Colors.transparent,
+              color: isSelected ? AppColors.primaryCrimson : Colors.transparent,
               width: 2.5,
             ),
           ),
@@ -2287,7 +2288,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             Icon(
               icon,
               size: 16,
-              color: isSelected ? AppColors.primaryDarkGreen : AppColors.textMuted,
+              color: isSelected ? AppColors.primaryDarkCrimson : AppColors.textMuted,
             ),
             const SizedBox(width: 8),
             Text(
@@ -2295,7 +2296,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               style: GoogleFonts.mukta(
                 fontSize: 14.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                color: isSelected ? AppColors.primaryDarkCrimson : AppColors.textSecondary,
               ),
             ),
           ],
@@ -2365,7 +2366,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           return {
             'margin': '8px 0',
             'padding': '8px 14px',
-            'border-left': '3.5px solid #059669',
+            'border-left': '3.5px solid #A61E22',
             'background-color': '#F8FAFC',
             'font-style': 'italic',
             'line-height': '1.5',
@@ -2575,7 +2576,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 12.5 : 13.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -2584,7 +2585,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       ? Icons.keyboard_arrow_up_rounded
                       : Icons.keyboard_arrow_down_rounded,
                   size: 18,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                 ),
               ],
             ),
@@ -2706,7 +2707,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               children: [
                 const Padding(
                   padding: EdgeInsets.only(top: 3),
-                  child: Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primaryGreen),
+                  child: Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primaryCrimson),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -2851,10 +2852,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                 style: GoogleFonts.mukta(
                                   fontSize: isMobile ? 11.5 : 12.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryGreen,
+                                  color: AppColors.primaryCrimson,
                                 ),
                               )
-                            : const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primaryGreen),
+                            : const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primaryCrimson),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -3203,7 +3204,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _isWritingReview ? const Color(0xFF64748B) : AppColors.primaryGreen,
+                      backgroundColor: _isWritingReview ? const Color(0xFF64748B) : AppColors.primaryCrimson,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -3218,7 +3219,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Icon(Icons.verified_rounded, size: 14, color: AppColors.primaryGreen),
+                  const Icon(Icons.verified_rounded, size: 14, color: AppColors.primaryCrimson),
                   const SizedBox(width: 5),
                   Expanded(
                     child: Text(
@@ -3226,7 +3227,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       style: GoogleFonts.mukta(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.primaryDarkCrimson,
                       ),
                     ),
                   ),
@@ -3347,10 +3348,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.lightGreen : Colors.white,
+          color: isSelected ? AppColors.softRose : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primaryGreen : const Color(0xFFE2E8F0),
+            color: isSelected ? AppColors.primaryCrimson : const Color(0xFFE2E8F0),
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -3360,7 +3361,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             Icon(
               icon,
               size: 14,
-              color: isSelected ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+              color: isSelected ? AppColors.primaryDarkCrimson : AppColors.textSecondary,
             ),
             const SizedBox(width: 5),
             Flexible(
@@ -3369,7 +3370,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 style: GoogleFonts.mukta(
                   fontSize: 11.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.primaryDarkGreen : AppColors.textPrimary,
+                  color: isSelected ? AppColors.primaryDarkCrimson : AppColors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -3388,12 +3389,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.primaryGreen.withValues(alpha: 0.4),
+          color: AppColors.primaryCrimson.withValues(alpha: 0.4),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryGreen.withValues(alpha: 0.08),
+            color: AppColors.primaryCrimson.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -3409,10 +3410,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
+                  color: AppColors.softRose,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.rate_review_rounded, color: AppColors.primaryGreen, size: 20),
+                child: const Icon(Icons.rate_review_rounded, color: AppColors.primaryCrimson, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -3586,7 +3587,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     fontWeight: _newReviewCrop == crop ? FontWeight.w700 : FontWeight.w500,
                     color: _newReviewCrop == crop ? Colors.white : AppColors.textPrimary,
                   ),
-                  selectedColor: AppColors.primaryGreen,
+                  selectedColor: AppColors.primaryCrimson,
                   backgroundColor: const Color(0xFFF1F5F9),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -3625,7 +3626,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryGreen),
+                  const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryCrimson),
                   const SizedBox(width: 6),
                   Text(
                     'Upload Field Photos',
@@ -3636,12 +3637,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
+                  color: AppColors.softRose,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '${_newReviewImages.length} / 5 photos',
-                  style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.primaryDarkGreen),
+                  style: GoogleFonts.mukta(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.primaryDarkCrimson),
                 ),
               ),
             ],
@@ -3668,7 +3669,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             height: 72,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.primaryGreen, width: 1.5),
+                              border: Border.all(color: AppColors.primaryCrimson, width: 1.5),
                               color: const Color(0xFFF8FAFC),
                             ),
                             clipBehavior: Clip.antiAlias,
@@ -3720,11 +3721,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.add_a_photo_outlined, size: 22, color: AppColors.primaryGreen),
+                          const Icon(Icons.add_a_photo_outlined, size: 22, color: AppColors.primaryCrimson),
                           const SizedBox(height: 4),
                           Text(
                             '+ Add Photo',
-                            style: GoogleFonts.mukta(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.primaryGreen),
+                            style: GoogleFonts.mukta(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.primaryCrimson),
                           ),
                         ],
                       ),
@@ -3857,7 +3858,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.check_circle_rounded, size: 13, color: AppColors.primaryGreen),
+                            const Icon(Icons.check_circle_rounded, size: 13, color: AppColors.primaryCrimson),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -3922,7 +3923,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: AppColors.primaryCrimson,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -3969,7 +3970,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+              borderSide: const BorderSide(color: AppColors.primaryCrimson, width: 1.5),
             ),
           ),
         ),
@@ -4052,7 +4053,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             ),
           ],
         ),
-        backgroundColor: AppColors.primaryDarkGreen,
+        backgroundColor: AppColors.primaryDarkCrimson,
         duration: const Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,
       ),
@@ -4094,10 +4095,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: AppColors.lightGreen,
+                      color: AppColors.softRose,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.add_photo_alternate_rounded, color: AppColors.primaryGreen, size: 20),
+                    child: const Icon(Icons.add_photo_alternate_rounded, color: AppColors.primaryCrimson, size: 20),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -4134,12 +4135,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: _newReviewImages.contains(photo.url)
-                                  ? AppColors.lightGreen.withValues(alpha: 0.3)
+                                  ? AppColors.softRose.withValues(alpha: 0.3)
                                   : Colors.white,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: _newReviewImages.contains(photo.url)
-                                    ? AppColors.primaryGreen
+                                    ? AppColors.primaryCrimson
                                     : const Color(0xFFE2E8F0),
                               ),
                             ),
@@ -4163,7 +4164,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                   ),
                                 ),
                                 if (_newReviewImages.contains(photo.url))
-                                  const Icon(Icons.check_circle_rounded, color: AppColors.primaryGreen, size: 20)
+                                  const Icon(Icons.check_circle_rounded, color: AppColors.primaryCrimson, size: 20)
                                 else
                                   const Icon(Icons.add_circle_outline_rounded, color: AppColors.textMuted, size: 20),
                               ],
@@ -4202,7 +4203,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                               }
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryGreen,
+                              backgroundColor: AppColors.primaryCrimson,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
@@ -4397,7 +4398,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.primaryGreen),
+                            const Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.primaryCrimson),
                             const SizedBox(width: 6),
                             Text(
                               caption,
@@ -4522,7 +4523,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                               },
                               child: CircleAvatar(
                                 radius: 28,
-                                backgroundColor: AppColors.primaryGreen.withValues(alpha: 0.9),
+                                backgroundColor: AppColors.primaryCrimson.withValues(alpha: 0.9),
                                 child: Icon(
                                   isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                                   color: Colors.white,
@@ -4558,7 +4559,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                         child: const LinearProgressIndicator(
                                           value: 0.42,
                                           backgroundColor: Colors.white24,
-                                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryGreen),
+                                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryCrimson),
                                           minHeight: 4,
                                         ),
                                       ),
@@ -4580,7 +4581,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                         padding: const EdgeInsets.all(14),
                         child: Row(
                           children: [
-                            const Icon(Icons.verified_user_rounded, color: AppColors.primaryGreen, size: 16),
+                            const Icon(Icons.verified_user_rounded, color: AppColors.primaryCrimson, size: 16),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -4624,13 +4625,13 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               // Initials Avatar
               CircleAvatar(
                 radius: 18,
-                backgroundColor: AppColors.lightGreen,
+                backgroundColor: AppColors.softRose,
                 child: Text(
                   initials.isEmpty ? 'F' : initials,
                   style: GoogleFonts.mukta(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.primaryDarkCrimson,
                   ),
                 ),
               ),
@@ -4696,20 +4697,20 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.lightGreen,
+                              color: AppColors.softRose,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.verified_rounded, size: 11, color: AppColors.primaryDarkGreen),
+                                const Icon(Icons.verified_rounded, size: 11, color: AppColors.primaryDarkCrimson),
                                 const SizedBox(width: 3),
                                 Text(
                                   'Verified Buyer',
                                   style: GoogleFonts.mukta(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primaryDarkGreen,
+                                    color: AppColors.primaryDarkCrimson,
                                   ),
                                 ),
                               ],
@@ -4875,7 +4876,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Icon(Icons.play_circle_outline_rounded, color: AppColors.primaryGreen, size: 18),
+                    const Icon(Icons.play_circle_outline_rounded, color: AppColors.primaryCrimson, size: 18),
                   ],
                 ),
               ),
@@ -4912,7 +4913,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 width: 4,
                 height: isMobile ? 28 : 34,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -4951,16 +4952,16 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   vertical: isMobile ? 4 : 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDF4),
+                  color: AppColors.softRose,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
                   '${similarProducts.length} items',
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 11.5 : 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.primaryDarkCrimson,
                   ),
                 ),
               ),
