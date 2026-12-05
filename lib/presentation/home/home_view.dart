@@ -650,7 +650,8 @@ class _HomeViewState extends State<HomeView> {
                 _selectedCategory == 'all' &&
                 _selectedCollectionId == null &&
                 _searchFilter.isEmpty &&
-                allProducts.isNotEmpty)
+                allProducts.isNotEmpty &&
+                MerchandisingController.instance.isSectionEnabled('home:brands'))
               Padding(
                 padding: EdgeInsets.only(
                   bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,

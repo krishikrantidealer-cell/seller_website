@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
+import '../../data/services/merchandising_service.dart';
 import 'shimmer_skeleton.dart';
 import 'view_all_pill_button.dart';
 
@@ -130,11 +131,12 @@ class PartnerBrandController extends ChangeNotifier {
       }
     }
 
+    final entryBySlug = <String, PartnerBrandEntry>{};
     final entries = displayMap.entries.map((e) {
       final key = e.key;
       final label = e.value;
       final isEbs = ourBrandKeys.contains(key);
-      return PartnerBrandEntry(
+      final entry = PartnerBrandEntry(
         displayName: label,
         searchQuery: isEbs ? 'EBS' : label,
         productCount: counts[key] ?? 0,
@@ -142,12 +144,32 @@ class PartnerBrandController extends ChangeNotifier {
         fallbackImageUrl: null,
         isOurBrand: isEbs,
       );
+      entryBySlug[_canonicalBrandSlug(key)] = entry;
+      return entry;
     }).toList();
 
     entries.sort((a, b) {
       final cmp = b.productCount.compareTo(a.productCount);
       return cmp != 0 ? cmp : a.displayName.compareTo(b.displayName);
     });
+
+    final merchSurface = MerchandisingController.instance.surfaces['home:brands'];
+    if (merchSurface != null && merchSurface.orderedProductIds.isNotEmpty) {
+      final ordered = <PartnerBrandEntry>[];
+      final seen = <String>{};
+      for (final slug in merchSurface.orderedProductIds) {
+        final match = entryBySlug[slug];
+        if (match != null && seen.add(match.displayName)) {
+          ordered.add(match);
+        }
+      }
+      for (final fallback in entries) {
+        if (seen.add(fallback.displayName)) {
+          ordered.add(fallback);
+        }
+      }
+      return ordered;
+    }
 
     final ebsIdx = entries.indexWhere((e) => e.isOurBrand);
     final targetIdx = ebsFirst ? 0 : 1;
@@ -157,6 +179,15 @@ class PartnerBrandController extends ChangeNotifier {
     }
 
     return entries;
+  }
+
+  String _canonicalBrandSlug(String normalizedKey) {
+    if (normalizedKey == 'ebs essential bio crop science') {
+      return 'ebs-essential-bio-crop-science';
+    }
+    if (normalizedKey == 'bayer') return 'bayer';
+    if (normalizedKey == 'syngenta') return 'syngenta';
+    return MerchandisingController.normalizeBrandSlug(normalizedKey);
   }
 }
 
@@ -194,6 +225,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
         .buildMergedBrands(widget.allProducts);
     _scrollController.addListener(_onScroll);
     PartnerBrandController.instance.addListener(_onBrandsUpdated);
+    MerchandisingController.instance.addListener(_onBrandsUpdated);
     PartnerBrandController.instance.ensureLoaded();
     WidgetsBinding.instance.addPostFrameCallback((_) => _startAutoScroll());
   }
@@ -211,6 +243,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
   @override
   void dispose() {
     PartnerBrandController.instance.removeListener(_onBrandsUpdated);
+    MerchandisingController.instance.removeListener(_onBrandsUpdated);
     _autoScrollTimer?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
