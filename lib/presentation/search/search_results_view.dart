@@ -94,13 +94,16 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     switch (_sortMode) {
       case _SearchSortMode.relevance:
         final brandSlug = MerchandisingController.normalizeBrandSlug(_query);
-        final brandKey = 'brand:$brandSlug';
+        final brandKey = brandSlug == 'ebs'
+            ? 'brand:ebs-essential-bio-crop-science'
+            : 'brand:$brandSlug';
         final surfaceKey = MerchandisingController.instance.surfaces.containsKey(brandKey)
             ? brandKey
             : 'search:boost';
         return MerchandisingController.instance.applyMerchandising(
           surfaceKey,
           out,
+          fallbackKey: 'search:boost',
           sortInStockFirst: false,
         );
       case _SearchSortMode.priceLowToHigh:
