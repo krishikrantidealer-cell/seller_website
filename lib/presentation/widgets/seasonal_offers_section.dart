@@ -173,6 +173,7 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                                 : const Color(0xFFD9C7BA)),
                         width: 1.4,
                       ),
+                      color: bannerUrl.isNotEmpty ? Colors.white : null,
                       gradient: bannerUrl.isEmpty
                           ? const LinearGradient(
                               begin: Alignment.topLeft,
@@ -200,7 +201,7 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                               imageUrl: bannerUrl,
                               width: double.infinity,
                               height: double.infinity,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                               fallbackIcon: Icons.campaign_rounded,
                             )
                           : _buildBannerPlaceholderBox(),
