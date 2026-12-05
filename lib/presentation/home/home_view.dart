@@ -701,6 +701,77 @@ class _HomeViewState extends State<HomeView> {
                 },
               ),
 
+            // Full-Bleed Exclusive B1G1 Offers Section (dynamic from `buy-1-get-1` collection)
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty)
+              ListenableBuilder(
+                listenable: CollectionController.instance,
+                builder: (context, _) {
+                  final collections = CollectionController.instance.collections;
+                  final b1g1Col =
+                      collections.cast<StoreCollection?>().firstWhere(
+                    (c) =>
+                        c != null &&
+                        (c.slug.toLowerCase().contains('buy-1-get-1') ||
+                            c.slug.toLowerCase().contains('b1g1') ||
+                            c.name.toLowerCase().contains('buy 1')),
+                    orElse: () => null,
+                  );
+                  if (b1g1Col == null ||
+                      !MerchandisingController.instance.isSectionEnabled('collection:${b1g1Col.id}')) {
+                    return const SizedBox.shrink();
+                  }
+                  final b1g1Products = MerchandisingController.instance.applyMerchandising(
+                    'collection:${b1g1Col.id}',
+                    allProducts
+                        .where(
+                            (p) => b1g1Col.matchesProduct(p))
+                        .toList()
+                      ..sort((a, b) {
+                        final ao = a.collectionSortOrders[b1g1Col.id] ??
+                            a.displayOrder;
+                        final bo = b.collectionSortOrders[b1g1Col.id] ??
+                            b.displayOrder;
+                        return ao.compareTo(bo);
+                      }),
+                    allCatalog: allProducts,
+                  );
+                  if (b1g1Products.isEmpty) return const SizedBox.shrink();
+                  final isMob = MediaQuery.of(context).size.width < 600;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
+                    child: BuyOneGetOneSection(
+                      collection: b1g1Col,
+                      products: b1g1Products,
+                      isMobile: isMob,
+                      onSelectProduct: (product) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailView(
+                              product: product,
+                            ),
+                          ),
+                        );
+                      },
+                      onViewAllOffers: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CollectionDetailView(
+                              collection: b1g1Col,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
             // 6. Full-Bleed Shop by Crop Section (edge-to-edge across entire screen)
             if (!isCatalogLoading &&
                 !isCatalogError &&
@@ -970,77 +1041,6 @@ class _HomeViewState extends State<HomeView> {
                           MaterialPageRoute(
                             builder: (_) => CollectionDetailView(
                               collection: seasonalCol,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-
-            // 11. Full-Bleed Exclusive B1G1 Offers Section (dynamic from `buy-1-get-1` collection)
-            if (!isCatalogLoading &&
-                !isCatalogError &&
-                _selectedCategory == 'all' &&
-                _selectedCollectionId == null &&
-                _searchFilter.isEmpty)
-              ListenableBuilder(
-                listenable: CollectionController.instance,
-                builder: (context, _) {
-                  final collections = CollectionController.instance.collections;
-                  final b1g1Col =
-                      collections.cast<StoreCollection?>().firstWhere(
-                    (c) =>
-                        c != null &&
-                        (c.slug.toLowerCase().contains('buy-1-get-1') ||
-                            c.slug.toLowerCase().contains('b1g1') ||
-                            c.name.toLowerCase().contains('buy 1')),
-                    orElse: () => null,
-                  );
-                  if (b1g1Col == null ||
-                      !MerchandisingController.instance.isSectionEnabled('collection:${b1g1Col.id}')) {
-                    return const SizedBox.shrink();
-                  }
-                  final b1g1Products = MerchandisingController.instance.applyMerchandising(
-                    'collection:${b1g1Col.id}',
-                    allProducts
-                        .where(
-                            (p) => b1g1Col.matchesProduct(p))
-                        .toList()
-                      ..sort((a, b) {
-                        final ao = a.collectionSortOrders[b1g1Col.id] ??
-                            a.displayOrder;
-                        final bo = b.collectionSortOrders[b1g1Col.id] ??
-                            b.displayOrder;
-                        return ao.compareTo(bo);
-                      }),
-                    allCatalog: allProducts,
-                  );
-                  if (b1g1Products.isEmpty) return const SizedBox.shrink();
-                  final isMob = MediaQuery.of(context).size.width < 600;
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: isMob ? 18 : 28),
-                    child: BuyOneGetOneSection(
-                      collection: b1g1Col,
-                      products: b1g1Products,
-                      isMobile: isMob,
-                      onSelectProduct: (product) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ProductDetailView(
-                              product: product,
-                            ),
-                          ),
-                        );
-                      },
-                      onViewAllOffers: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => CollectionDetailView(
-                              collection: b1g1Col,
                             ),
                           ),
                         );
