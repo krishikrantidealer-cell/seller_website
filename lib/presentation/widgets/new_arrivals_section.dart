@@ -128,27 +128,10 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(width: 16, height: 2, color: _brandRed),
-                              const SizedBox(width: 8),
-                              Text(
-                                LanguageController.instance.tr('new_arrivals_upper'),
-                                style: GoogleFonts.mukta(
-                                  color: _brandRed,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
                           Builder(
                             builder: (context) {
                               final words = LanguageController.instance
-                                  .tr('fresh_on_shelf')
+                                  .tr('new_arrivals')
                                   .trim()
                                   .split(RegExp(r'\s+'));
                               final firstPart = words.length > 1

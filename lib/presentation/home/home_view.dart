@@ -665,8 +665,7 @@ class _HomeViewState extends State<HomeView> {
                 ),
               ),
 
-            // 5. Featured Sub-Categories: Insecticides, Fertilizers, PGR, Fungicides, Bio Products, NPK
-            // (Level-0 categories like Crop Protection / Crop Nutrition are intentionally omitted)
+            // 5. Featured Root Categories (Crop Protection & Crop Nutrition) + Featured Sub-Categories
             if (!isCatalogLoading &&
                 !isCatalogError &&
                 _selectedCategory == 'all' &&
@@ -688,12 +687,20 @@ class _HomeViewState extends State<HomeView> {
                         constraints: const BoxConstraints(maxWidth: 1680),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _buildFeaturedSubcategorySections(
-                            categories,
-                            allProducts,
-                            isMobile,
-                            constraints,
-                          ),
+                          children: [
+                            ..._buildFeaturedRootCategorySections(
+                              categories,
+                              allProducts,
+                              isMobile,
+                              constraints,
+                            ),
+                            ..._buildFeaturedSubcategorySections(
+                              categories,
+                              allProducts,
+                              isMobile,
+                              constraints,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -1265,6 +1272,116 @@ class _HomeViewState extends State<HomeView> {
         );
       },
     );
+  }
+
+  List<Widget> _buildFeaturedRootCategorySections(
+    List<CategoryItem> categories,
+    List<ProductItem> allProducts,
+    bool isMobile,
+    BoxConstraints constraints,
+  ) {
+    final List<Widget> sections = [];
+    final specs = <({
+      String displayTitle,
+      bool Function(CategoryItem c) match,
+    })>[
+      (
+        displayTitle: 'Crop Protection',
+        match: (c) => c.name.trim().toLowerCase().contains('crop protection'),
+      ),
+      (
+        displayTitle: 'Crop Nutrition',
+        match: (c) {
+          final n = c.name.trim().toLowerCase();
+          return n.contains('crop nutrition') || n.contains('crop nutrient');
+        },
+      ),
+    ];
+
+    final available = ProductItem.sortInStockFirst(allProducts);
+
+    for (final spec in specs) {
+      final matchedCats = categories.where(spec.match).toList();
+      if (matchedCats.isEmpty) continue;
+      final primaryCat = matchedCats.first;
+      final catKey = 'category:${primaryCat.backendId ?? primaryCat.id}';
+      if (!MerchandisingController.instance.isSectionEnabled(catKey)) {
+        continue;
+      }
+
+      final validIds = <String>{};
+      final validNames = <String>{};
+      for (final c in matchedCats) {
+        if ((c.backendId ?? '').trim().isNotEmpty) {
+          validIds.add(c.backendId!.trim().toLowerCase());
+        }
+        if (c.id.trim().isNotEmpty) {
+          validIds.add(c.id.trim().toLowerCase());
+        }
+        validNames.add(c.name.trim().toLowerCase());
+        for (final g in c.groups) {
+          if ((g.id ?? '').trim().isNotEmpty) {
+            validIds.add(g.id!.trim().toLowerCase());
+          }
+          validNames.add(g.name.trim().toLowerCase());
+        }
+      }
+
+      final matchedProducts = available.where((p) {
+        final cid = p.categoryId?.trim().toLowerCase() ?? '';
+        if (cid.isNotEmpty && validIds.contains(cid)) return true;
+        if (p.subCategoryIds.any((id) => validIds.contains(id.trim().toLowerCase()))) {
+          return true;
+        }
+        return validNames.contains(p.category.trim().toLowerCase());
+      }).toList();
+
+      if (matchedProducts.isEmpty) continue;
+
+      final sortKey = primaryCat.backendId ?? primaryCat.id;
+      matchedProducts.sort((a, b) {
+        final ao = a.categorySortOrders[sortKey] ?? a.displayOrder;
+        final bo = b.categorySortOrders[sortKey] ?? b.displayOrder;
+        return ao.compareTo(bo);
+      });
+      final orderedProducts = MerchandisingController.instance.applyMerchandising(
+        catKey,
+        matchedProducts,
+        allCatalog: allProducts,
+      );
+
+      sections.add(
+        Padding(
+          padding: EdgeInsets.only(top: isMobile ? 16 : 24),
+          child: Column(
+            key: ValueKey('home_root_cat_section_${spec.displayTitle}'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTwoToneSectionHeading(
+                eyebrow: 'CATEGORY • ${orderedProducts.length} PRODUCTS',
+                title: primaryCat.name.isNotEmpty ? primaryCat.name : spec.displayTitle,
+                isMobile: isMobile,
+                onViewAll: () => _openCategoryDetail(primaryCat.id, null),
+              ),
+              SizedBox(height: isMobile ? 10 : 14),
+              _buildProductGrid(orderedProducts, constraints, maxItems: 6),
+              if (isMobile) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: ViewAllPillButton(
+                    label: 'View All',
+                    isMobile: true,
+                    onTap: () => _openCategoryDetail(primaryCat.id, null),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return sections;
   }
 
   List<Widget> _buildFeaturedSubcategorySections(
