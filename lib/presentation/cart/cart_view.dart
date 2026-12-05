@@ -51,7 +51,7 @@ class CartView extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.shopping_bag_outlined,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -70,7 +70,7 @@ class CartView extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.lightGreen,
+                    color: AppColors.softRose,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: TrText(
@@ -78,7 +78,7 @@ class CartView extends StatelessWidget {
                     style: GoogleFonts.mukta(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                     ),
                   ),
                 ),
@@ -144,7 +144,7 @@ class CartView extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: cart.hasFreeShipping ? AppColors.lightGreen : AppColors.softRose,
+      color: cart.hasFreeShipping ? AppColors.softRose : AppColors.softRose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -156,7 +156,7 @@ class CartView extends StatelessWidget {
                     : Icons.local_shipping_outlined,
                 size: 16,
                 color: cart.hasFreeShipping
-                    ? AppColors.primaryGreen
+                    ? AppColors.primaryCrimson
                     : AppColors.primaryCrimson,
               ),
               const SizedBox(width: 8),
@@ -169,7 +169,7 @@ class CartView extends StatelessWidget {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: cart.hasFreeShipping
-                        ? AppColors.primaryDarkGreen
+                        ? AppColors.primaryDarkCrimson
                         : AppColors.primaryCrimson,
                   ),
                 ),
@@ -184,7 +184,7 @@ class CartView extends StatelessWidget {
               backgroundColor: Colors.white,
               valueColor: AlwaysStoppedAnimation<Color>(
                 cart.hasFreeShipping
-                    ? AppColors.primaryGreen
+                    ? AppColors.primaryCrimson
                     : AppColors.primaryCrimson,
               ),
               minHeight: 5,
@@ -386,7 +386,7 @@ class CartView extends StatelessWidget {
                             style: GoogleFonts.mukta(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primaryGreen,
+                              color: AppColors.primaryCrimson,
                               height: 1.1,
                             ),
                           ),
@@ -406,7 +406,7 @@ class CartView extends StatelessWidget {
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.lightGreen,
+                                color: AppColors.softRose,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -414,7 +414,7 @@ class CartView extends StatelessWidget {
                                 style: GoogleFonts.mukta(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryDarkGreen,
+                                  color: AppColors.primaryDarkCrimson,
                                 ),
                               ),
                             ),
@@ -476,7 +476,7 @@ class CartView extends StatelessWidget {
                               child: Icon(
                                 Icons.add_rounded,
                                 size: 16,
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primaryCrimson,
                               ),
                             ),
                           ),
@@ -540,7 +540,7 @@ class CartView extends StatelessWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryGreen,
+                backgroundColor: AppColors.primaryCrimson,
                 foregroundColor: Colors.white,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -591,10 +591,10 @@ class CartView extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: AppColors.lightGreen,
+                color: AppColors.softRose,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: AppColors.primaryGreen.withValues(alpha: 0.3),
+                  color: AppColors.primaryCrimson.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
@@ -602,7 +602,7 @@ class CartView extends StatelessWidget {
                   const Icon(
                     Icons.local_offer_rounded,
                     size: 14,
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -611,7 +611,7 @@ class CartView extends StatelessWidget {
                       style: GoogleFonts.mukta(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.primaryDarkCrimson,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -687,7 +687,7 @@ class CartView extends StatelessWidget {
                             content: Text(
                               'Order placed successfully! Log in with your phone number to view it in My Orders.',
                             ),
-                            backgroundColor: AppColors.primaryGreen,
+                            backgroundColor: AppColors.primaryCrimson,
                           ),
                         );
                       }
@@ -712,7 +712,7 @@ class CartView extends StatelessWidget {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryGreen,
+                    backgroundColor: AppColors.primaryCrimson,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
