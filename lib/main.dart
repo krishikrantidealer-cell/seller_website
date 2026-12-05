@@ -7,6 +7,7 @@ import 'core/localization/dynamic_translation_service.dart';
 import 'core/localization/language_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/web_url_helper.dart';
+import 'data/services/merchandising_service.dart';
 import 'domain/repositories/category_repository.dart';
 import 'domain/repositories/product_repository.dart';
 import 'logic/category/category_bloc.dart';
@@ -23,6 +24,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await InjectionContainer.instance.init();
   await LanguageController.instance.init();
+  MerchandisingController.instance.init();
   runApp(const SellerWebsiteApp());
 }
 

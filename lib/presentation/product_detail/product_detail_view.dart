@@ -14,6 +14,7 @@ import '../../data/models/cart_state.dart';
 import '../../data/models/recently_viewed_state.dart';
 import '../../data/models/wishlist_state.dart';
 import '../../data/models/catalog_models.dart';
+import '../../data/services/merchandising_service.dart';
 import '../../data/services/product_api_service.dart';
 import '../../logic/product/product_bloc.dart';
 import '../../core/payment/fastrr_checkout_gateway.dart';
@@ -278,7 +279,15 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     final otherProducts = allProducts
         .where((p) => p.id != _product.id && !categoryMatches.contains(p))
         .toList();
-    final similarProducts = ProductItem.sortInStockFirst([...categoryMatches, ...otherProducts]).take(6).toList();
+    final catKey = (_product.categoryId != null && _product.categoryId!.isNotEmpty)
+        ? 'category:${_product.categoryId}'
+        : 'pdp:recommended';
+    final orderedCategoryMatches = MerchandisingController.instance.applyMerchandising(
+      catKey,
+      categoryMatches,
+      fallbackKey: 'pdp:recommended',
+    );
+    final similarProducts = ProductItem.sortInStockFirst([...orderedCategoryMatches, ...otherProducts]).take(6).toList();
 
     return Scaffold(
       key: _scaffoldKey,

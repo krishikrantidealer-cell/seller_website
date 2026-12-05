@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
+import '../../data/services/merchandising_service.dart';
 import '../../data/services/product_api_service.dart';
 import '../product_detail/product_detail_view.dart';
 import '../widgets/cart_drawer.dart';
@@ -126,7 +127,11 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
           final bo = b.collectionSortOrders[subKey] ?? b.collectionSortOrders[colKey] ?? b.displayOrder;
           return ao.compareTo(bo);
         });
-        break;
+        return MerchandisingController.instance.applyMerchandising(
+          'subcollection:$colKey:$subKey',
+          searched,
+          fallbackKey: 'collection:$colKey',
+        );
     }
 
     return ProductItem.sortInStockFirst(searched);

@@ -5,6 +5,7 @@ import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
+import '../../data/services/merchandising_service.dart';
 import '../../data/services/search_service.dart';
 import '../../logic/product/product_bloc.dart';
 import '../../logic/product/product_state.dart';
@@ -92,7 +93,16 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     final out = List<ProductItem>.from(list);
     switch (_sortMode) {
       case _SearchSortMode.relevance:
-        return out;
+        final brandSlug = MerchandisingController.normalizeBrandSlug(_query);
+        final brandKey = 'brand:$brandSlug';
+        final surfaceKey = MerchandisingController.instance.surfaces.containsKey(brandKey)
+            ? brandKey
+            : 'search:boost';
+        return MerchandisingController.instance.applyMerchandising(
+          surfaceKey,
+          out,
+          sortInStockFirst: false,
+        );
       case _SearchSortMode.priceLowToHigh:
         out.sort((a, b) => a.defaultVariant.displayRate
             .compareTo(b.defaultVariant.displayRate));

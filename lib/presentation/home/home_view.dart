@@ -11,6 +11,7 @@ import '../../data/models/catalog_models.dart';
 import '../../data/models/recently_viewed_state.dart';
 import '../../data/services/category_api_service.dart';
 import '../../data/services/collection_api_service.dart';
+import '../../data/services/merchandising_service.dart';
 import '../../data/services/product_api_service.dart';
 import '../../logic/category/category_bloc.dart';
 import '../../logic/category/category_event.dart';
@@ -97,6 +98,7 @@ class _HomeViewState extends State<HomeView> {
     CategoryController.instance.addListener(_onCatalogUpdated);
     CollectionController.instance.addListener(_onCatalogUpdated);
     ProductController.instance.addListener(_onCatalogUpdated);
+    MerchandisingController.instance.addListener(_onCatalogUpdated);
     MainNavHeader.globalSearchNotifier.addListener(_onGlobalSearchChanged);
 
     CollectionController.instance.fetchCollections();
@@ -116,6 +118,7 @@ class _HomeViewState extends State<HomeView> {
     CategoryController.instance.removeListener(_onCatalogUpdated);
     CollectionController.instance.removeListener(_onCatalogUpdated);
     ProductController.instance.removeListener(_onCatalogUpdated);
+    MerchandisingController.instance.removeListener(_onCatalogUpdated);
     MainNavHeader.globalSearchNotifier.removeListener(_onGlobalSearchChanged);
     super.dispose();
   }
@@ -571,9 +574,11 @@ class _HomeViewState extends State<HomeView> {
                                   }
                                 }
 
-                                final bestSellerProducts = bestSellerCol == null
+                                final bestSellerProducts = bestSellerCol == null ||
+                                        !MerchandisingController.instance.isSectionEnabled('collection:${bestSellerCol.id}')
                                     ? const <ProductItem>[]
-                                    : ProductItem.sortInStockFirst(
+                                    : MerchandisingController.instance.applyMerchandising(
+                                        'collection:${bestSellerCol.id}',
                                         allProducts
                                             .where((p) =>
                                                 bestSellerCol!.matchesProduct(p))
@@ -587,6 +592,7 @@ class _HomeViewState extends State<HomeView> {
                                                 b.displayOrder;
                                             return ao.compareTo(bo);
                                           }),
+                                        allCatalog: allProducts,
                                       );
 
                                 if (bestSellerCol == null ||
@@ -867,8 +873,12 @@ class _HomeViewState extends State<HomeView> {
                             c.name.toLowerCase().contains('new arrival')),
                     orElse: () => null,
                   );
-                  if (newArrivalsCol == null) return const SizedBox.shrink();
-                  final newArrivalProducts = ProductItem.sortInStockFirst(
+                  if (newArrivalsCol == null ||
+                      !MerchandisingController.instance.isSectionEnabled('collection:${newArrivalsCol.id}')) {
+                    return const SizedBox.shrink();
+                  }
+                  final newArrivalProducts = MerchandisingController.instance.applyMerchandising(
+                    'collection:${newArrivalsCol.id}',
                     allProducts
                         .where((p) => newArrivalsCol.matchesProduct(p))
                         .toList()
@@ -879,6 +889,7 @@ class _HomeViewState extends State<HomeView> {
                             b.displayOrder;
                         return ao.compareTo(bo);
                       }),
+                    allCatalog: allProducts,
                   );
                   if (newArrivalProducts.isEmpty) {
                     return const SizedBox.shrink();
@@ -986,8 +997,12 @@ class _HomeViewState extends State<HomeView> {
                             c.name.toLowerCase().contains('buy 1')),
                     orElse: () => null,
                   );
-                  if (b1g1Col == null) return const SizedBox.shrink();
-                  final b1g1Products = ProductItem.sortInStockFirst(
+                  if (b1g1Col == null ||
+                      !MerchandisingController.instance.isSectionEnabled('collection:${b1g1Col.id}')) {
+                    return const SizedBox.shrink();
+                  }
+                  final b1g1Products = MerchandisingController.instance.applyMerchandising(
+                    'collection:${b1g1Col.id}',
                     allProducts
                         .where(
                             (p) => b1g1Col.matchesProduct(p))
@@ -999,6 +1014,7 @@ class _HomeViewState extends State<HomeView> {
                             b.displayOrder;
                         return ao.compareTo(bo);
                       }),
+                    allCatalog: allProducts,
                   );
                   if (b1g1Products.isEmpty) return const SizedBox.shrink();
                   final isMob = MediaQuery.of(context).size.width < 600;
@@ -1054,8 +1070,12 @@ class _HomeViewState extends State<HomeView> {
                             c.name.toLowerCase().contains('bulk')),
                     orElse: () => null,
                   );
-                  if (bulkCol == null) return const SizedBox.shrink();
-                  final bulkProducts = ProductItem.sortInStockFirst(
+                  if (bulkCol == null ||
+                      !MerchandisingController.instance.isSectionEnabled('collection:${bulkCol.id}')) {
+                    return const SizedBox.shrink();
+                  }
+                  final bulkProducts = MerchandisingController.instance.applyMerchandising(
+                    'collection:${bulkCol.id}',
                     allProducts
                         .where((p) => bulkCol.matchesProduct(p))
                         .toList()
@@ -1066,6 +1086,7 @@ class _HomeViewState extends State<HomeView> {
                             b.displayOrder;
                         return ao.compareTo(bo);
                       }),
+                    allCatalog: allProducts,
                   );
                   if (bulkProducts.isEmpty) return const SizedBox.shrink();
                   final isMob = MediaQuery.of(context).size.width < 600;
@@ -1349,6 +1370,29 @@ class _HomeViewState extends State<HomeView> {
         continue;
       }
 
+      final subKey = primaryGroup.id != null && primaryGroup.id!.isNotEmpty
+          ? 'subcategory:${primaryGroup.id}'
+          : 'category:${primaryParent.backendId ?? primaryParent.id}';
+      if (!MerchandisingController.instance.isSectionEnabled(subKey)) {
+        continue;
+      }
+      final gSortKey = primaryGroup.id ?? '';
+      matchedProducts.sort((a, b) {
+        final ao = (gSortKey.isNotEmpty ? a.categorySortOrders[gSortKey] : null) ??
+            a.categorySortOrders[primaryParent!.backendId ?? primaryParent.id] ??
+            a.displayOrder;
+        final bo = (gSortKey.isNotEmpty ? b.categorySortOrders[gSortKey] : null) ??
+            b.categorySortOrders[primaryParent!.backendId ?? primaryParent.id] ??
+            b.displayOrder;
+        return ao.compareTo(bo);
+      });
+      final orderedSubProducts = MerchandisingController.instance.applyMerchandising(
+        subKey,
+        matchedProducts,
+        fallbackKey: 'category:${primaryParent.backendId ?? primaryParent.id}',
+        allCatalog: allProducts,
+      );
+
       final parentId = primaryParent.id;
       final subName = primaryGroup.name;
 
@@ -1360,13 +1404,13 @@ class _HomeViewState extends State<HomeView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildTwoToneSectionHeading(
-                eyebrow: '${spec.eyebrow} • ${matchedProducts.length} PRODUCTS',
+                eyebrow: '${spec.eyebrow} • ${orderedSubProducts.length} PRODUCTS',
                 title: spec.displayTitle,
                 isMobile: isMobile,
                 onViewAll: () => _openCategoryDetail(parentId, subName),
               ),
               SizedBox(height: isMobile ? 10 : 14),
-              _buildProductGrid(matchedProducts, constraints, maxItems: 6),
+              _buildProductGrid(orderedSubProducts, constraints, maxItems: 6),
               if (isMobile) ...[
                 const SizedBox(height: 14),
                 Center(

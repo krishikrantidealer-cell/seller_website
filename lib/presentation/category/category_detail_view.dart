@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
+import '../../data/services/merchandising_service.dart';
 import '../../data/services/product_api_service.dart';
 import '../../logic/category/category_bloc.dart';
 import '../../logic/category/category_event.dart';
@@ -151,7 +152,23 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           final bo = (catKey != 'all' ? (b.categorySortOrders[backendKey] ?? b.categorySortOrders[catKey]) : null) ?? b.displayOrder;
           return ao.compareTo(bo);
         });
-        break;
+        String surfaceKey = catKey == 'all' ? 'global:default' : 'category:$backendKey';
+        String? fallbackKey = catKey == 'all' ? null : 'global:default';
+        if (_selectedSubcategory != null && currentCategoryItem != null) {
+          final matchedGroup = currentCategoryItem.groups.cast<CategoryGroup?>().firstWhere(
+            (g) => g != null && g.name.toLowerCase() == _selectedSubcategory!.toLowerCase(),
+            orElse: () => null,
+          );
+          if (matchedGroup?.id != null && matchedGroup!.id!.isNotEmpty) {
+            fallbackKey = surfaceKey;
+            surfaceKey = 'subcategory:${matchedGroup.id}';
+          }
+        }
+        return MerchandisingController.instance.applyMerchandising(
+          surfaceKey,
+          list,
+          fallbackKey: fallbackKey,
+        );
     }
 
     return ProductItem.sortInStockFirst(list);

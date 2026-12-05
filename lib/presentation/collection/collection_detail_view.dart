@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
+import '../../data/services/merchandising_service.dart';
 import '../../data/services/product_api_service.dart';
 import '../widgets/app_product_image.dart';
 import '../widgets/cart_drawer.dart';
@@ -137,7 +138,8 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
               Expanded(
                 child: Builder(
                   builder: (context) {
-                    final directProducts = ProductItem.sortInStockFirst(
+                    final directProducts = MerchandisingController.instance.applyMerchandising(
+                      'collection:${col.id}',
                       availableProducts.where((p) {
                         if (!col.matchesProduct(p)) return false;
                         if (_searchQuery.isNotEmpty) {
@@ -155,6 +157,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                               b.displayOrder;
                           return ao.compareTo(bo);
                         }),
+                      allCatalog: _searchQuery.isEmpty ? availableProducts : null,
                     );
 
                     final hPad = isMobile ? 8.0 : 20.0;
