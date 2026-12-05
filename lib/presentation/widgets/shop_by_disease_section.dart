@@ -410,7 +410,7 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
                         child: _ExpertCtaButton(
                           label: 'Chat on WhatsApp',
                           icon: Icons.chat_rounded,
-                          iconColor: const Color(0xFF16A34A),
+                          iconColor: const Color(0xFFA61E22),
                           onTap: () => _launchExternal(
                             'https://wa.me/919098544263?text=Hello%20EBS%20Krishi%20Dukaan%2C%20I%20need%20help%20with%20a%20crop%20problem.',
                           ),

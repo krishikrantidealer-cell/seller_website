@@ -26,9 +26,9 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
   StreamSubscription<Map<String, dynamic>>? _bannerWsSub;
 
   static const List<List<Color>> _fallbackGradients = [
-    [Color(0xFF2F7D32), Color(0xFF1B5E20)],
     [Color(0xFFA61E22), Color(0xFF801417)],
-    [Color(0xFF2F7D32), Color(0xFFA61E22)],
+    [Color(0xFFA61E22), Color(0xFF801417)],
+    [Color(0xFFA61E22), Color(0xFFA61E22)],
   ];
 
   static const List<BannerData> _defaultBanners = [
@@ -37,7 +37,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       subtitle: 'Up to 40% OFF on Certified Bio-Fertilizers & Crop Care Essentials',
       tag: 'EBS SPECIAL OFFER',
       buttonText: 'Shop BioCrop Essentials',
-      gradient: [Color(0xFF2F7D32), Color(0xFF1B5E20)],
+      gradient: [Color(0xFFA61E22), Color(0xFF801417)],
       icon: Icons.agriculture_rounded,
     ),
     BannerData(
@@ -53,7 +53,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       subtitle: 'Personalized soil health, pest management, and dosage advice from science experts',
       tag: 'EXPERT CONSULTATION',
       buttonText: 'Consult Science Experts',
-      gradient: [Color(0xFF2F7D32), Color(0xFFA61E22)],
+      gradient: [Color(0xFFA61E22), Color(0xFFA61E22)],
       icon: Icons.support_agent_rounded,
     ),
   ];

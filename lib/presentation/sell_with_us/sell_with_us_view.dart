@@ -145,21 +145,21 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: const Color(0xFFF8E8E8),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.3)),
+                    border: Border.all(color: AppColors.primaryCrimson.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryGreen),
+                      const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryCrimson),
                       const SizedBox(width: 5),
                       TrText(
                         'Back',
                         style: GoogleFonts.mukta(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primaryGreen,
+                          color: AppColors.primaryCrimson,
                         ),
                       ),
                     ],
@@ -182,7 +182,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 style: GoogleFonts.mukta(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primaryDarkGreen,
+                  color: AppColors.primaryDarkCrimson,
                 ),
               ),
             ],
@@ -287,7 +287,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF166534),
+                      foregroundColor: const Color(0xFF801417),
                       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       elevation: 4,
@@ -379,7 +379,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         icon: Icons.public_rounded,
         title: 'Lakhs of Farmer Customers',
         desc: 'Direct access to progressive farmers, commercial growers, FPOs, and village agri-dealers across 28+ states.',
-        color: const Color(0xFF16A34A),
+        color: const Color(0xFFA61E22),
       ),
       (
         icon: Icons.payments_outlined,
@@ -409,7 +409,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         icon: Icons.support_agent_rounded,
         title: 'Dedicated 24x7 Seller Support',
         desc: 'Personalized onboarding, catalog management assistance, and quick resolution via phone (+91 9098544263) and WhatsApp.',
-        color: const Color(0xFF059669),
+        color: const Color(0xFFA61E22),
       ),
     ];
 
@@ -426,7 +426,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 style: GoogleFonts.mukta(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -561,7 +561,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 style: GoogleFonts.mukta(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -617,7 +617,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 width: 42,
                 height: 42,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF166534),
+                  color: Color(0xFF801417),
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -630,7 +630,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   ),
                 ),
               ),
-              Icon(s.icon, color: AppColors.primaryGreen, size: 28),
+              Icon(s.icon, color: AppColors.primaryCrimson, size: 28),
             ],
           ),
           const SizedBox(height: 18),
@@ -742,14 +742,14 @@ class _SellWithUsViewState extends State<SellWithUsView> {
             padding: EdgeInsets.all(isMobile ? 24 : 40),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF15803D), Color(0xFF166534)],
+                colors: [Color(0xFFA61E22), Color(0xFF801417)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF166534).withValues(alpha: 0.25),
+                  color: const Color(0xFF801417).withValues(alpha: 0.25),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -784,7 +784,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                     textAlign: TextAlign.center,
                     style: GoogleFonts.mukta(
                       fontSize: isMobile ? 13 : 15.5,
-                      color: const Color(0xFFDCFCE7),
+                      color: const Color(0xFFF8E8E8),
                       height: 1.5,
                     ),
                   ),
@@ -809,7 +809,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF166534),
+                        foregroundColor: const Color(0xFF801417),
                         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         elevation: 3,
@@ -853,9 +853,9 @@ class _SellWithUsViewState extends State<SellWithUsView> {
           child: Container(
             padding: EdgeInsets.all(isMobile ? 20 : 32),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
+              color: const Color(0xFFF8E8E8),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFBBF7D0)),
+              border: Border.all(color: const Color(0xFFE7D8D5)),
             ),
             child: Column(
               children: [
@@ -864,7 +864,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   style: GoogleFonts.mukta(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF166534),
+                    color: const Color(0xFF801417),
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -901,7 +901,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                         style: GoogleFonts.mukta(fontWeight: FontWeight.w700),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF166534),
+                        backgroundColor: const Color(0xFF801417),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -926,10 +926,10 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                       icon: const Icon(Icons.email_outlined, size: 18),
                       label: TrText(
                         'sales@ebsbiocrop.com',
-                        style: GoogleFonts.mukta(fontWeight: FontWeight.w600, color: const Color(0xFF166534)),
+                        style: GoogleFonts.mukta(fontWeight: FontWeight.w600, color: const Color(0xFF801417)),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF166534)),
+                        side: const BorderSide(color: Color(0xFF801417)),
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
@@ -981,7 +981,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 style: GoogleFonts.mukta(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -1015,7 +1015,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isExpanded ? AppColors.primaryGreen.withValues(alpha: 0.4) : const Color(0xFFE2E8F0),
+          color: isExpanded ? AppColors.primaryCrimson.withValues(alpha: 0.4) : const Color(0xFFE2E8F0),
         ),
         boxShadow: [
           BoxShadow(
@@ -1048,14 +1048,14 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                       style: GoogleFonts.mukta(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: isExpanded ? const Color(0xFF166534) : AppColors.textPrimary,
+                        color: isExpanded ? const Color(0xFF801417) : AppColors.textPrimary,
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Icon(
                     isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: isExpanded ? AppColors.primaryGreen : AppColors.textMuted,
+                    color: isExpanded ? AppColors.primaryCrimson : AppColors.textMuted,
                     size: 22,
                   ),
                 ],

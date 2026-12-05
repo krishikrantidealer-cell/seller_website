@@ -236,7 +236,7 @@ class WebFooter extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.eco_rounded,
-                          color: AppColors.primaryGreen, size: 22),
+                          color: AppColors.primaryCrimson, size: 22),
                       const SizedBox(width: 8),
                       RichText(
                         text: TextSpan(
@@ -659,10 +659,10 @@ class WebFooter extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen.withValues(alpha: 0.18),
+                color: AppColors.primaryCrimson.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.shield_outlined, color: AppColors.primaryGreen, size: 20),
+              child: const Icon(Icons.shield_outlined, color: AppColors.primaryCrimson, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -694,7 +694,7 @@ class WebFooter extends StatelessWidget {
             child: Text(
               'Close',
               style: GoogleFonts.mukta(
-                color: AppColors.primaryGreen,
+                color: AppColors.primaryCrimson,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -886,7 +886,7 @@ class _SocialIconButtonState extends State<SocialIconButton> {
                       'Opening ${widget.platform.name}...',
                       style: GoogleFonts.mukta(fontSize: 12.5),
                     ),
-                    backgroundColor: AppColors.primaryDarkGreen,
+                    backgroundColor: AppColors.primaryDarkCrimson,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     duration: const Duration(seconds: 2),

@@ -79,7 +79,7 @@ class _WishlistViewState extends State<WishlistView> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: TrText('Wishlist cleared', style: GoogleFonts.mukta()),
-                  backgroundColor: AppColors.primaryDarkGreen,
+                  backgroundColor: AppColors.primaryDarkCrimson,
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -195,14 +195,14 @@ class _WishlistViewState extends State<WishlistView> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryGreen),
+                  const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryCrimson),
                   const SizedBox(width: 4),
                   Text(
                     LanguageController.instance.tr('back'),
                     style: GoogleFonts.mukta(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                     ),
                   ),
                 ],
@@ -378,7 +378,7 @@ class _WishlistViewState extends State<WishlistView> {
                 style: GoogleFonts.mukta(fontWeight: FontWeight.w700, fontSize: 13.5),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryGreen,
+                backgroundColor: AppColors.primaryCrimson,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),

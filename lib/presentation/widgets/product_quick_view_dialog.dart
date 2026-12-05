@@ -435,7 +435,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
                           const Icon(
                             Icons.verified_rounded,
                             size: 12,
-                            color: Color(0xFF059669),
+                            color: Color(0xFFA61E22),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -567,7 +567,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
                       color: isSel
                           ? _brandRed
                           : (vQty > 0
-                              ? AppColors.primaryGreen.withValues(alpha: 0.6)
+                              ? AppColors.primaryCrimson.withValues(alpha: 0.6)
                               : const Color(0xFFE2E8F0)),
                       width: isSel ? 1.5 : 1,
                     ),
@@ -597,7 +597,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primaryCrimson,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -686,7 +686,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFDCFCE7),
+                      color: const Color(0xFFF8E8E8),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -694,7 +694,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
                       style: GoogleFonts.mukta(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF15803D),
+                        color: const Color(0xFFA61E22),
                       ),
                     ),
                   ),
@@ -816,9 +816,9 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
     return Container(
       height: 46,
       decoration: BoxDecoration(
-        color: AppColors.lightGreen,
+        color: AppColors.softRose,
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: AppColors.primaryGreen, width: 1.4),
+        border: Border.all(color: AppColors.primaryCrimson, width: 1.4),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -833,7 +833,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
               child: Icon(
                 qty == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
                 size: 18,
-                color: qty == 1 ? _brandRed : AppColors.primaryDarkGreen,
+                color: qty == 1 ? _brandRed : AppColors.primaryDarkCrimson,
               ),
             ),
           ),
@@ -845,7 +845,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
                 style: GoogleFonts.mukta(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primaryDarkGreen,
+                  color: AppColors.primaryDarkCrimson,
                   height: 1.1,
                 ),
               ),
@@ -861,7 +861,7 @@ class _ProductQuickViewDialogState extends State<ProductQuickViewDialog> {
               child: Icon(
                 Icons.add_rounded,
                 size: 18,
-                color: AppColors.primaryDarkGreen,
+                color: AppColors.primaryDarkCrimson,
               ),
             ),
           ),

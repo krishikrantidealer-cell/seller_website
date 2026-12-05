@@ -483,7 +483,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                       style: GoogleFonts.mukta(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF047857),
+                                        color: const Color(0xFF801417),
                                       ),
                                     ),
                                   ),
@@ -610,7 +610,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                         // keeping the top bar clean with Menu + Logo + Support call icon.
                         if (widget.showCartOnMobile) ...[
                           Material(
-                            color: AppColors.lightGreen.withValues(alpha: 0.65),
+                            color: AppColors.softRose.withValues(alpha: 0.65),
                             shape: const CircleBorder(),
                             child: InkWell(
                               customBorder: const CircleBorder(),
@@ -624,7 +624,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                     children: [
                                       const Icon(
                                         Icons.shopping_cart_outlined,
-                                        color: AppColors.primaryGreen,
+                                        color: AppColors.primaryCrimson,
                                         size: 25,
                                       ),
                                       if ((widget.cartItemCount ?? 0) > 0)
@@ -659,7 +659,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                           const SizedBox(width: 8),
                         ],
                         Material(
-                          color: AppColors.lightGreen.withValues(alpha: 0.65),
+                          color: AppColors.softRose.withValues(alpha: 0.65),
                           shape: const CircleBorder(),
                           child: InkWell(
                             customBorder: const CircleBorder(),
@@ -675,7 +675,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                 padding: EdgeInsets.all(8),
                                 child: Icon(
                                   Icons.support_agent_rounded,
-                                  color: AppColors.primaryGreen,
+                                  color: AppColors.primaryCrimson,
                                   size: 27,
                                 ),
                               ),
@@ -773,21 +773,21 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                             height: 40,
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
-                              color: AppColors.lightGreen,
+                              color: AppColors.softRose,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.primaryGreen),
+                              border: Border.all(color: AppColors.primaryCrimson),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.science_outlined, size: 16, color: AppColors.primaryDarkGreen),
+                                const Icon(Icons.science_outlined, size: 16, color: AppColors.primaryDarkCrimson),
                                 const SizedBox(width: 4),
                                 Text(
                                   LanguageController.instance.tr('technical'),
                                   style: GoogleFonts.mukta(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.primaryDarkGreen,
+                                    color: AppColors.primaryDarkCrimson,
                                   ),
                                 ),
                               ],
@@ -1121,7 +1121,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                 height: logoHeight,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -1227,8 +1227,8 @@ class _MainNavHeaderState extends State<MainNavHeader> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: const BoxDecoration(
-            color: Color(0xFFF0FDF4),
-            border: Border(bottom: BorderSide(color: Color(0xFFDCFCE7), width: 1)),
+            color: Color(0xFFF8E8E8),
+            border: Border(bottom: BorderSide(color: Color(0xFFF8E8E8), width: 1)),
           ),
           child: Row(
             children: [
@@ -1238,13 +1238,13 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF2F7D32), Color(0xFF1B5E20)],
+                    colors: [Color(0xFFA61E22), Color(0xFF801417)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                      color: AppColors.primaryCrimson.withValues(alpha: 0.25),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -1285,7 +1285,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
+                            color: const Color(0xFFF8E8E8),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -1293,7 +1293,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                             style: GoogleFonts.mukta(
                               fontSize: 8.5,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primaryDarkGreen,
+                              color: AppColors.primaryDarkCrimson,
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -1325,8 +1325,8 @@ class _MainNavHeaderState extends State<MainNavHeader> {
       buildMenuItem(
         value: 'account',
         icon: Icons.person_outline_rounded,
-        iconColor: const Color(0xFF16A34A),
-        iconBg: const Color(0xFFF0FDF4),
+        iconColor: const Color(0xFFA61E22),
+        iconBg: const Color(0xFFF8E8E8),
         title: 'My Profile',
         subtitle: 'Name & delivery address',
       ),
@@ -1447,7 +1447,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [Color(0xFF2F7D32), Color(0xFF1B5E20)],
+                    colors: [Color(0xFFA61E22), Color(0xFF801417)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -1515,13 +1515,13 @@ class _MainNavHeaderState extends State<MainNavHeader> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2F7D32), Color(0xFF1B5E20)],
+                  colors: [Color(0xFFA61E22), Color(0xFF801417)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primaryGreen.withValues(alpha: 0.3),
+                    color: AppColors.primaryCrimson.withValues(alpha: 0.3),
                     blurRadius: 4,
                     offset: const Offset(0, 1),
                   ),
@@ -1562,7 +1562,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                       height: 5,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFF22C55E),
+                        color: Color(0xFFA61E22),
                       ),
                     ),
                   ],

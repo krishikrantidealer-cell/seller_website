@@ -22,8 +22,8 @@ class TrustFeaturesSection extends StatelessWidget {
           ),
           _featureData(
             icon: Icons.local_shipping_rounded,
-            iconColor: AppColors.primaryGreen,
-            iconBgColor: AppColors.lightGreen,
+            iconColor: AppColors.primaryCrimson,
+            iconBgColor: AppColors.softRose,
             title: 'FREE Pan-India Shipping',
             subtitle: 'Reliable doorstep parcel dispatch',
           ),
@@ -36,8 +36,8 @@ class TrustFeaturesSection extends StatelessWidget {
           ),
           _featureData(
             icon: Icons.assignment_return_rounded,
-            iconColor: AppColors.primaryGreen,
-            iconBgColor: AppColors.lightGreen,
+            iconColor: AppColors.primaryCrimson,
+            iconBgColor: AppColors.softRose,
             title: 'EASY Returns & Advisory',
             subtitle: 'Agronomist consultation included',
           ),

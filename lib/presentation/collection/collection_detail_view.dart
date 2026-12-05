@@ -358,7 +358,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
             child: const Icon(
               Icons.visibility_off_outlined,
               size: 32,
-              color: AppColors.primaryDarkGreen,
+              color: AppColors.primaryDarkCrimson,
             ),
           ),
           const SizedBox(height: 16),
@@ -389,7 +389,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
               style: GoogleFonts.mukta(fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryDarkGreen,
+              backgroundColor: AppColors.primaryDarkCrimson,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
               shape: RoundedRectangleBorder(
@@ -417,14 +417,14 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.home_outlined,
-                    size: 15, color: AppColors.primaryDarkGreen),
+                    size: 15, color: AppColors.primaryDarkCrimson),
                 const SizedBox(width: 4),
                 Text(
                   'Home',
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 12 : 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.primaryDarkCrimson,
                   ),
                 ),
               ],
@@ -462,7 +462,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
               width: 4,
               height: isMobile ? 18 : 22,
               decoration: BoxDecoration(
-                color: AppColors.primaryGreen,
+                color: AppColors.primaryCrimson,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -501,7 +501,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.primaryGreen),
+                borderSide: const BorderSide(color: AppColors.primaryCrimson),
               ),
             ),
           ),
@@ -558,9 +558,9 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                     height: circleSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFFF0FDF4),
+                      color: const Color(0xFFF8E8E8),
                       border: Border.all(
-                        color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                        color: AppColors.primaryCrimson.withValues(alpha: 0.25),
                         width: 1.5,
                       ),
                       boxShadow: [
@@ -579,7 +579,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                             )
                           : const Icon(
                               Icons.eco_rounded,
-                              color: AppColors.primaryGreen,
+                              color: AppColors.primaryCrimson,
                               size: 24,
                             ),
                     ),
@@ -594,12 +594,12 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                       ),
                       decoration: BoxDecoration(
                         color: subDisplayCount > 0
-                            ? const Color(0xFFF0FDF4)
+                            ? const Color(0xFFF8E8E8)
                             : const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: subDisplayCount > 0
-                              ? AppColors.primaryGreen.withValues(alpha: 0.35)
+                              ? AppColors.primaryCrimson.withValues(alpha: 0.35)
                               : const Color(0xFFE2E8F0),
                         ),
                       ),
@@ -609,7 +609,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           color: subDisplayCount > 0
-                              ? AppColors.primaryDarkGreen
+                              ? AppColors.primaryDarkCrimson
                               : AppColors.textMuted,
                         ),
                       ),

@@ -717,7 +717,7 @@ class _GreenUnderlinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xFF84CC16), Color(0xFF16A34A)],
+        colors: [Color(0xFF84CC16), Color(0xFFA61E22)],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.0
@@ -777,7 +777,7 @@ void _drawBotanicalLeaf(
   // Rich two-tone botanical gradient fill
   final fill = Paint()
     ..shader = const LinearGradient(
-      colors: [Color(0xFF84CC16), Color(0xFF4D7C0F), Color(0xFF15803D)],
+      colors: [Color(0xFF84CC16), Color(0xFF4D7C0F), Color(0xFFA61E22)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ).createShader(Rect.fromLTWH(0, -width * 0.6, length, width * 1.2));

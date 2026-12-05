@@ -107,7 +107,7 @@ class _ProductCardState extends State<ProductCard> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: currentQty > 0
-                          ? AppColors.primaryGreen.withValues(alpha: 0.7)
+                          ? AppColors.primaryCrimson.withValues(alpha: 0.7)
                           : const Color(0xFFEAE6DF),
                       width: currentQty > 0 ? 1.5 : 1.0,
                     ),
@@ -397,7 +397,7 @@ class _ProductCardState extends State<ProductCard> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE8F5E9),
+                                      color: const Color(0xFFF8E8E8),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
@@ -405,7 +405,7 @@ class _ProductCardState extends State<ProductCard> {
                                       style: GoogleFonts.mukta(
                                         fontSize: isCompact ? 9.5 : 10.5,
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF15803D),
+                                        color: const Color(0xFFA61E22),
                                         height: 1.15,
                                       ),
                                     ),
@@ -464,7 +464,7 @@ class _ProductCardState extends State<ProductCard> {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              backgroundColor: AppColors.primaryDarkGreen,
+              backgroundColor: AppColors.primaryDarkCrimson,
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
               content: Row(
@@ -649,7 +649,7 @@ class _ProductCardState extends State<ProductCard> {
                             style: GoogleFonts.mukta(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF15803D),
+                              color: const Color(0xFFA61E22),
                             ),
                           ),
                       ],
@@ -698,9 +698,9 @@ class _ProductCardState extends State<ProductCard> {
     return Container(
       height: buttonHeight,
       decoration: BoxDecoration(
-        color: AppColors.lightGreen,
+        color: AppColors.softRose,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.primaryGreen, width: 1.2),
+        border: Border.all(color: AppColors.primaryCrimson, width: 1.2),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -714,7 +714,7 @@ class _ProductCardState extends State<ProductCard> {
               child: Icon(
                 qty == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
                 size: isCompact ? 14 : 16,
-                color: qty == 1 ? _brandRed : AppColors.primaryDarkGreen,
+                color: qty == 1 ? _brandRed : AppColors.primaryDarkCrimson,
               ),
             ),
           ),
@@ -723,7 +723,7 @@ class _ProductCardState extends State<ProductCard> {
             style: GoogleFonts.mukta(
               fontSize: isCompact ? 11.5 : 12.5,
               fontWeight: FontWeight.w800,
-              color: AppColors.primaryDarkGreen,
+              color: AppColors.primaryDarkCrimson,
             ),
           ),
           InkWell(
@@ -735,7 +735,7 @@ class _ProductCardState extends State<ProductCard> {
               child: Icon(
                 Icons.add_rounded,
                 size: isCompact ? 14 : 16,
-                color: AppColors.primaryDarkGreen,
+                color: AppColors.primaryDarkCrimson,
               ),
             ),
           ),

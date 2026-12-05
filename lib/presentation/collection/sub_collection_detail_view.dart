@@ -273,7 +273,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
             child: const Icon(
               Icons.visibility_off_outlined,
               size: 32,
-              color: AppColors.primaryDarkGreen,
+              color: AppColors.primaryDarkCrimson,
             ),
           ),
           const SizedBox(height: 16),
@@ -304,7 +304,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
               style: GoogleFonts.mukta(fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryDarkGreen,
+              backgroundColor: AppColors.primaryDarkCrimson,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
               shape: RoundedRectangleBorder(
@@ -332,14 +332,14 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.home_outlined,
-                    size: 15, color: AppColors.primaryDarkGreen),
+                    size: 15, color: AppColors.primaryDarkCrimson),
                 const SizedBox(width: 4),
                 Text(
                   'Home',
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 12 : 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.primaryDarkCrimson,
                   ),
                 ),
               ],
@@ -358,7 +358,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
               style: GoogleFonts.mukta(
                 fontSize: isMobile ? 12 : 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.primaryDarkGreen,
+                color: AppColors.primaryDarkCrimson,
               ),
             ),
           ),
@@ -400,7 +400,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primaryGreen),
+          borderSide: const BorderSide(color: AppColors.primaryCrimson),
         ),
       ),
     );
@@ -433,14 +433,14 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: _sortBy == opt.key
-                            ? AppColors.primaryGreen
+                            ? AppColors.primaryCrimson
                             : AppColors.textPrimary,
                       ),
                     ),
                   ),
                   if (_sortBy == opt.key)
                     const Icon(Icons.check_rounded,
-                        size: 16, color: AppColors.primaryGreen),
+                        size: 16, color: AppColors.primaryCrimson),
                 ],
               ),
             ),
@@ -450,16 +450,16 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: isCustomSort ? const Color(0xFFF0FDF4) : Colors.white,
+          color: isCustomSort ? const Color(0xFFF8E8E8) : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isCustomSort ? AppColors.primaryGreen : AppColors.border,
+            color: isCustomSort ? AppColors.primaryCrimson : AppColors.border,
           ),
         ),
         child: Icon(
           Icons.sort_rounded,
           size: 20,
-          color: isCustomSort ? AppColors.primaryGreen : AppColors.textPrimary,
+          color: isCustomSort ? AppColors.primaryCrimson : AppColors.textPrimary,
         ),
       ),
     );
@@ -558,11 +558,11 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: const BoxDecoration(
-              color: Color(0xFFF0FDF4),
+              color: Color(0xFFF8E8E8),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.inventory_2_outlined,
-                size: 32, color: AppColors.primaryGreen),
+                size: 32, color: AppColors.primaryCrimson),
           ),
           const SizedBox(height: 14),
           Text(
@@ -591,7 +591,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
             icon: const Icon(Icons.grid_view_rounded, size: 17),
             label: Text('Browse All ${widget.collection.name}'),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryGreen,
+              backgroundColor: AppColors.primaryCrimson,
               foregroundColor: Colors.white,
             ),
           ),

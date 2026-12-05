@@ -291,10 +291,10 @@ class _PhoneInputViewState extends State<_PhoneInputView> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.lightGreen,
+                        color: AppColors.softRose,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.eco_rounded, color: AppColors.primaryGreen, size: 22),
+                      child: const Icon(Icons.eco_rounded, color: AppColors.primaryCrimson, size: 22),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -452,7 +452,7 @@ class _PhoneInputViewState extends State<_PhoneInputView> {
             child: ElevatedButton(
               onPressed: auth.isLoading ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryGreen,
+                backgroundColor: AppColors.primaryCrimson,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 elevation: 0,
@@ -478,7 +478,7 @@ class _PhoneInputViewState extends State<_PhoneInputView> {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.verified_user_rounded, size: 14, color: AppColors.primaryGreen),
+                const Icon(Icons.verified_user_rounded, size: 14, color: AppColors.primaryCrimson),
                 const SizedBox(width: 5),
                 Flexible(
                   child: Text(
@@ -566,7 +566,7 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
             '✓ Login Successful! Welcome to EBS BioCrop.',
             style: GoogleFonts.mukta(color: Colors.white, fontWeight: FontWeight.w600),
           ),
-          backgroundColor: AppColors.primaryDarkGreen,
+          backgroundColor: AppColors.primaryDarkCrimson,
           duration: const Duration(seconds: 3),
         ),
       );
@@ -645,7 +645,7 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
                   style: GoogleFonts.mukta(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -675,7 +675,7 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
                       style: GoogleFonts.mukta(
                         fontSize: widget.isMobile ? 18 : 20,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.primaryDarkCrimson,
                       ),
                       decoration: InputDecoration(
                         counterText: '',
@@ -688,7 +688,7 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: AppColors.primaryGreen, width: 2),
+                          borderSide: const BorderSide(color: AppColors.primaryCrimson, width: 2),
                         ),
                       ),
                       onChanged: (val) {
@@ -750,7 +750,7 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
             child: ElevatedButton(
               onPressed: auth.isLoading || _otp.length < 6 ? null : _verify,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryGreen,
+                backgroundColor: AppColors.primaryCrimson,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 elevation: 0,
@@ -788,13 +788,13 @@ class _OtpVerificationViewState extends State<_OtpVerificationView> {
                         _startTimer();
                       }
                     },
-                    icon: const Icon(Icons.refresh_rounded, size: 16, color: AppColors.primaryGreen),
+                    icon: const Icon(Icons.refresh_rounded, size: 16, color: AppColors.primaryCrimson),
                     label: Text(
                       'Resend OTP via SMS',
                       style: GoogleFonts.mukta(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryGreen,
+                        color: AppColors.primaryCrimson,
                       ),
                     ),
                   ),
@@ -834,7 +834,7 @@ class _AccountProfileView extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: const BoxDecoration(
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -872,7 +872,7 @@ class _AccountProfileView extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.lightGreen,
+                            color: AppColors.softRose,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -880,7 +880,7 @@ class _AccountProfileView extends StatelessWidget {
                             style: GoogleFonts.mukta(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primaryDarkGreen,
+                              color: AppColors.primaryDarkCrimson,
                             ),
                           ),
                         ),
@@ -1022,7 +1022,7 @@ class _AccountProfileView extends StatelessWidget {
                 color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, size: 18, color: AppColors.primaryGreen),
+              child: Icon(icon, size: 18, color: AppColors.primaryCrimson),
             ),
             const SizedBox(width: 12),
             Expanded(

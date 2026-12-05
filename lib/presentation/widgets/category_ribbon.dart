@@ -836,13 +836,13 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                           const Icon(
                             Icons.phone_in_talk_outlined,
                             size: 16,
-                            color: Color(0xFF15803D),
+                            color: Color(0xFFA61E22),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             LanguageController.instance.tr('expert_support'),
                             style: GoogleFonts.mukta(
-                              color: const Color(0xFF15803D),
+                              color: const Color(0xFFA61E22),
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
@@ -901,7 +901,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
         return Container(
           width: double.infinity,
           height: 44,
-          color: AppColors.primaryGreen,
+          color: AppColors.primaryCrimson,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           child: Center(
             child: ConstrainedBox(
@@ -917,7 +917,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                     decoration: BoxDecoration(
                       color: isAllSelected
                           ? Colors.white.withValues(alpha: 0.15)
-                          : AppColors.primaryDarkGreen,
+                          : AppColors.primaryDarkCrimson,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: Colors.white.withValues(
@@ -1105,7 +1105,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                 children: [
                   const Icon(
                     Icons.grid_view_rounded,
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -1129,7 +1129,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
             ListTile(
               leading: const Icon(
                 Icons.storefront_rounded,
-                color: AppColors.primaryGreen,
+                color: AppColors.primaryCrimson,
               ),
               title: Text(
                 'Show All Products',
@@ -1141,7 +1141,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
               trailing: widget.selectedCategoryId == 'all'
                   ? const Icon(
                       Icons.check_circle,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                       size: 20,
                     )
                   : null,
@@ -1183,7 +1183,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                             : FontWeight.w600,
                         fontSize: 14,
                         color: isCatSelected
-                            ? AppColors.primaryDarkGreen
+                            ? AppColors.primaryDarkCrimson
                             : AppColors.textPrimary,
                       ),
                     ),
@@ -1197,7 +1197,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                           'All in ${cat.name}',
                           style: GoogleFonts.mukta(
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primaryGreen,
+                            color: AppColors.primaryCrimson,
                             fontSize: 13,
                           ),
                         ),
@@ -1246,14 +1246,14 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                                 leading: const Icon(
                                   Icons.arrow_forward_rounded,
                                   size: 14,
-                                  color: AppColors.primaryGreen,
+                                  color: AppColors.primaryCrimson,
                                 ),
                                 title: Text(
                                   'All ${group.name}',
                                   style: GoogleFonts.mukta(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.primaryGreen,
+                                    color: AppColors.primaryCrimson,
                                   ),
                                 ),
                                 onTap: () {
@@ -1392,7 +1392,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                         style: GoogleFonts.mukta(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDarkGreen,
+                          color: AppColors.primaryDarkCrimson,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1408,7 +1408,7 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
               ListTile(
                 leading: const Icon(
                   Icons.check_circle_outline,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                 ),
                 title: Text(
                   'All in ${cat.name}',
@@ -1467,14 +1467,14 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                               leading: const Icon(
                                 Icons.arrow_forward_rounded,
                                 size: 16,
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primaryCrimson,
                               ),
                               title: Text(
                                 'View All ${group.name}',
                                 style: GoogleFonts.mukta(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primaryGreen,
+                                  color: AppColors.primaryCrimson,
                                 ),
                               ),
                               onTap: () {
@@ -2577,7 +2577,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                         thumbVisibility: true,
                         thickness: 4.5,
                         radius: const Radius.circular(8),
-                        thumbColor: AppColors.primaryGreen.withValues(
+                        thumbColor: AppColors.primaryCrimson.withValues(
                           alpha: 0.35,
                         ),
                         child: ListView.builder(
@@ -2604,12 +2604,12 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                     color: isHovered
                                         ? Colors.white
                                         : (isSelected
-                                              ? AppColors.lightGreen
+                                              ? AppColors.softRose
                                               : Colors.transparent),
                                     border: isHovered
                                         ? const Border(
                                             left: BorderSide(
-                                              color: AppColors.primaryGreen,
+                                              color: AppColors.primaryCrimson,
                                               width: 3.5,
                                             ),
                                           )
@@ -2643,7 +2643,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                                 ? FontWeight.w700
                                                 : FontWeight.w500,
                                             color: (isHovered || isSelected)
-                                                ? AppColors.primaryDarkGreen
+                                                ? AppColors.primaryDarkCrimson
                                                 : AppColors.textPrimary,
                                           ),
                                           overflow: TextOverflow.ellipsis,
@@ -2653,7 +2653,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                         Icons.chevron_right_rounded,
                                         size: 16,
                                         color: isHovered
-                                            ? AppColors.primaryGreen
+                                            ? AppColors.primaryCrimson
                                             : Colors.grey.shade400,
                                       ),
                                     ],
@@ -2698,7 +2698,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                 style: GoogleFonts.mukta(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryDarkGreen,
+                                  color: AppColors.primaryDarkCrimson,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -2706,7 +2706,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                             const Icon(
                               Icons.arrow_forward_rounded,
                               size: 14,
-                              color: AppColors.primaryGreen,
+                              color: AppColors.primaryCrimson,
                             ),
                           ],
                         ),
@@ -2734,7 +2734,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                         thumbVisibility: true,
                         thickness: 4.5,
                         radius: const Radius.circular(8),
-                        thumbColor: AppColors.primaryGreen.withValues(
+                        thumbColor: AppColors.primaryCrimson.withValues(
                           alpha: 0.35,
                         ),
                         child: ListView.builder(
@@ -2765,7 +2765,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                     border: isHovered
                                         ? const Border(
                                             left: BorderSide(
-                                              color: AppColors.primaryGreen,
+                                              color: AppColors.primaryCrimson,
                                               width: 3.5,
                                             ),
                                           )
@@ -2799,7 +2799,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                                 ? FontWeight.w700
                                                 : FontWeight.w500,
                                             color: isHovered
-                                                ? AppColors.primaryDarkGreen
+                                                ? AppColors.primaryDarkCrimson
                                                 : AppColors.textPrimary,
                                           ),
                                           overflow: TextOverflow.ellipsis,
@@ -2809,7 +2809,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                         Icons.chevron_right_rounded,
                                         size: 15,
                                         color: isHovered
-                                            ? AppColors.primaryGreen
+                                            ? AppColors.primaryCrimson
                                             : Colors.grey.shade400,
                                       ),
                                     ],
@@ -2872,8 +2872,8 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                                 activeGroup.name,
                               ),
                               style: TextButton.styleFrom(
-                                foregroundColor: AppColors.primaryGreen,
-                                backgroundColor: const Color(0xFFF0FDF4),
+                                foregroundColor: AppColors.primaryCrimson,
+                                backgroundColor: const Color(0xFFF8E8E8),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 4,
@@ -2905,7 +2905,7 @@ class _MegaMenuPopupState extends State<_UnusedMegaMenuPlaceholder> {
                             thumbVisibility: true,
                             thickness: 4.5,
                             radius: const Radius.circular(8),
-                            thumbColor: AppColors.primaryGreen.withValues(
+                            thumbColor: AppColors.primaryCrimson.withValues(
                               alpha: 0.35,
                             ),
                             child: ListView.separated(
@@ -2985,13 +2985,13 @@ class _SubcategoryHoverItemState extends State<_SubcategoryHoverItem> {
           decoration: BoxDecoration(
             color: widget.isSelected
                 ? AppColors.softRose
-                : (_isHovered ? const Color(0xFFF0FDF4) : Colors.transparent),
+                : (_isHovered ? const Color(0xFFF8E8E8) : Colors.transparent),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: widget.isSelected
                   ? AppColors.primaryCrimson
                   : (_isHovered
-                        ? AppColors.primaryGreen.withValues(alpha: 0.3)
+                        ? AppColors.primaryCrimson.withValues(alpha: 0.3)
                         : Colors.transparent),
             ),
           ),
@@ -3003,7 +3003,7 @@ class _SubcategoryHoverItemState extends State<_SubcategoryHoverItem> {
                 color: widget.isSelected
                     ? AppColors.primaryCrimson
                     : (_isHovered
-                          ? AppColors.primaryGreen
+                          ? AppColors.primaryCrimson
                           : AppColors.textMuted),
               ),
               const SizedBox(width: 8),
@@ -3018,7 +3018,7 @@ class _SubcategoryHoverItemState extends State<_SubcategoryHoverItem> {
                     color: widget.isSelected
                         ? AppColors.primaryCrimson
                         : (_isHovered
-                              ? AppColors.primaryDarkGreen
+                              ? AppColors.primaryDarkCrimson
                               : AppColors.textPrimary),
                   ),
                 ),
@@ -3033,7 +3033,7 @@ class _SubcategoryHoverItemState extends State<_SubcategoryHoverItem> {
                 const Icon(
                   Icons.chevron_right,
                   size: 15,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                 ),
             ],
           ),
@@ -3163,14 +3163,14 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                                       (widget.isSelected &&
                                           widget.selectedSubcategory == null)
                                       ? AppColors.primaryCrimson
-                                      : AppColors.primaryDarkGreen,
+                                      : AppColors.primaryDarkCrimson,
                                 ),
                               ),
                             ),
                             const Icon(
                               Icons.arrow_forward_rounded,
                               size: 14,
-                              color: AppColors.primaryGreen,
+                              color: AppColors.primaryCrimson,
                             ),
                           ],
                         ),
@@ -3183,7 +3183,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                         thumbVisibility: true,
                         thickness: 4.5,
                         radius: const Radius.circular(8),
-                        thumbColor: AppColors.primaryGreen.withValues(
+                        thumbColor: AppColors.primaryCrimson.withValues(
                           alpha: 0.35,
                         ),
                         child: ListView(
@@ -3279,7 +3279,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                             (widget.isSelected &&
                                 widget.selectedSubcategory == null)
                             ? AppColors.primaryCrimson
-                            : AppColors.primaryDarkGreen,
+                            : AppColors.primaryDarkCrimson,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -3287,7 +3287,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 14,
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                   ),
                 ],
               ),
@@ -3317,7 +3317,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
             thumbVisibility: true,
             thickness: 4.5,
             radius: const Radius.circular(8),
-            thumbColor: AppColors.primaryGreen.withValues(alpha: 0.35),
+            thumbColor: AppColors.primaryCrimson.withValues(alpha: 0.35),
             child: ListView.builder(
               controller: _categoriesScrollController,
               physics: const AlwaysScrollableScrollPhysics(
@@ -3344,7 +3344,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                         border: isHovered
                             ? const Border(
                                 left: BorderSide(
-                                  color: AppColors.primaryGreen,
+                                  color: AppColors.primaryCrimson,
                                   width: 3.5,
                                 ),
                               )
@@ -3376,7 +3376,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: isHovered
-                                    ? AppColors.primaryDarkGreen
+                                    ? AppColors.primaryDarkCrimson
                                     : AppColors.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -3387,7 +3387,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                               Icons.chevron_right_rounded,
                               size: 16,
                               color: isHovered
-                                  ? AppColors.primaryGreen
+                                  ? AppColors.primaryCrimson
                                   : Colors.grey.shade400,
                             ),
                         ],
@@ -3414,13 +3414,13 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF0FDF4),
+                  color: Color(0xFFF8E8E8),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.grid_view_rounded,
                   size: 28,
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                 ),
               ),
               const SizedBox(height: 12),
@@ -3454,7 +3454,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: AppColors.primaryCrimson,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -3501,7 +3501,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
                 icon: const Icon(Icons.arrow_forward_rounded, size: 14),
                 label: const Text('View Category Products'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: AppColors.primaryCrimson,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -3556,8 +3556,8 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
               onPressed: () =>
                   widget.onSelect(widget.category.id, activeGroup.name),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primaryGreen,
-                backgroundColor: const Color(0xFFF0FDF4),
+                foregroundColor: AppColors.primaryCrimson,
+                backgroundColor: const Color(0xFFF8E8E8),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 4,
@@ -3589,7 +3589,7 @@ class _SingleCategoryPopupState extends State<_SingleCategoryPopup> {
             thumbVisibility: true,
             thickness: 4.5,
             radius: const Radius.circular(8),
-            thumbColor: AppColors.primaryGreen.withValues(alpha: 0.35),
+            thumbColor: AppColors.primaryCrimson.withValues(alpha: 0.35),
             child: ListView.separated(
               controller: _subcategoriesScrollController,
               physics: const AlwaysScrollableScrollPhysics(

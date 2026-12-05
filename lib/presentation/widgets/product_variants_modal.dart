@@ -159,7 +159,7 @@ class _ProductVariantsSheetContent extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppColors.lightGreen,
+                        color: AppColors.softRose,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -167,7 +167,7 @@ class _ProductVariantsSheetContent extends StatelessWidget {
                         style: GoogleFonts.mukta(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDarkGreen,
+                          color: AppColors.primaryDarkCrimson,
                         ),
                       ),
                     ),
@@ -255,14 +255,14 @@ class _ProductVariantsSheetContent extends StatelessWidget {
                     if (productItemsInCart > 0) ...[
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primaryGreen),
+                          const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primaryCrimson),
                           const SizedBox(width: 4),
                           Text(
                             '$productItemsInCart in Cart (₹${productSubtotal.toInt()})',
                             style: GoogleFonts.mukta(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primaryDarkGreen,
+                              color: AppColors.primaryDarkCrimson,
                             ),
                           ),
                         ],
@@ -298,7 +298,7 @@ class _ProductVariantsSheetContent extends StatelessWidget {
                     style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryDarkGreen,
+                    backgroundColor: AppColors.primaryDarkCrimson,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -395,7 +395,7 @@ class _ProductVariantsDialogContent extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                             decoration: BoxDecoration(
-                              color: AppColors.lightGreen,
+                              color: AppColors.softRose,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -403,7 +403,7 @@ class _ProductVariantsDialogContent extends StatelessWidget {
                               style: GoogleFonts.mukta(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primaryDarkGreen,
+                                color: AppColors.primaryDarkCrimson,
                               ),
                             ),
                           ),
@@ -464,7 +464,7 @@ class _ProductVariantsDialogContent extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.inventory_2_outlined, size: 16, color: AppColors.primaryGreen),
+                      const Icon(Icons.inventory_2_outlined, size: 16, color: AppColors.primaryCrimson),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -534,7 +534,7 @@ class _ProductVariantsDialogContent extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_outlined, size: 16, color: AppColors.primaryGreen),
+                    const Icon(Icons.shield_outlined, size: 16, color: AppColors.primaryCrimson),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -544,7 +544,7 @@ class _ProductVariantsDialogContent extends StatelessWidget {
                         style: GoogleFonts.mukta(
                           fontSize: 11.5,
                           fontWeight: productItemsInCart > 0 ? FontWeight.w700 : FontWeight.w500,
-                          color: productItemsInCart > 0 ? AppColors.primaryDarkGreen : AppColors.textSecondary,
+                          color: productItemsInCart > 0 ? AppColors.primaryDarkCrimson : AppColors.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -578,7 +578,7 @@ class _ProductVariantsDialogContent extends StatelessWidget {
                         style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryGreen,
+                        backgroundColor: AppColors.primaryCrimson,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -633,10 +633,10 @@ class _VariantsList extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isInCart ? AppColors.lightGreen.withValues(alpha: 0.3) : Colors.white,
+        color: isInCart ? AppColors.softRose.withValues(alpha: 0.3) : Colors.white,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isInCart ? AppColors.primaryGreen : const Color(0xFFE2E8F0),
+          color: isInCart ? AppColors.primaryCrimson : const Color(0xFFE2E8F0),
           width: isInCart ? 1.5 : 1.0,
         ),
         boxShadow: [
@@ -696,7 +696,7 @@ class _VariantsList extends StatelessWidget {
                       style: GoogleFonts.mukta(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryGreen,
+                        color: AppColors.primaryCrimson,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -716,7 +716,7 @@ class _VariantsList extends StatelessWidget {
                           style: GoogleFonts.mukta(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primaryDarkGreen,
+                            color: AppColors.primaryDarkCrimson,
                           ),
                         ),
                       ],
@@ -738,7 +738,7 @@ class _VariantsList extends StatelessWidget {
                               : Icons.cancel_outlined,
                           size: 12,
                           color: isVariantInStock
-                              ? AppColors.primaryGreen
+                              ? AppColors.primaryCrimson
                               : const Color(0xFFDC2626),
                         ),
                         const SizedBox(width: 4),
@@ -792,7 +792,7 @@ class _VariantsList extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.primaryGreen, width: 1.5),
+                border: Border.all(color: AppColors.primaryCrimson, width: 1.5),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -807,7 +807,7 @@ class _VariantsList extends StatelessWidget {
                       child: Icon(
                         qty == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
                         size: 16,
-                        color: qty == 1 ? AppColors.primaryCrimson : AppColors.primaryDarkGreen,
+                        color: qty == 1 ? AppColors.primaryCrimson : AppColors.primaryDarkCrimson,
                       ),
                     ),
                   ),
@@ -819,7 +819,7 @@ class _VariantsList extends StatelessWidget {
                       style: GoogleFonts.mukta(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.primaryDarkCrimson,
                       ),
                     ),
                   ),
@@ -833,7 +833,7 @@ class _VariantsList extends StatelessWidget {
                       child: const Icon(
                         Icons.add_rounded,
                         size: 16,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.primaryDarkCrimson,
                       ),
                     ),
                   ),
@@ -853,7 +853,7 @@ class _VariantsList extends StatelessWidget {
                   style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: AppColors.primaryCrimson,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 14),

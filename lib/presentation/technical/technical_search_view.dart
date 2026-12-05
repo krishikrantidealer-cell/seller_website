@@ -354,7 +354,7 @@ class _TechnicalSearchViewState extends State<TechnicalSearchView> {
                 horizontal: isMobile ? 16 : 20,
                 vertical: isMobile ? 12 : 14,
               ),
-              color: AppColors.primaryDarkGreen,
+              color: AppColors.primaryDarkCrimson,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

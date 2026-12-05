@@ -250,7 +250,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
             ),
           ],
         ),
-        backgroundColor: err == null ? AppColors.primaryGreen : const Color(0xFFDC2626),
+        backgroundColor: err == null ? AppColors.primaryCrimson : const Color(0xFFDC2626),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -560,12 +560,12 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF0FDF4),
-                      border: Border(bottom: BorderSide(color: Color(0xFFDCFCE7))),
+                      color: Color(0xFFF8E8E8),
+                      border: Border(bottom: BorderSide(color: Color(0xFFF8E8E8))),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.location_on_rounded, size: 14, color: AppColors.primaryDarkGreen),
+                        const Icon(Icons.location_on_rounded, size: 14, color: AppColors.primaryDarkCrimson),
                         const SizedBox(width: 5),
                         Expanded(
                           child: TrText(
@@ -573,7 +573,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                             style: GoogleFonts.mukta(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primaryDarkGreen,
+                              color: AppColors.primaryDarkCrimson,
                               letterSpacing: 0.4,
                               height: 1.1,
                             ),
@@ -585,14 +585,14 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFBBF7D0)),
+                              border: Border.all(color: const Color(0xFFE7D8D5)),
                             ),
                             child: Text(
                               'PIN $pin',
                               style: GoogleFonts.mukta(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primaryDarkGreen,
+                                color: AppColors.primaryDarkCrimson,
                                 height: 1.1,
                               ),
                             ),
@@ -832,9 +832,9 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryDarkGreen),
+                  const Icon(Icons.arrow_back_rounded, size: 15, color: AppColors.primaryDarkCrimson),
                   const SizedBox(width: 5),
-                  Text(LanguageController.instance.tr('back'), style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDarkGreen)),
+                  Text(LanguageController.instance.tr('back'), style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primaryDarkCrimson)),
                 ],
               ),
             ),
@@ -888,7 +888,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
             padding: const EdgeInsets.all(22),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+                colors: [Color(0xFF801417), Color(0xFF2E7D32)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -1415,8 +1415,8 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
         Expanded(
           child: _mobileActionTile(
             icon: Icons.science_outlined,
-            iconColor: AppColors.primaryDarkGreen,
-            iconBg: const Color(0xFFF0FDF4),
+            iconColor: AppColors.primaryDarkCrimson,
+            iconBg: const Color(0xFFF8E8E8),
             title: LanguageController.instance.tr('technical'),
             subtitle: 'Search',
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TechnicalSearchView())),
@@ -1632,7 +1632,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   style: GoogleFonts.mukta(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryGreen,
+                  backgroundColor: AppColors.primaryCrimson,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -1664,7 +1664,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                   child: SizedBox(
                     width: 14,
                     height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryCrimson),
                   ),
                 )
               : null,
@@ -1683,7 +1683,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
               style: GoogleFonts.mukta(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: _pincodeStatusText!.contains('Select') ? const Color(0xFFD97706) : AppColors.primaryGreen,
+                color: _pincodeStatusText!.contains('Select') ? const Color(0xFFD97706) : AppColors.primaryCrimson,
               ),
             ),
           ),
@@ -1731,7 +1731,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
                 child: SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryCrimson),
                 ),
               )
             : null,
@@ -1758,7 +1758,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
   Widget _sectionTitle(IconData icon, String title) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.primaryGreen),
+        Icon(icon, size: 18, color: AppColors.primaryCrimson),
         const SizedBox(width: 7),
         Expanded(
           child: TrText(
@@ -1835,7 +1835,7 @@ class _FarmerProfileViewState extends State<FarmerProfileView> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+        borderSide: const BorderSide(color: AppColors.primaryCrimson, width: 1.5),
       ),
     );
   }

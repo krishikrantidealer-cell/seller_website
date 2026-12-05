@@ -425,14 +425,14 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.arrow_back_rounded, size: isMobile ? 14 : 18, color: AppColors.primaryGreen),
+                  Icon(Icons.arrow_back_rounded, size: isMobile ? 14 : 18, color: AppColors.primaryCrimson),
                   const SizedBox(width: 4),
                   Text(
                     'Back to Home',
                     style: GoogleFonts.mukta(
                       fontSize: isMobile ? 11 : 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                     ),
                   ),
                 ],
@@ -465,7 +465,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.tune_rounded, size: isMobile ? 14 : 18, color: AppColors.primaryGreen),
+          Icon(Icons.tune_rounded, size: isMobile ? 14 : 18, color: AppColors.primaryCrimson),
           const SizedBox(width: 4),
           DropdownButtonHideUnderline(
             child: DropdownButton<String>(
@@ -497,18 +497,18 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.lightGreen,
+        color: AppColors.softRose,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.primaryCrimson.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.science_outlined, size: 18, color: AppColors.primaryDarkGreen),
+          const Icon(Icons.science_outlined, size: 18, color: AppColors.primaryDarkCrimson),
           const SizedBox(width: 8),
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: GoogleFonts.mukta(fontSize: 13, color: AppColors.primaryDarkGreen),
+                style: GoogleFonts.mukta(fontSize: 13, color: AppColors.primaryDarkCrimson),
                 children: [
                   const TextSpan(text: 'Showing all brands formulated with: '),
                   TextSpan(
@@ -529,17 +529,17 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.4)),
+                border: Border.all(color: AppColors.primaryCrimson.withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Clear',
-                    style: GoogleFonts.mukta(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryDarkGreen),
+                    style: GoogleFonts.mukta(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryDarkCrimson),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.close_rounded, size: 14, color: AppColors.primaryDarkGreen),
+                  const Icon(Icons.close_rounded, size: 14, color: AppColors.primaryDarkCrimson),
                 ],
               ),
             ),
@@ -695,16 +695,16 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           vertical: isMobile ? 6 : 7,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryGreen : Colors.white,
+          color: isSelected ? AppColors.primaryCrimson : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primaryGreen : const Color(0xFFE2E8F0),
+            color: isSelected ? AppColors.primaryCrimson : const Color(0xFFE2E8F0),
             width: 1,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                    color: AppColors.primaryCrimson.withValues(alpha: 0.25),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -760,7 +760,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
             vertical: isMobile ? 3.5 : 4,
           ),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryDarkGreen : const Color(0xFFF1F5F9),
+            color: isSelected ? AppColors.primaryDarkCrimson : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -875,7 +875,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Reset All Filters'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryGreen,
+              backgroundColor: AppColors.primaryCrimson,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

@@ -21,15 +21,15 @@ class AppTheme {
       fontFamily: GoogleFonts.mukta().fontFamily,
       fontFamilyFallback: scriptFallbacks,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primaryGreen,
-        primary: AppColors.primaryGreen,
+        seedColor: AppColors.primaryCrimson,
+        primary: AppColors.primaryCrimson,
         secondary: AppColors.primaryCrimson,
         surface: AppColors.surface,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: AppColors.primaryGreen,
-        selectionColor: AppColors.primaryGreen.withValues(alpha: 0.25),
-        selectionHandleColor: AppColors.primaryGreen,
+        cursorColor: AppColors.primaryCrimson,
+        selectionColor: AppColors.primaryCrimson.withValues(alpha: 0.25),
+        selectionHandleColor: AppColors.primaryCrimson,
       ),
       scaffoldBackgroundColor: AppColors.background,
       textTheme: baseTextTheme.apply(
@@ -55,12 +55,12 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primaryCrimson, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryGreen,
+          backgroundColor: AppColors.primaryCrimson,
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),

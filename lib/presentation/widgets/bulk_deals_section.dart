@@ -610,7 +610,7 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
                       child: _buildStepItem(
                         icon: Icons.chat_rounded,
                         iconBg: const Color(0xFFECFDF5),
-                        iconColor: const Color(0xFF16A34A),
+                        iconColor: const Color(0xFFA61E22),
                         title: '2. Contact Our Team',
                         subtitle: 'Share your requirement on WhatsApp or call',
                       ),
@@ -650,7 +650,7 @@ class _BulkDealsSectionState extends State<BulkDealsSection> {
                         child: _buildStepItem(
                           icon: Icons.chat_rounded,
                           iconBg: const Color(0xFFECFDF5),
-                          iconColor: const Color(0xFF16A34A),
+                          iconColor: const Color(0xFFA61E22),
                           title: '2. Contact Our Team',
                           subtitle:
                               'Share your requirement on WhatsApp or call',

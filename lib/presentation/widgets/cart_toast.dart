@@ -21,7 +21,7 @@ class CartToast {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: AppColors.primaryCrimson,
         duration: duration,
         behavior: SnackBarBehavior.floating,
         margin: margin,

@@ -137,13 +137,13 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryGreen),
+                const Icon(Icons.arrow_back_rounded, size: 16, color: AppColors.primaryCrimson),
                 const SizedBox(width: 6),
                 TrText(
                   'Home',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -179,7 +179,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                 width: 4,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen,
+                  color: AppColors.primaryCrimson,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -201,9 +201,9 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
+              color: const Color(0xFFF8E8E8),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFBBF7D0)),
+              border: Border.all(color: const Color(0xFFE7D8D5)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +213,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   style: GoogleFonts.mukta(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF166534),
+                    color: const Color(0xFF801417),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -222,7 +222,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   style: GoogleFonts.mukta(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF15803D),
+                    color: const Color(0xFFA61E22),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -230,7 +230,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   "Thanks for visiting India's fast growing e-commerce website/application.",
                   style: GoogleFonts.mukta(
                     fontSize: 13,
-                    color: const Color(0xFF166534),
+                    color: const Color(0xFF801417),
                     height: 1.4,
                   ),
                 ),
@@ -239,7 +239,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   'If you are interested to be a part of Agribegri Tradelink Private Limited then fill up following detail.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
-                    color: const Color(0xFF166534),
+                    color: const Color(0xFF801417),
                     height: 1.4,
                   ),
                 ),
@@ -249,7 +249,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   style: GoogleFonts.mukta(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF15803D),
+                    color: const Color(0xFFA61E22),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -257,7 +257,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   'Thanks again.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
-                    color: const Color(0xFF166534),
+                    color: const Color(0xFF801417),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -266,7 +266,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   style: GoogleFonts.mukta(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF166534),
+                    color: const Color(0xFF801417),
                   ),
                 ),
               ],
@@ -507,7 +507,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submitForm,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryGreen,
+                backgroundColor: AppColors.primaryCrimson,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -544,10 +544,10 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             width: 72,
             height: 72,
             decoration: const BoxDecoration(
-              color: Color(0xFFDCFCE7),
+              color: Color(0xFFF8E8E8),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check_circle_rounded, size: 48, color: Color(0xFF16A34A)),
+            child: const Icon(Icons.check_circle_rounded, size: 48, color: Color(0xFFA61E22)),
           ),
           const SizedBox(height: 20),
           TrText(
@@ -575,8 +575,8 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
             label: const TrText('Back to Home'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primaryGreen,
-              side: const BorderSide(color: AppColors.primaryGreen),
+              foregroundColor: AppColors.primaryCrimson,
+              side: const BorderSide(color: AppColors.primaryCrimson),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -625,7 +625,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.8),
+        borderSide: const BorderSide(color: AppColors.primaryCrimson, width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),

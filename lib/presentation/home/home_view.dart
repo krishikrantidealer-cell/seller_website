@@ -89,7 +89,7 @@ class _HomeViewState extends State<HomeView> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Order placed successfully! Log in with your phone number to view it in My Orders.'),
-              backgroundColor: AppColors.primaryGreen,
+              backgroundColor: AppColors.primaryCrimson,
             ),
           );
         }
@@ -347,7 +347,7 @@ class _HomeViewState extends State<HomeView> {
                 return false;
               },
               child: RefreshIndicator(
-                color: AppColors.primaryGreen,
+                color: AppColors.primaryCrimson,
                 onRefresh: () => _refreshCatalog(context),
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(
@@ -444,7 +444,7 @@ class _HomeViewState extends State<HomeView> {
                                       ),
                                     ),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primaryGreen,
+                                      backgroundColor: AppColors.primaryCrimson,
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 20,
@@ -1572,7 +1572,7 @@ class _HomeViewState extends State<HomeView> {
                             width: 3.5,
                             height: 18,
                             decoration: BoxDecoration(
-                              color: AppColors.primaryGreen,
+                              color: AppColors.primaryCrimson,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -1592,16 +1592,16 @@ class _HomeViewState extends State<HomeView> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF0FDF4),
+                              color: const Color(0xFFF8E8E8),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.25)),
+                              border: Border.all(color: AppColors.primaryCrimson.withValues(alpha: 0.25)),
                             ),
                             child: Text(
                               '${filtered.length}',
                               style: GoogleFonts.mukta(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primaryDarkGreen,
+                                color: AppColors.primaryDarkCrimson,
                               ),
                             ),
                           ),
@@ -1649,7 +1649,7 @@ class _HomeViewState extends State<HomeView> {
                   width: 4,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryGreen,
+                    color: AppColors.primaryCrimson,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1666,9 +1666,9 @@ class _HomeViewState extends State<HomeView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: const Color(0xFFF8E8E8),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primaryGreen.withValues(alpha: 0.25)),
+                    border: Border.all(color: AppColors.primaryCrimson.withValues(alpha: 0.25)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1677,7 +1677,7 @@ class _HomeViewState extends State<HomeView> {
                         width: 6,
                         height: 6,
                         decoration: const BoxDecoration(
-                          color: AppColors.primaryGreen,
+                          color: AppColors.primaryCrimson,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -1687,7 +1687,7 @@ class _HomeViewState extends State<HomeView> {
                         style: GoogleFonts.mukta(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primaryDarkGreen,
+                          color: AppColors.primaryDarkCrimson,
                         ),
                       ),
                     ],
@@ -1772,14 +1772,14 @@ class _HomeViewState extends State<HomeView> {
         child: Ink(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [AppColors.primaryGreen, AppColors.primaryDarkGreen],
+              colors: [AppColors.primaryCrimson, AppColors.primaryDarkCrimson],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                color: AppColors.primaryCrimson.withValues(alpha: 0.25),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -1964,9 +1964,9 @@ class _HomeViewState extends State<HomeView> {
                                       height: circleSize,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: const Color(0xFFF0FDF4),
+                                        color: const Color(0xFFF8E8E8),
                                         border: Border.all(
-                                          color: AppColors.primaryGreen
+                                          color: AppColors.primaryCrimson
                                               .withValues(alpha: 0.25),
                                           width: 1.5,
                                         ),
@@ -1988,7 +1988,7 @@ class _HomeViewState extends State<HomeView> {
                                               )
                                             : const Icon(
                                                 Icons.eco_rounded,
-                                                color: AppColors.primaryGreen,
+                                                color: AppColors.primaryCrimson,
                                                 size: 22,
                                               ),
                                       ),
@@ -2003,13 +2003,13 @@ class _HomeViewState extends State<HomeView> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: subDisplayCount > 0
-                                              ? const Color(0xFFF0FDF4)
+                                              ? const Color(0xFFF8E8E8)
                                               : Colors.white,
                                           borderRadius:
                                               BorderRadius.circular(10),
                                           border: Border.all(
                                             color: subDisplayCount > 0
-                                                ? AppColors.primaryGreen
+                                                ? AppColors.primaryCrimson
                                                     .withValues(alpha: 0.35)
                                                 : const Color(0xFFE2E8F0),
                                           ),
@@ -2020,7 +2020,7 @@ class _HomeViewState extends State<HomeView> {
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w700,
                                             color: subDisplayCount > 0
-                                                ? AppColors.primaryDarkGreen
+                                                ? AppColors.primaryDarkCrimson
                                                 : AppColors.textMuted,
                                           ),
                                         ),
@@ -2198,7 +2198,7 @@ class _HomeViewState extends State<HomeView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
+                    color: const Color(0xFFF8E8E8),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -2206,7 +2206,7 @@ class _HomeViewState extends State<HomeView> {
                     style: GoogleFonts.mukta(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryDarkGreen,
+                      color: AppColors.primaryDarkCrimson,
                     ),
                   ),
                 ),

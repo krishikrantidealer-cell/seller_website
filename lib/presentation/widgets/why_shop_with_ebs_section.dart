@@ -150,8 +150,8 @@ class WhyShopWithEbsSection extends StatelessWidget {
       ),
       (
         icon: Icons.chat_bubble_outline_rounded,
-        iconBg: const Color(0xFFDCFCE7),
-        iconColor: const Color(0xFF15803D),
+        iconBg: const Color(0xFFF8E8E8),
+        iconColor: const Color(0xFFA61E22),
         title: l.tr('dedicated_support'),
         desc: l.tr('dedicated_support_desc'),
       ),
@@ -514,7 +514,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                       ),
                       child: const Icon(
                         Icons.headset_mic_outlined,
-                        color: AppColors.primaryDarkGreen,
+                        color: AppColors.primaryDarkCrimson,
                         size: 20,
                       ),
                     ),
@@ -564,7 +564,7 @@ class WhyShopWithEbsSection extends StatelessWidget {
                   ),
                   child: const Icon(
                     Icons.headset_mic_outlined,
-                    color: AppColors.primaryDarkGreen,
+                    color: AppColors.primaryDarkCrimson,
                     size: 22,
                   ),
                 ),
@@ -723,7 +723,7 @@ class _WhyShopCardState extends State<_WhyShopCard> {
                     child: Icon(
                       widget.item.icon,
                       size: widget.isCompact ? 22 : 28,
-                      color: AppColors.primaryDarkGreen,
+                      color: AppColors.primaryDarkCrimson,
                     ),
                   ),
                   SizedBox(height: widget.isCompact ? 10 : 16),
@@ -733,7 +733,7 @@ class _WhyShopCardState extends State<_WhyShopCard> {
                     style: GoogleFonts.mukta(
                       fontSize: widget.isCompact ? 13.5 : 16.5,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primaryDarkGreen,
+                      color: AppColors.primaryDarkCrimson,
                       height: 1.2,
                     ),
                   ),

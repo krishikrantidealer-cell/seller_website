@@ -353,10 +353,10 @@ class _PolicyPageViewState extends State<PolicyPageView> {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF0FDF4),
+                                  color: const Color(0xFFF8E8E8),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: AppColors.primaryGreen.withValues(alpha: 0.3),
+                                    color: AppColors.primaryCrimson.withValues(alpha: 0.3),
                                   ),
                                 ),
                                 child: Row(
@@ -365,7 +365,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
                                     const Icon(
                                       Icons.arrow_back_rounded,
                                       size: 15,
-                                      color: AppColors.primaryGreen,
+                                      color: AppColors.primaryCrimson,
                                     ),
                                     const SizedBox(width: 5),
                                     Text(
@@ -373,7 +373,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
                                       style: GoogleFonts.mukta(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.primaryGreen,
+                                        color: AppColors.primaryCrimson,
                                       ),
                                     ),
                                   ],
@@ -426,7 +426,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
                               padding: EdgeInsets.all(isMobile ? 18 : 28),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF14532D), Color(0xFF166534)],
+                                  colors: [Color(0xFF14532D), Color(0xFF801417)],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
@@ -465,7 +465,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w800,
                                             letterSpacing: 1.2,
-                                            color: const Color(0xFFBBF7D0),
+                                            color: const Color(0xFFE7D8D5),
                                           ),
                                         ),
                                         const SizedBox(height: 2),

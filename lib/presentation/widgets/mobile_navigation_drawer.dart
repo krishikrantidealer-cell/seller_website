@@ -199,7 +199,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                         child: Material(
-                          color: selectedCategoryId == 'all' ? AppColors.lightGreen : Colors.white,
+                          color: selectedCategoryId == 'all' ? AppColors.softRose : Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                             side: BorderSide(
