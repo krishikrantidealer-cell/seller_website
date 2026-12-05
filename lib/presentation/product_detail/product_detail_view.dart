@@ -27,6 +27,7 @@ import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/product_card.dart';
 import '../widgets/web_footer.dart';
 import '../technical/technical_search_view.dart';
+import '../search/search_results_view.dart';
 import '../orders/my_orders_view.dart';
 
 class ProductDetailView extends StatefulWidget {
@@ -968,23 +969,79 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   ),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.storefront_rounded, size: 14, color: AppColors.textSecondary),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: TrText(
-                      '${LanguageController.instance.tr('brand')}: ${_product.brandName.isNotEmpty ? _product.brandName : _product.vendor}',
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.mukta(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+              Builder(
+                builder: (context) {
+                  final rawBrand = (_product.brandName.isNotEmpty
+                          ? _product.brandName
+                          : _product.vendor)
+                      .trim();
+                  final lowerBrand = rawBrand.toLowerCase();
+                  final brandQuery = (lowerBrand.contains('ebs') ||
+                          lowerBrand.contains('essential bio'))
+                      ? 'EBS'
+                      : (lowerBrand == 'syngenta india ltd'
+                          ? 'Syngenta'
+                          : rawBrand);
+                  return InkWell(
+                    onTap: brandQuery.isEmpty
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => SearchResultsView(
+                                  initialQuery: brandQuery,
+                                ),
+                              ),
+                            );
+                          },
+                    borderRadius: BorderRadius.circular(6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 3,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.storefront_rounded,
+                            size: 14,
+                            color: brandQuery.isEmpty
+                                ? AppColors.textSecondary
+                                : AppColors.primaryDarkGreen,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: TrText(
+                              '${LanguageController.instance.tr('brand')}: $rawBrand',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.mukta(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: brandQuery.isEmpty
+                                    ? AppColors.textSecondary
+                                    : AppColors.primaryDarkGreen,
+                                decoration: brandQuery.isEmpty
+                                    ? TextDecoration.none
+                                    : TextDecoration.underline,
+                                decorationColor: AppColors.primaryDarkGreen,
+                              ),
+                            ),
+                          ),
+                          if (brandQuery.isNotEmpty) ...[
+                            const SizedBox(width: 3),
+                            const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 10,
+                              color: AppColors.primaryDarkGreen,
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                  );
+                },
               ),
             ],
           ),
