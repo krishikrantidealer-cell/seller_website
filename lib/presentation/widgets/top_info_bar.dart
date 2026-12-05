@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/localization/language_controller.dart';
 import '../be_a_partner/be_a_partner_view.dart';
+import '../bulk_enquiry/bulk_enquiry_view.dart';
 import '../sell_with_us/sell_with_us_view.dart';
 
 class TopInfoBar extends StatefulWidget {
@@ -85,7 +86,7 @@ class _TopInfoBarState extends State<TopInfoBar> {
                             onTap: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (_) => const BeAPartnerView()),
+                                MaterialPageRoute(builder: (_) => const BulkEnquiryView()),
                               );
                             },
                           ),

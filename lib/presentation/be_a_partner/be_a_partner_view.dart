@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/api_endpoints.dart';
 import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/india_location_helper.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
@@ -24,11 +25,16 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  final _cityController = TextEditingController();
-  final _countryController = TextEditingController(text: 'India');
+  final _pincodeController = TextEditingController();
   final _companyNameController = TextEditingController();
   final _webAddressController = TextEditingController();
   final _activitiesController = TextEditingController();
+
+  List<String> _states = IndiaLocationHelper.states;
+  List<String> _cities = const [];
+  String? _selectedState;
+  String? _selectedCity;
+  bool _loadingCities = false;
 
   bool _isSubmitting = false;
   bool _isSubmitted = false;
@@ -37,6 +43,45 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   void initState() {
     super.initState();
     WebUrlHelper.pushRoute('/be-a-partner');
+    _loadStates();
+    _pincodeController.addListener(_onPincodeChanged);
+  }
+
+  Future<void> _loadStates() async {
+    final loaded = await IndiaLocationHelper.fetchStates();
+    if (!mounted) return;
+    setState(() => _states = loaded);
+  }
+
+  Future<void> _onStateChanged(String? nextState) async {
+    if (nextState == null) return;
+    setState(() {
+      _selectedState = nextState;
+      _selectedCity = null;
+      _cities = const [];
+      _loadingCities = true;
+    });
+    final loadedCities = await IndiaLocationHelper.fetchCitiesForState(nextState);
+    if (!mounted) return;
+    setState(() {
+      _cities = loadedCities;
+      _loadingCities = false;
+    });
+  }
+
+  Future<void> _onPincodeChanged() async {
+    final pin = _pincodeController.text.replaceAll(RegExp(r'\D'), '');
+    if (pin.length != 6) return;
+    final res = await IndiaLocationHelper.lookupPincode(pin);
+    if (!mounted || res == null) return;
+    setState(() {
+      if (!_states.contains(res.state)) {
+        _states = [..._states, res.state]..sort();
+      }
+      _selectedState = res.state;
+      _cities = res.cities.isNotEmpty ? res.cities : [res.primaryCity];
+      _selectedCity = _cities.contains(res.primaryCity) ? res.primaryCity : _cities.first;
+    });
   }
 
   @override
@@ -45,8 +90,8 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
-    _cityController.dispose();
-    _countryController.dispose();
+    _pincodeController.removeListener(_onPincodeChanged);
+    _pincodeController.dispose();
     _companyNameController.dispose();
     _webAddressController.dispose();
     _activitiesController.dispose();
@@ -73,10 +118,9 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'name': _nameController.text.trim(),
               'phone': _phoneController.text.trim(),
               'email': _emailController.text.trim(),
-              'city': _cityController.text.trim(),
-              'country': _countryController.text.trim().isEmpty
-                  ? 'India'
-                  : _countryController.text.trim(),
+              'state': _selectedState ?? '',
+              'city': _selectedCity ?? '',
+              'pincode': _pincodeController.text.trim(),
               'companyName': _companyNameController.text.trim(),
               'webAddress': _webAddressController.text.trim(),
               'companyActivities': _activitiesController.text.trim(),
@@ -416,25 +460,49 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
           ],
           const SizedBox(height: 18),
 
-          // City & Country Row
+          // State, City & Pin Code Dropdowns (no Country)
           if (isMobile) ...[
-            _buildFieldLabel('City', isRequired: true),
+            _buildFieldLabel('Pin Code', isRequired: true),
             const SizedBox(height: 6),
             TextFormField(
-              controller: _cityController,
-              decoration: _inputDecoration('Enter your city name', Icons.location_city_rounded),
+              controller: _pincodeController,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              decoration: _inputDecoration('Enter 6-digit Pin Code', Icons.pin_drop_outlined).copyWith(counterText: ''),
               validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Please enter your city';
+                final pin = (val ?? '').replaceAll(RegExp(r'\D'), '');
+                if (pin.length != 6) return 'Please enter a valid 6-digit pin code';
                 return null;
               },
             ),
             const SizedBox(height: 18),
-            _buildFieldLabel('Country', isRequired: true),
+            _buildFieldLabel('State', isRequired: true),
             const SizedBox(height: 6),
-            TextFormField(
-              controller: _countryController,
-              readOnly: true,
-              decoration: _inputDecoration('India', Icons.public_rounded),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedState,
+              isExpanded: true,
+              decoration: _inputDecoration('Select State', Icons.map_outlined),
+              items: _states
+                  .map((s) => DropdownMenuItem<String>(value: s, child: Text(s, overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: _onStateChanged,
+              validator: (val) => (val == null || val.isEmpty) ? 'Please select your state' : null,
+            ),
+            const SizedBox(height: 18),
+            _buildFieldLabel('City', isRequired: true),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCity,
+              isExpanded: true,
+              decoration: _inputDecoration(
+                _loadingCities ? 'Loading cities...' : (_selectedState == null ? 'Select state first' : 'Select City'),
+                Icons.location_city_rounded,
+              ),
+              items: _cities
+                  .map((c) => DropdownMenuItem<String>(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: _cities.isEmpty ? null : (val) => setState(() => _selectedCity = val),
+              validator: (val) => (val == null || val.isEmpty) ? 'Please select your city' : null,
             ),
           ] else ...[
             Row(
@@ -444,15 +512,17 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('City', isRequired: true),
+                      _buildFieldLabel('State', isRequired: true),
                       const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _cityController,
-                        decoration: _inputDecoration('Enter your city name', Icons.location_city_rounded),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Please enter your city';
-                          return null;
-                        },
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedState,
+                        isExpanded: true,
+                        decoration: _inputDecoration('Select State', Icons.map_outlined),
+                        items: _states
+                            .map((s) => DropdownMenuItem<String>(value: s, child: Text(s, overflow: TextOverflow.ellipsis)))
+                            .toList(),
+                        onChanged: _onStateChanged,
+                        validator: (val) => (val == null || val.isEmpty) ? 'Please select your state' : null,
                       ),
                     ],
                   ),
@@ -462,12 +532,41 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('Country', isRequired: true),
+                      _buildFieldLabel('City', isRequired: true),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedCity,
+                        isExpanded: true,
+                        decoration: _inputDecoration(
+                          _loadingCities ? 'Loading cities...' : (_selectedState == null ? 'Select state first' : 'Select City'),
+                          Icons.location_city_rounded,
+                        ),
+                        items: _cities
+                            .map((c) => DropdownMenuItem<String>(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))
+                            .toList(),
+                        onChanged: _cities.isEmpty ? null : (val) => setState(() => _selectedCity = val),
+                        validator: (val) => (val == null || val.isEmpty) ? 'Please select your city' : null,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel('Pin Code', isRequired: true),
                       const SizedBox(height: 6),
                       TextFormField(
-                        controller: _countryController,
-                        readOnly: true,
-                        decoration: _inputDecoration('India', Icons.public_rounded),
+                        controller: _pincodeController,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        decoration: _inputDecoration('6-digit Pin Code', Icons.pin_drop_outlined).copyWith(counterText: ''),
+                        validator: (val) {
+                          final pin = (val ?? '').replaceAll(RegExp(r'\D'), '');
+                          if (pin.length != 6) return 'Enter 6-digit pin code';
+                          return null;
+                        },
                       ),
                     ],
                   ),
