@@ -28,7 +28,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   final _pincodeController = TextEditingController();
   final _companyNameController = TextEditingController();
   final _webAddressController = TextEditingController();
-  final _activitiesController = TextEditingController();
 
   List<String> _states = IndiaLocationHelper.states;
   List<String> _cities = const [];
@@ -94,7 +93,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     _pincodeController.dispose();
     _companyNameController.dispose();
     _webAddressController.dispose();
-    _activitiesController.dispose();
     super.dispose();
   }
 
@@ -123,7 +121,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'pincode': _pincodeController.text.trim(),
               'companyName': _companyNameController.text.trim(),
               'webAddress': _webAddressController.text.trim(),
-              'companyActivities': _activitiesController.text.trim(),
             }),
           )
           .timeout(const Duration(seconds: 15));
@@ -635,20 +632,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               ],
             ),
           ],
-          const SizedBox(height: 18),
-
-          // Company Activities
-          _buildFieldLabel('Company Activities', isRequired: true),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: _activitiesController,
-            maxLines: 4,
-            decoration: _inputDecoration('Enter your Company Activities', Icons.assignment_outlined),
-            validator: (val) {
-              if (val == null || val.trim().isEmpty) return 'Please describe your company activities';
-              return null;
-            },
-          ),
           const SizedBox(height: 28),
 
           // Submit Button
