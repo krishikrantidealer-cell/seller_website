@@ -2228,12 +2228,14 @@ class _HomeViewState extends State<HomeView> {
                   ChoiceChip(
                     label: const Text('All'),
                     selected: _selectedSubCollectionId == null,
+                    showCheckmark: false,
                     onSelected: (_) => setState(() => _selectedSubCollectionId = null),
                   ),
                   ...col.subCollections.map(
                     (sub) => ChoiceChip(
                       label: Text(sub.name),
                       selected: _selectedSubCollectionId == sub.id,
+                      showCheckmark: false,
                       onSelected: (_) => setState(() => _selectedSubCollectionId = sub.id),
                     ),
                   ),

@@ -370,6 +370,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                               child: ChoiceChip(
                                                 label: Text(cat),
                                                 selected: selected,
+                                                showCheckmark: false,
                                                 onSelected: (_) => setState(
                                                     () => _selectedCategory =
                                                         cat),
