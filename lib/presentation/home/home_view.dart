@@ -1930,9 +1930,14 @@ class _HomeViewState extends State<HomeView> {
                       final double circleSize = isMobile ? 68.0 : 88.0;
 
                       Widget buildSubCircleTile(StoreSubCollection sub) {
-                        final subLiveCount = availableProducts
+                        final baseMatches = availableProducts
                             .where((p) => col.matchesSubCollection(p, sub))
-                            .length;
+                            .toList();
+                        final subLiveCount = MerchandisingController.instance.applyMerchandising(
+                          'subcollection:${col.id}:${sub.id}',
+                          baseMatches,
+                          allCatalog: availableProducts,
+                        ).length;
                         final subDisplayCount =
                             subLiveCount > 0 ? subLiveCount : sub.productCount;
                         return InkWell(
@@ -2156,10 +2161,15 @@ class _HomeViewState extends State<HomeView> {
         ? null
         : col.subCollections.where((s) => s.id == _selectedSubCollectionId).firstOrNull;
 
-    final filtered = availableProducts.where((p) {
+    final rawFiltered = availableProducts.where((p) {
       if (activeSub != null) return col.matchesSubCollection(p, activeSub);
       return col.matchesProduct(p);
     }).toList();
+    final filtered = MerchandisingController.instance.applyMerchandising(
+      activeSub != null ? 'subcollection:${col.id}:${activeSub.id}' : 'collection:${col.id}',
+      rawFiltered,
+      allCatalog: availableProducts,
+    );
 
     return [
       Container(

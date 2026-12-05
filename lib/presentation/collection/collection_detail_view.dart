@@ -526,9 +526,14 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
     final double circleSize = isMobile ? 68.0 : 84.0;
 
     Widget buildSubCircleTile(StoreSubCollection sub) {
-      final subLiveCount = availableProducts
+      final baseMatches = availableProducts
           .where((p) => col.matchesSubCollection(p, sub))
-          .length;
+          .toList();
+      final subLiveCount = MerchandisingController.instance.applyMerchandising(
+        'subcollection:${col.id}:${sub.id}',
+        baseMatches,
+        allCatalog: availableProducts,
+      ).length;
       final subDisplayCount =
           subLiveCount > 0 ? subLiveCount : sub.productCount;
 
