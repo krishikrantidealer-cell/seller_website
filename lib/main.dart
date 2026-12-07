@@ -6,6 +6,8 @@ import 'core/di/injection_container.dart';
 import 'core/localization/dynamic_translation_service.dart';
 import 'core/localization/language_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'core/tracking/attribution_service.dart';
+import 'core/tracking/consent_service.dart';
 import 'core/utils/web_url_helper.dart';
 import 'data/services/merchandising_service.dart';
 import 'domain/repositories/category_repository.dart';
@@ -16,6 +18,7 @@ import 'logic/product/product_bloc.dart';
 import 'logic/product/product_event.dart';
 import 'presentation/shell/main_shell_view.dart';
 import 'presentation/widgets/app_product_image.dart';
+import 'presentation/widgets/cookie_consent_banner.dart';
 import 'presentation/widgets/floating_whatsapp_button.dart';
 
 void main() async {
@@ -23,6 +26,8 @@ void main() async {
   WebUrlHelper.attachNavigator(SellerWebsiteApp.rootNavigatorKey);
   WidgetsFlutterBinding.ensureInitialized();
   await InjectionContainer.instance.init();
+  await ConsentService.instance.init();
+  await AttributionService.instance.init();
   await LanguageController.instance.init();
   MerchandisingController.instance.init();
   runApp(const SellerWebsiteApp());
@@ -173,6 +178,7 @@ class _TranslationProgressOverlay extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const CookieConsentBanner(),
                 ],
               ),
             ),

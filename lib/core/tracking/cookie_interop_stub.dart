@@ -1,0 +1,7 @@
+String getInitialLandingUrl() => '';
+String getInitialReferrer() => '';
+String? readBrowserCookie(String name) => null;
+void writeFirstPartyCookie(String name, String value, int maxAgeDays) {}
+void pushDataLayerEvent(Map<String, dynamic> event) {}
+void trackMetaPixelEvent(String eventName, Map<String, dynamic> params, String eventId) {}
+void updateGtmConsent(bool granted) {}

@@ -1,5 +1,6 @@
 import '../../core/constants/api_endpoints.dart';
 import '../../core/network/api_client.dart';
+import '../../core/tracking/attribution_service.dart';
 
 /// Result from Shiprocket serviceability check
 class ShiprocketServiceabilityResult {
@@ -166,8 +167,10 @@ class CheckoutService {
       );
     }
 
+    final eventId = AttributionService.instance.generateEventId('pur');
     final body = <String, dynamic>{
       'paymentMethod': paymentMethod,
+      'attribution': AttributionService.instance.getAttributionPayload(eventId: eventId),
     };
     if (advancePercentage != null && paymentMethod != 'PREPAID') {
       body['advancePercentage'] = advancePercentage;
@@ -200,11 +203,13 @@ class CheckoutService {
       orderReq['advancePercentage'] = advancePercentage;
     }
 
+    final eventId = AttributionService.instance.generateEventId('pur');
     final payload = {
       'razorpayOrderId': razorpayOrderId,
       'razorpayPaymentId': razorpayPaymentId,
       'razorpaySignature': razorpaySignature,
       'orderRequest': orderReq,
+      'attribution': AttributionService.instance.getAttributionPayload(eventId: eventId),
     };
 
     final response = await _apiClient.post(

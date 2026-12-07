@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../constants/api_endpoints.dart';
 import '../network/api_client.dart';
 import '../storage/token_storage.dart';
+import '../tracking/attribution_service.dart';
 import 'fastrr_checkout_gateway.dart';
 
 FastrrCheckoutGateway createFastrrGateway() => WebFastrrCheckoutGateway();
@@ -56,8 +57,10 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
         'quantity': e['quantity'] ?? 1,
       }).toList();
 
+      final eventId = AttributionService.instance.generateEventId('pur');
       final requestBody = jsonEncode({
         'items': tokenReqItems,
+        'attribution': AttributionService.instance.getAttributionPayload(eventId: eventId),
         if (Uri.base.hasAuthority &&
             (Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1'))
           'redirectUrl': Uri.base.origin,

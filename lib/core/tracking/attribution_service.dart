@@ -1,0 +1,280 @@
+import 'dart:convert';
+import 'dart:math';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../constants/api_endpoints.dart';
+import 'attribution_config.dart';
+import 'consent_service.dart';
+import 'cookie_interop_stub.dart' if (dart.library.js_interop) 'cookie_interop_web.dart';
+
+class AttributionService {
+  static final AttributionService instance = AttributionService._();
+  AttributionService._();
+
+  static const String _ftFallbackKey = 'ebs_ft_fallback_v1';
+  static const String _ltFallbackKey = 'ebs_lt_fallback_v1';
+  static const String _sessionKey = 'ebs_mkt_session_id_v1';
+
+  TouchPointData? _firstTouch;
+  TouchPointData? _lastTouch;
+  String? _sessionId;
+  bool _initialized = false;
+  bool _visitLogged = false;
+
+  TouchPointData? get firstTouch => _firstTouch;
+  TouchPointData? get lastTouch => _lastTouch;
+  String get currentChannel => (_lastTouch ?? _firstTouch)?.channel ?? 'Direct';
+
+  Future<void> init() async {
+    if (_initialized) return;
+    _initialized = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _sessionId = prefs.getString(_sessionKey);
+      final isNewSession = _sessionId == null || _sessionId!.isEmpty;
+      if (isNewSession) {
+        _sessionId = _generateUuidV4();
+        await prefs.setString(_sessionKey, _sessionId!);
+      }
+
+      _firstTouch = await _readTouch(
+        AttributionConfig.firstTouchCookieName,
+        _ftFallbackKey,
+        prefs,
+      );
+      _lastTouch = await _readTouch(
+        AttributionConfig.lastTouchCookieName,
+        _ltFallbackKey,
+        prefs,
+      );
+
+      final initialUrl = getInitialLandingUrl();
+      final initialRef = getInitialReferrer();
+      await captureUrlAndReferrer(
+        rawUrl: initialUrl,
+        rawReferrer: initialRef,
+        isNewSession: isNewSession,
+        prefs: prefs,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> captureUrlAndReferrer({
+    required String rawUrl,
+    String? rawReferrer,
+    bool isNewSession = false,
+    SharedPreferences? prefs,
+  }) async {
+    final params = _extractQueryParams(rawUrl);
+    final excludedRef = AttributionConfig.isExcludedReferrer(rawReferrer);
+    final cleanRef = excludedRef ? null : rawReferrer?.trim();
+    final hasCampaign = _hasCampaignParams(params);
+    final hasExtRef = cleanRef != null && cleanRef.isNotEmpty;
+
+    if (!isNewSession && !hasCampaign && !hasExtRef && _firstTouch != null) {
+      return;
+    }
+
+    final channel = AttributionConfig.classifyChannel(
+      params: params,
+      referrer: cleanRef,
+    );
+    final sanitizedUrl = AttributionConfig.sanitizeLandingUrl(rawUrl);
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+
+    final touch = TouchPointData(
+      channel: channel,
+      utmSource: _opt(params['utm_source']),
+      utmMedium: _opt(params['utm_medium']),
+      utmCampaign: _opt(params['utm_campaign']),
+      utmTerm: _opt(params['utm_term']),
+      utmContent: _opt(params['utm_content']),
+      utmId: _opt(params['utm_id']),
+      fbclid: _opt(params['fbclid']),
+      gclid: _opt(params['gclid']),
+      gbraid: _opt(params['gbraid']),
+      wbraid: _opt(params['wbraid']),
+      srsltid: _opt(params['srsltid']),
+      msclkid: _opt(params['msclkid']),
+      referrer: cleanRef,
+      landingPageUrl: sanitizedUrl.isEmpty ? null : sanitizedUrl,
+      visitedAt: nowIso,
+    );
+
+    final store = prefs ?? await SharedPreferences.getInstance();
+
+    // First touch: save once and never overwrite while it exists
+    if (_firstTouch == null) {
+      _firstTouch = touch;
+      await _writeTouch(
+        AttributionConfig.firstTouchCookieName,
+        _ftFallbackKey,
+        AttributionConfig.firstTouchDays,
+        touch,
+        store,
+      );
+    }
+
+    // Last touch: update on new session if missing, or whenever campaign params / external referrer arrive
+    if (_lastTouch == null || hasCampaign || hasExtRef) {
+      _lastTouch = touch;
+      await _writeTouch(
+        AttributionConfig.lastTouchCookieName,
+        _ltFallbackKey,
+        AttributionConfig.lastTouchDays,
+        touch,
+        store,
+      );
+    }
+
+    if (!_visitLogged && (_sessionId != null && _sessionId!.isNotEmpty)) {
+      _visitLogged = true;
+      _postVisitToServer();
+    }
+  }
+
+  Map<String, dynamic> getAttributionPayload({String? eventId}) {
+    final consentGranted = ConsentService.instance.isMarketingGranted;
+    final fbp = consentGranted ? readBrowserCookie('_fbp') : null;
+    final fbc = consentGranted ? readBrowserCookie('_fbc') : null;
+    final gaRaw = consentGranted ? readBrowserCookie('_ga') : null;
+    final gaClientId = _parseGaClientId(gaRaw);
+
+    return {
+      if (_sessionId != null) 'sessionId': _sessionId,
+      if (eventId != null && eventId.isNotEmpty) 'eventId': eventId,
+      'consentMarketing': consentGranted,
+      if (fbp != null && fbp.isNotEmpty) 'fbp': fbp,
+      if (fbc != null && fbc.isNotEmpty) 'fbc': fbc,
+      if (gaClientId != null && gaClientId.isNotEmpty) 'gaClientId': gaClientId,
+      if (_firstTouch != null) 'firstTouch': _firstTouch!.toJson(),
+      if (_lastTouch != null) 'lastTouch': _lastTouch!.toJson(),
+    };
+  }
+
+  String generateEventId(String prefix) {
+    return '${prefix}_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(99999)}';
+  }
+
+  Future<void> logClick({required String clickType, String target = ''}) async {
+    try {
+      final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/tracking/click');
+      final body = {
+        'clickType': clickType,
+        'target': target,
+        ...getAttributionPayload(),
+      };
+      await http
+          .post(
+            uri,
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }
+
+  Future<void> _postVisitToServer() async {
+    try {
+      final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/tracking/visit');
+      await http
+          .post(
+            uri,
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode(getAttributionPayload()),
+          )
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }
+
+  Future<TouchPointData?> _readTouch(
+    String cookieName,
+    String fallbackKey,
+    SharedPreferences prefs,
+  ) async {
+    final cookieVal = readBrowserCookie(cookieName);
+    final raw = (cookieVal != null && cookieVal.isNotEmpty)
+        ? cookieVal
+        : prefs.getString(fallbackKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return TouchPointData.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _writeTouch(
+    String cookieName,
+    String fallbackKey,
+    int days,
+    TouchPointData touch,
+    SharedPreferences prefs,
+  ) async {
+    final encoded = jsonEncode(touch.toJson());
+    writeFirstPartyCookie(cookieName, encoded, days);
+    await prefs.setString(fallbackKey, encoded);
+  }
+
+  static Map<String, String> _extractQueryParams(String rawUrl) {
+    final result = <String, String>{};
+    if (rawUrl.trim().isEmpty) return result;
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return result;
+    result.addAll(uri.queryParameters);
+    if (uri.fragment.contains('?')) {
+      final fragQuery = uri.fragment.substring(uri.fragment.indexOf('?') + 1);
+      final fragUri = Uri.tryParse('https://placeholder.local/?$fragQuery');
+      if (fragUri != null) {
+        result.addAll(fragUri.queryParameters);
+      }
+    }
+    return result;
+  }
+
+  static bool _hasCampaignParams(Map<String, String> params) {
+    const keys = [
+      'utm_source',
+      'utm_medium',
+      'utm_campaign',
+      'utm_term',
+      'utm_content',
+      'utm_id',
+      'fbclid',
+      'gclid',
+      'gbraid',
+      'wbraid',
+      'srsltid',
+      'msclkid',
+    ];
+    return keys.any((k) => (params[k] ?? '').trim().isNotEmpty);
+  }
+
+  static String? _parseGaClientId(String? gaCookie) {
+    if (gaCookie == null || gaCookie.isEmpty) return null;
+    final parts = gaCookie.split('.');
+    if (parts.length >= 4) {
+      return '${parts[2]}.${parts[3]}';
+    }
+    return gaCookie;
+  }
+
+  static String? _opt(String? v) {
+    final t = v?.trim();
+    return (t == null || t.isEmpty) ? null : t;
+  }
+
+  static String _generateUuidV4() {
+    final rnd = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+    return '${hex(bytes[0])}${hex(bytes[1])}${hex(bytes[2])}${hex(bytes[3])}-'
+        '${hex(bytes[4])}${hex(bytes[5])}-${hex(bytes[6])}${hex(bytes[7])}-'
+        '${hex(bytes[8])}${hex(bytes[9])}-${hex(bytes[10])}${hex(bytes[11])}'
+        '${hex(bytes[12])}${hex(bytes[13])}${hex(bytes[14])}${hex(bytes[15])}';
+  }
+}

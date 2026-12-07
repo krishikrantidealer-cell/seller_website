@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/api_endpoints.dart';
+import '../../core/tracking/attribution_service.dart';
 import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
@@ -66,6 +67,9 @@ class _BulkEnquiryViewState extends State<BulkEnquiryView> {
               'quantity': _quantityController.text.trim(),
               'customerName': _customerNameController.text.trim(),
               'customerPhone': _customerPhoneController.text.trim(),
+              'attribution': AttributionService.instance.getAttributionPayload(
+                eventId: AttributionService.instance.generateEventId('lead'),
+              ),
             }),
           )
           .timeout(const Duration(seconds: 15));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/tracking/attribution_service.dart';
 
 /// Floating WhatsApp Action Button for EBS BioCrop storefront.
 /// Features smooth hover expansion on desktop, a live pulsing ripple ring,
@@ -72,6 +73,7 @@ class _FloatingWhatsAppButtonState extends State<FloatingWhatsAppButton>
         'Hello EBS BioCrop Science, I have an inquiry about your products.';
     final encodedMessage = Uri.encodeComponent(message);
     final uri = Uri.parse('https://wa.me/$cleanNumber?text=$encodedMessage');
+    AttributionService.instance.logClick(clickType: 'WHATSAPP', target: cleanNumber);
 
     try {
       final launched = await launchUrl(

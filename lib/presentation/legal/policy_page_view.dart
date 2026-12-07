@@ -105,7 +105,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
           ),
           _PolicySection(
             '4. Cookies and Tracking Technologies',
-            'Our website may use cookies, tracking pixels and similar technologies to improve website performance, remember customer preferences, understand visitor behaviour, measure advertising and marketing performance, and deliver relevant advertisements. You can manage or disable cookies through your browser settings. Certain website functionalities may be affected if cookies are disabled.',
+            'Our website uses strictly necessary first-party cookies and local storage to preserve order/enquiry visit source details (UTM parameters, click identifiers, landing page URL, and referral source), IP address, and device details with orders and enquiries for order processing, fraud checks, and marketing measurement. Optional advertising and analytics cookies (_fbp, _fbc, _ga) are governed by your cookie consent preferences, which you can manage via our cookie banner or browser settings.',
           ),
           _PolicySection(
             '5. Data Security',
@@ -113,7 +113,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
           ),
           _PolicySection(
             '6. Data Retention',
-            'We retain personal information only for as long as reasonably necessary to fulfil the purposes described in this policy, complete transactions, resolve disputes and comply with applicable legal and regulatory obligations.',
+            'We retain personal information only for as long as reasonably necessary to fulfil the purposes described in this policy, complete transactions, resolve disputes and comply with applicable legal and regulatory obligations, including India\'s Digital Personal Data Protection (DPDP) Act. Technical IP address and user-agent records stored for marketing attribution are automatically purged after 24 months while retaining non-identifying channel and campaign summary metrics.',
           ),
           _PolicySection(
             '7. Your Privacy Rights',
