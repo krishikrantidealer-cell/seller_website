@@ -93,7 +93,7 @@ class SellerWebsiteApp extends StatelessWidget {
                     OverlayEntry(
                       builder: (context) => Stack(
                         children: [
-                          ?child,
+                          if (child != null) SelectionArea(child: child),
                           const FloatingWhatsAppButton(),
                           const _TranslationProgressOverlay(),
                         ],
