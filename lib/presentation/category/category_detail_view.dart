@@ -113,12 +113,11 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           p.category.toLowerCase().contains(_selectedCategory.toLowerCase());
 
       final matchesSubcategory = _selectedSubcategory == null ||
-          (currentCategoryItem != null &&
-              currentCategoryItem.matchesSubcategory(p, _selectedSubcategory!)) ||
-          p.category.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
-          _selectedSubcategory!.toLowerCase().contains(p.category.toLowerCase()) ||
-          p.title.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
-          p.technicalName.toLowerCase().contains(_selectedSubcategory!.toLowerCase());
+          (currentCategoryItem != null
+              ? currentCategoryItem.matchesSubcategory(p, _selectedSubcategory!)
+              : (p.category.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
+                  p.title.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
+                  p.technicalName.toLowerCase().contains(_selectedSubcategory!.toLowerCase())));
 
       final matchesTechnical = _selectedTechnicalName == null ||
           (p.technicalName.trim().isNotEmpty &&

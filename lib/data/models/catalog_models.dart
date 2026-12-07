@@ -1095,12 +1095,8 @@ class CategoryItem {
           }
         }
         final pCat = product.category.trim().toLowerCase();
-        if (pCat == gName ||
-            pCat.contains(gName) ||
-            gName.contains(pCat) ||
-            group.subcategories.any((s) => s.trim().toLowerCase() == pCat)) {
-          return true;
-        }
+        return pCat == gName ||
+            group.subcategories.any((s) => s.trim().toLowerCase() == pCat);
       }
 
       // If filtering by a Level 2 subcategory inside this group
@@ -1109,19 +1105,18 @@ class CategoryItem {
         final sId = subItem.id.trim().toLowerCase();
         final sSlug = subItem.slug.trim().toLowerCase();
         if (target == sName || (sId.isNotEmpty && target == sId) || (sSlug.isNotEmpty && target == sSlug)) {
-          if (pCatIds.any((id) => id == sId || (sSlug.isNotEmpty && id == sSlug))) {
-            return true;
-          }
+          return pCatIds.any((id) => id == sId || (sSlug.isNotEmpty && id == sSlug)) ||
+              product.category.trim().toLowerCase() == sName;
         }
       }
     }
 
-    // Fallback text matching (supports sampleProducts and keyword matching)
-    final pCat = product.category.toLowerCase();
+    // Fallback text matching (supports sampleProducts when no taxonomy node matched)
+    final pCat = product.category.trim().toLowerCase();
     final pTitle = product.title.toLowerCase();
     final pTech = product.technicalName.toLowerCase();
-    return pCat.contains(target) ||
-        target.contains(pCat) ||
+    return pCat == target ||
+        pCat.contains(target) ||
         pTitle.contains(target) ||
         pTech.contains(target);
   }

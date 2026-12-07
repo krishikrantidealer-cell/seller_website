@@ -158,11 +158,11 @@ class _HomeViewState extends State<HomeView> {
           (currentCategoryItem != null && currentCategoryItem.matchesProduct(p)) ||
           p.category.toLowerCase().contains(_selectedCategory.toLowerCase());
       final matchesSubcategory = _selectedSubcategory == null ||
-          (currentCategoryItem != null &&
-              currentCategoryItem.matchesSubcategory(p, _selectedSubcategory!)) ||
-          p.title.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
-          p.technicalName.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
-          p.category.toLowerCase().contains(_selectedSubcategory!.toLowerCase());
+          (currentCategoryItem != null
+              ? currentCategoryItem.matchesSubcategory(p, _selectedSubcategory!)
+              : (p.title.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
+                  p.technicalName.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
+                  p.category.toLowerCase().contains(_selectedSubcategory!.toLowerCase())));
       final matchesSearch = _matchesProductSearch(p, trimmedQuery);
       return matchesCategory && matchesSubcategory && matchesSearch;
     }).toList();
