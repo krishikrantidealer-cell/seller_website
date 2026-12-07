@@ -157,63 +157,59 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                     onExit: (_) => setState(() => _isBannerHovered = false),
                     child: GestureDetector(
                       onTap: widget.onExploreDeals,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
-                        width: double.infinity,
-                        height: bannerHeight,
-                        transform: _isBannerHovered
-                            ? Matrix4.translationValues(0, -3, 0)
-                            : Matrix4.identity(),
-                        decoration: BoxDecoration(
-                          borderRadius:
-                              BorderRadius.circular(widget.isMobile ? 16 : 22),
-                          border: Border.all(
-                            color: bannerUrl.isNotEmpty
-                                ? (_isBannerHovered
-                                    ? _brandRed.withValues(alpha: 0.5)
-                                    : const Color(0xFFE7DFD3))
-                                : (_isBannerHovered
-                                    ? _brandRed
-                                    : const Color(0xFFD9C7BA)),
-                            width: 1.4,
-                          ),
-                          color: bannerUrl.isNotEmpty
-                              ? const Color(0xFFFBF9F5)
-                              : null,
-                          gradient: bannerUrl.isEmpty
-                              ? const LinearGradient(
+                      child: bannerUrl.isNotEmpty
+                          ? AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeOutCubic,
+                              width: double.infinity,
+                              height: bannerHeight,
+                              transform: _isBannerHovered
+                                  ? Matrix4.translationValues(0, -3, 0)
+                                  : Matrix4.identity(),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                    widget.isMobile ? 14 : 20),
+                                child: AppProductImage(
+                                  imageUrl: bannerUrl,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.contain,
+                                  fallbackIcon: Icons.campaign_rounded,
+                                ),
+                              ),
+                            )
+                          : AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeOutCubic,
+                              width: double.infinity,
+                              height: bannerHeight,
+                              transform: _isBannerHovered
+                                  ? Matrix4.translationValues(0, -3, 0)
+                                  : Matrix4.identity(),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                    widget.isMobile ? 16 : 22),
+                                border: Border.all(
+                                  color: _isBannerHovered
+                                      ? _brandRed
+                                      : const Color(0xFFD9C7BA),
+                                  width: 1.4,
+                                ),
+                                gradient: const LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
                                     Color(0xFFFFF8F5),
                                     Color(0xFFFDF0EA),
                                   ],
-                                )
-                              : null,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                  alpha: _isBannerHovered ? 0.1 : 0.05),
-                              blurRadius: _isBannerHovered ? 22 : 14,
-                              offset: Offset(0, _isBannerHovered ? 8 : 4),
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                    widget.isMobile ? 15 : 21),
+                                child: _buildBannerPlaceholderBox(),
+                              ),
                             ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(widget.isMobile ? 15 : 21),
-                          child: bannerUrl.isNotEmpty
-                              ? AppProductImage(
-                                  imageUrl: bannerUrl,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  fit: BoxFit.contain,
-                                  fallbackIcon: Icons.campaign_rounded,
-                                )
-                              : _buildBannerPlaceholderBox(),
-                        ),
-                      ),
                     ),
                   );
                 },
@@ -225,57 +221,6 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                     label: LanguageController.instance.tr('view_all'),
                     isMobile: true,
                     onTap: widget.onViewAllOffers,
-                  ),
-                ),
-              ],
-              if (!widget.isMobile) ...[
-                const SizedBox(height: 18),
-
-                // Bottom 3-Feature Trust Strip (desktop/tablet only)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFEDE7DE)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.035),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _buildTrustItem(
-                          icon: Icons.inventory_2_outlined,
-                          title: 'Selected products',
-                          subtitle: 'Campaign eligible items only',
-                        ),
-                      ),
-                      _buildVerticalDivider(),
-                      Expanded(
-                        child: _buildTrustItem(
-                          icon: Icons.event_note_outlined,
-                          title: 'Offer validity',
-                          subtitle: 'Check campaign start and end dates',
-                        ),
-                      ),
-                      _buildVerticalDivider(),
-                      Expanded(
-                        child: _buildTrustItem(
-                          icon: Icons.support_agent_rounded,
-                          title: 'Expert support',
-                          subtitle: 'Call or WhatsApp for guidance',
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ],
@@ -386,68 +331,6 @@ class _SeasonalOffersSectionState extends State<SeasonalOffersSection> {
                 ),
               ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildVerticalDivider() {
-    return Container(
-      width: 1,
-      height: 36,
-      margin: const EdgeInsets.symmetric(horizontal: 18),
-      color: const Color(0xFFEDE7DE),
-    );
-  }
-
-  Widget _buildTrustItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return Row(
-      mainAxisAlignment:
-          widget.isMobile ? MainAxisAlignment.start : MainAxisAlignment.center,
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFDF2F2),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 18, color: _brandRed),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.mukta(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF111827),
-                  height: 1.15,
-                ),
-              ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.mukta(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF64748B),
-                  height: 1.2,
-                ),
-              ),
-            ],
           ),
         ),
       ],

@@ -1863,27 +1863,10 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                       .where((b) => !b.isOurBrand)
                       .take(6)
                       .toList();
-                  final ebsBrand = PartnerBrandController.instance
-                      .buildMergedBrands(ProductController.instance.products)
-                      .cast<PartnerBrandEntry?>()
-                      .firstWhere((b) => b?.isOurBrand == true, orElse: () => null);
                   final fallbackBrands = brands
                       .where((b) => !b.toLowerCase().contains('ebs'))
                       .take(6)
                       .toList();
-                  const featuredBrand = 'Essential Bio Crop Science';
-                  final featuredProducts = ProductController.instance.products
-                      .where(
-                        (p) =>
-                            p.brandName.toLowerCase().contains('ebs') ||
-                            p.brandName.toLowerCase().contains('essential bio') ||
-                            p.vendor.toLowerCase().contains('ebs'),
-                      )
-                      .toList();
-                  final featuredNames = featuredProducts
-                      .take(3)
-                      .map((p) => p.title.split('(').first.trim())
-                      .join(' • ');
 
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2043,154 +2026,22 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
 
                       if (constraints.maxWidth >= 980) ...[
                         const SizedBox(width: 24),
-                        // Right Flagship "OUR BRAND" Card (EBS Crop Care)
-                        Container(
-                          width: 295,
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFFE11D2E),
-                                Color(0xFFC81E1E),
-                                Color(0xFF991B1B),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                        // Right Flagship Brand Promo Banner (EBS Crop Science 20% OFF)
+                        MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            onTap: () => onSelectBrand('EBS'),
+                            child: SizedBox(
+                              width: 310,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image.asset(
+                                  'assets/images/ebs_brand_promo_banner.jpg',
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                ),
+                              ),
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFC81E1E)
-                                    .withValues(alpha: 0.28),
-                                blurRadius: 18,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                height: 76,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 10,
-                                ),
-                                child: Stack(
-                                  children: [
-                                    Center(
-                                      child: (ebsBrand?.logoUrl != null &&
-                                              ebsBrand!.logoUrl!.isNotEmpty)
-                                          ? Image.network(
-                                              ebsBrand.logoUrl!,
-                                              fit: BoxFit.contain,
-                                              filterQuality: FilterQuality.high,
-                                              webHtmlElementStrategy:
-                                                  WebHtmlElementStrategy.prefer,
-                                            )
-                                          : Text(
-                                              featuredBrand,
-                                              style: GoogleFonts.mukta(
-                                                color: const Color(0xFFC81E1E),
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                    ),
-                                    Positioned(
-                                      top: 0,
-                                      left: 0,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 7,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFC81E1E),
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                        ),
-                                        child: TrText(
-                                          'OUR BRAND',
-                                          style: GoogleFonts.mukta(
-                                            color: Colors.white,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 0.6,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              TrText(
-                                '$featuredBrand crop-care range',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.mukta(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.15,
-                                ),
-                              ),
-                              if (featuredNames.isNotEmpty) ...[
-                                const SizedBox(height: 5),
-                                Text(
-                                  featuredNames,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.mukta(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.88),
-                                    fontSize: 12,
-                                    height: 1.3,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 14),
-                              ElevatedButton(
-                                onPressed: () => onSelectBrand('EBS'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFFC81E1E),
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 9,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: TrText(
-                                        'Shop Brand',
-                                        style: GoogleFonts.mukta(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    const Icon(
-                                      Icons.arrow_forward_rounded,
-                                      size: 15,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ],

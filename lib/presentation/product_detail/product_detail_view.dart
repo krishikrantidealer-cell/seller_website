@@ -388,8 +388,6 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                           _buildGallerySection(context, isMobile: isMobile),
                           const SizedBox(height: 12),
                           _buildPurchaseSection(context, isMobile: isMobile),
-                          const SizedBox(height: 12),
-                          _buildDesktopAssurancesCard(isMobile: true),
                         ],
                       );
                     },
@@ -604,7 +602,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
   Widget _buildGallerySection(BuildContext context, {required bool isMobile}) {
     final discount = _selectedVariant.discountPercent;
-    final imageHeight = isMobile ? 250.0 : 370.0;
+    final imageHeight = isMobile ? 260.0 : 445.0;
 
     // Deduplicate images so that identical URLs / sizes don't create duplicate thumbnails
     final List<String> distinctImages = [];
@@ -847,109 +845,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             ),
           ),
         ],
-
-        // Compact 3-Column Trust Strip (balances desktop gallery with purchase card)
-        if (!isMobile) ...[
-          const SizedBox(height: 12),
-          _buildDesktopAssurancesCard(isMobile: false),
-        ],
       ],
-    );
-  }
-
-  Widget _buildDesktopAssurancesCard({bool isMobile = false}) {
-    final items = [
-      (
-        icon: Icons.biotech_outlined,
-        title: 'Lab Tested Potency',
-        subtitle: 'Certified pure formulation',
-      ),
-      (
-        icon: Icons.local_shipping_outlined,
-        title: 'Safe Agri-Transit',
-        subtitle: 'Tamper-evident dispatch',
-      ),
-      (
-        icon: Icons.published_with_changes_rounded,
-        title: '7-Day Replacement',
-        subtitle: 'Transit damage covered',
-      ),
-    ];
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 10 : 14,
-        vertical: isMobile ? 10 : 12,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          for (int i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 1,
-                height: 36,
-                margin: EdgeInsets.symmetric(horizontal: isMobile ? 6 : 10),
-                color: AppColors.border,
-              ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
-                      color: AppColors.softRose,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      items[i].icon,
-                      size: isMobile ? 15 : 16,
-                      color: AppColors.primaryDarkCrimson,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    items[i].title,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.mukta(
-                      fontSize: isMobile ? 10.5 : 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      height: 1.15,
-                    ),
-                  ),
-                  Text(
-                    items[i].subtitle,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.mukta(
-                      fontSize: isMobile ? 9.5 : 10.5,
-                      color: AppColors.textSecondary,
-                      height: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -3052,22 +2948,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     if (_product.hsnCode != null && _product.hsnCode!.trim().isNotEmpty) {
       specs.add(MapEntry('HSN Code', _product.hsnCode!.trim()));
     }
-    if (_product.variants.isNotEmpty) {
-      final packSizes = _product.variants.map((v) => v.label).join(', ');
-      specs.add(MapEntry('Available Pack Sizes', packSizes));
-    } else if (_product.packSize.isNotEmpty) {
-      specs.add(MapEntry('Pack Size', _product.packSize));
-    }
-    if (_product.productWeight != null && _product.productWeight! > 0) {
-      final unit = _product.productWeightUnit ?? 'kg';
-      specs.add(MapEntry('Net Weight', '${_product.productWeight} $unit'));
-    }
     if (_product.refundPolicy != null && _product.refundPolicy!.trim().isNotEmpty) {
       specs.add(MapEntry('Return & Replacement Policy', _product.refundPolicy!.trim()));
     } else {
       specs.add(const MapEntry('Return & Replacement Policy', 'Standard 7-day replacement for damaged or incorrect deliveries'));
     }
-    specs.add(const MapEntry('Authenticity Guarantee', '100% Genuine Lab Tested Agri-Input'));
 
     return Container(
       width: double.infinity,
