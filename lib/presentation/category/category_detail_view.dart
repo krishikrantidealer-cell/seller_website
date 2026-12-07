@@ -153,14 +153,16 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
         });
         String surfaceKey = catKey == 'all' ? 'global:default' : 'category:$backendKey';
         String? fallbackKey = catKey == 'all' ? null : 'global:default';
-        if (_selectedSubcategory != null && currentCategoryItem != null) {
-          final matchedGroup = currentCategoryItem.groups.cast<CategoryGroup?>().firstWhere(
+        if (_selectedSubcategory != null) {
+          fallbackKey = null;
+          final matchedGroup = currentCategoryItem?.groups.cast<CategoryGroup?>().firstWhere(
             (g) => g != null && g.name.toLowerCase() == _selectedSubcategory!.toLowerCase(),
             orElse: () => null,
           );
           if (matchedGroup?.id != null && matchedGroup!.id!.isNotEmpty) {
-            fallbackKey = surfaceKey;
             surfaceKey = 'subcategory:${matchedGroup.id}';
+          } else {
+            return ProductItem.sortInStockFirst(list);
           }
         }
         return MerchandisingController.instance.applyMerchandising(
