@@ -5,6 +5,7 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'package:http/http.dart' as http;
 import '../constants/api_endpoints.dart';
+import '../network/api_client.dart';
 import '../storage/token_storage.dart';
 import 'fastrr_checkout_gateway.dart';
 
@@ -71,14 +72,20 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
           .timeout(const Duration(seconds: 12));
 
       if (tokenResp.statusCode == 401 && reqHeaders.containsKey('Authorization')) {
-        reqHeaders.remove('Authorization');
-        tokenResp = await http
-            .post(
-              tokenUri,
-              headers: reqHeaders,
-              body: requestBody,
-            )
-            .timeout(const Duration(seconds: 12));
+        final refreshed = await ApiClient.shared.refreshSessionIfNeeded();
+        if (refreshed) {
+          final newToken = await TokenStorage().getAccessToken();
+          if (newToken != null && newToken.isNotEmpty) {
+            reqHeaders['Authorization'] = 'Bearer $newToken';
+            tokenResp = await http
+                .post(
+                  tokenUri,
+                  headers: reqHeaders,
+                  body: requestBody,
+                )
+                .timeout(const Duration(seconds: 12));
+          }
+        }
       }
 
       final decoded = jsonDecode(tokenResp.body);
@@ -176,23 +183,30 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
               confirmPayload['confirmToken'] = confirmToken;
               confirmPayload['fastrrToken'] = checkoutToken;
             }
-            if (orderId != null && orderId.isNotEmpty) {
-              final confirmResp = await http
-                  .post(
-                    Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.fastrrCheckoutConfirm}'),
-                    headers: reqHeaders,
-                    body: jsonEncode(confirmPayload),
-                  )
-                  .timeout(const Duration(seconds: 10));
-              if (confirmResp.statusCode < 200 || confirmResp.statusCode >= 300) {
-                finish(FastrrCheckoutResult(
-                  success: false,
-                  errorMessage:
-                      'Order confirmation failed (${confirmResp.statusCode}). Please check My Orders or contact support.',
-                  rawResponse: raw,
-                ));
-                return;
-              }
+            if (orderId == null || orderId.isEmpty) {
+              finish(FastrrCheckoutResult(
+                success: false,
+                errorMessage:
+                    'Order ID missing from checkout response. Please check My Orders or contact support.',
+                rawResponse: raw,
+              ));
+              return;
+            }
+            final confirmResp = await http
+                .post(
+                  Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.fastrrCheckoutConfirm}'),
+                  headers: reqHeaders,
+                  body: jsonEncode(confirmPayload),
+                )
+                .timeout(const Duration(seconds: 10));
+            if (confirmResp.statusCode < 200 || confirmResp.statusCode >= 300) {
+              finish(FastrrCheckoutResult(
+                success: false,
+                errorMessage:
+                    'Order confirmation failed (${confirmResp.statusCode}). Please check My Orders or contact support.',
+                rawResponse: raw,
+              ));
+              return;
             }
           } catch (e) {
             finish(FastrrCheckoutResult(

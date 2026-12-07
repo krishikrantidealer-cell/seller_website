@@ -48,33 +48,47 @@ class _CheckoutViewState extends State<CheckoutView> {
   List<OrderConfirmationResult>? _confirmedOrders;
   String? _orderErrorMessage;
 
+  void _syncUserFields() {
+    final user = AuthController.instance.currentUser;
+    if (user == null) return;
+    if (_nameController.text.trim().isEmpty) {
+      _nameController.text = user.name ?? '';
+    }
+    if (_phoneController.text.trim().isEmpty) {
+      _phoneController.text = user.phoneNumber;
+    }
+    if (_pincodeController.text.trim().isEmpty &&
+        user.pinCode != null &&
+        user.pinCode!.isNotEmpty) {
+      _pincodeController.text = user.pinCode!;
+      _checkPincodeServiceability(user.pinCode!);
+    }
+    if (_villageController.text.trim().isEmpty && user.villageOrTown != null) {
+      _villageController.text = user.villageOrTown!;
+    }
+    if (_address2Controller.text.trim().isEmpty && user.addressLine1 != null) {
+      _address2Controller.text = user.addressLine1!;
+    }
+    if (_cityController.text.trim().isEmpty && user.talukaOrTehsil != null) {
+      _cityController.text = user.talukaOrTehsil!;
+    }
+    if (_stateController.text.trim().isEmpty && user.state != null) {
+      _stateController.text = user.state!;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _checkoutService = widget.checkoutService ?? CheckoutService();
     _paymentGateway = widget.paymentGateway ?? RazorpayPaymentGateway.instance;
-
-    final user = AuthController.instance.currentUser;
-    if (user != null) {
-      _nameController.text = user.name ?? 'Farmer Customer';
-      _phoneController.text = user.phoneNumber;
-      if (user.pinCode != null && user.pinCode!.isNotEmpty) {
-        _pincodeController.text = user.pinCode!;
-        _checkPincodeServiceability(user.pinCode!);
-      }
-      if (user.villageOrTown != null) _villageController.text = user.villageOrTown!;
-      if (user.addressLine1 != null) _address2Controller.text = user.addressLine1!;
-      if (user.talukaOrTehsil != null) _cityController.text = user.talukaOrTehsil!;
-      if (user.state != null) _stateController.text = user.state!;
-    } else {
-      _phoneController.text = '9098544263';
-      _nameController.text = 'Kisan Customer';
-      _stateController.text = 'Madhya Pradesh';
-    }
+    _syncUserFields();
+    AuthController.instance.addListener(_syncUserFields);
   }
 
   @override
   void dispose() {
+    AuthController.instance.removeListener(_syncUserFields);
     _nameController.dispose();
     _phoneController.dispose();
     _pincodeController.dispose();

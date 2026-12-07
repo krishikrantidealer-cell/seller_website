@@ -140,14 +140,13 @@ class CheckoutService {
       final data = response['data'] as Map<String, dynamic>? ?? {};
       return ShiprocketServiceabilityResult.fromJson(data);
     } catch (e) {
-      // Return safe fallback if network offline
       return ShiprocketServiceabilityResult(
         pincode: pincode,
-        serviceable: true,
-        estimatedDeliveryDays: 3,
-        courierName: 'Shiprocket Standard',
+        serviceable: false,
+        estimatedDeliveryDays: 0,
+        courierName: '',
         shippingCharge: 0.0,
-        message: 'Delivery available in 3-4 days',
+        message: 'Unable to verify delivery serviceability right now. Please try again.',
       );
     }
   }
@@ -160,15 +159,11 @@ class CheckoutService {
   }) async {
     // If cart items are provided, sync them to backend cart first
     if (cartItems != null && cartItems.isNotEmpty) {
-      try {
-        await _apiClient.post(
-          '/api/v1/cart/sync',
-          body: {'items': cartItems},
-          requiresAuth: true,
-        );
-      } catch (_) {
-        // Continue if items are already synced or backend allows
-      }
+      await _apiClient.post(
+        '/api/v1/cart/sync',
+        body: {'items': cartItems},
+        requiresAuth: true,
+      );
     }
 
     final body = <String, dynamic>{
@@ -223,7 +218,9 @@ class CheckoutService {
     final ordersList = data['orders'] as List<dynamic>? ?? [];
 
     return ordersList
-        .map((o) => OrderConfirmationResult.fromOrderJson(checkoutGroupId, o as Map<String, dynamic>))
+        .whereType<Map>()
+        .map((o) => OrderConfirmationResult.fromOrderJson(
+            checkoutGroupId, Map<String, dynamic>.from(o)))
         .toList();
   }
 

@@ -18,12 +18,16 @@ class WishlistController extends ChangeNotifier {
   bool get isEmpty => _items.isEmpty;
   int get totalCount => _items.length;
 
+  bool _hasLocalMutation = false;
+
   bool isLiked(String productId) => _items.containsKey(productId);
 
   Future<void> _hydrateFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (_hasLocalMutation) return;
       final raw = prefs.getString(_storageKey);
+      if (_hasLocalMutation) return;
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
       if (decoded is! List) return;
@@ -51,6 +55,7 @@ class WishlistController extends ChangeNotifier {
 
   /// Toggles wishlist status for a product. Returns true if added, false if removed.
   bool toggleWishlist(ProductItem product) {
+    _hasLocalMutation = true;
     if (_items.containsKey(product.id)) {
       _items.remove(product.id);
       notifyListeners();
@@ -65,6 +70,7 @@ class WishlistController extends ChangeNotifier {
   }
 
   void add(ProductItem product) {
+    _hasLocalMutation = true;
     if (!_items.containsKey(product.id)) {
       _items[product.id] = product;
       notifyListeners();
@@ -73,6 +79,7 @@ class WishlistController extends ChangeNotifier {
   }
 
   void remove(String productId) {
+    _hasLocalMutation = true;
     if (_items.remove(productId) != null) {
       notifyListeners();
       _persistToStorage();
@@ -80,6 +87,7 @@ class WishlistController extends ChangeNotifier {
   }
 
   void clear() {
+    _hasLocalMutation = true;
     if (_items.isNotEmpty) {
       _items.clear();
       notifyListeners();

@@ -178,7 +178,9 @@ Future<void> launchShiprocketTracking(BuildContext context, OrderModel order) as
     return;
   }
   final uri = Uri.tryParse(url);
-  if (uri != null && await canLaunchUrl(uri)) {
+  if (uri != null &&
+      (uri.scheme == 'https' || uri.scheme == 'http') &&
+      await canLaunchUrl(uri)) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } else if (context.mounted) {
     Clipboard.setData(ClipboardData(text: url));

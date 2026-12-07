@@ -30,17 +30,18 @@ class CartController extends ChangeNotifier {
 
   final Map<String, CartItem> _items = {};
   bool _clearedExplicitly = false;
+  bool _hasLocalMutation = false;
 
   Future<void> _hydrateFromStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (_clearedExplicitly) {
-        await prefs.remove(_storageKey);
+      if (_clearedExplicitly || _hasLocalMutation) {
+        if (_clearedExplicitly) await prefs.remove(_storageKey);
         return;
       }
       final raw = prefs.getString(_storageKey);
-      if (_clearedExplicitly) {
-        await prefs.remove(_storageKey);
+      if (_clearedExplicitly || _hasLocalMutation) {
+        if (_clearedExplicitly) await prefs.remove(_storageKey);
         return;
       }
       if (raw == null || raw.isEmpty) return;
@@ -82,6 +83,7 @@ class CartController extends ChangeNotifier {
 
   @override
   void notifyListeners() {
+    _hasLocalMutation = true;
     super.notifyListeners();
     _persistToStorage();
   }

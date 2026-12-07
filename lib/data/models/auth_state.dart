@@ -144,6 +144,7 @@ class AuthController extends ChangeNotifier {
   String? _errorMessage;
   int _cooldownSeconds = 60;
   bool _sessionRestored = false;
+  int _sessionEpoch = 0;
 
   AuthController._internal({ApiClient? apiClient, TokenStorage? tokenStorage})
       : _apiClient = apiClient ?? ApiClient.shared,
@@ -172,14 +173,18 @@ class AuthController extends ChangeNotifier {
   Future<void> restoreSession() async {
     if (_sessionRestored) return;
     _sessionRestored = true;
+    final epoch = _sessionEpoch;
     try {
       final hasToken = await _tokenStorage.hasValidToken();
+      if (epoch != _sessionEpoch) return;
       if (hasToken) {
         final phone = await _tokenStorage.getPhoneNumber();
         final userId = await _tokenStorage.getUserId();
         final role = await _tokenStorage.getRole();
+        if (epoch != _sessionEpoch) return;
         if (phone != null && phone.isNotEmpty) {
           final savedProfile = await _loadSavedProfile(phone);
+          if (epoch != _sessionEpoch) return;
           _currentUser = savedProfile != null
               ? savedProfile.copyWith(userId: userId, role: role, phoneNumber: phone)
               : UserModel(
@@ -197,15 +202,6 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  bool get _isTestEnvironment {
-    try {
-      final binding = WidgetsBinding.instance.runtimeType.toString().toLowerCase();
-      return binding.contains('test');
-    } catch (_) {
-      return false;
-    }
-  }
-
   /// Initiate Phone OTP login via backend (using Airtel IQ SMS Gateway)
   Future<bool> sendOtp(String rawPhone) async {
     _isLoading = true;
@@ -218,14 +214,6 @@ class AuthController extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return false;
-    }
-
-    if (_isTestEnvironment) {
-      _pendingPhone = digits;
-      _isLoading = false;
-      _errorMessage = null;
-      notifyListeners();
-      return true;
     }
 
     try {
@@ -273,7 +261,7 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
 
     final cleanOtp = otp.trim();
-    if (cleanOtp.length != 6 && (!_isTestEnvironment || cleanOtp.length != 4)) {
+    if (cleanOtp.length != 6) {
       _errorMessage = 'Please enter the 6-digit verification code';
       _isLoading = false;
       notifyListeners();
@@ -286,21 +274,6 @@ class AuthController extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return false;
-    }
-
-    if (_isTestEnvironment) {
-      _currentUser = UserModel(
-        phoneNumber: phone,
-        location: '',
-      );
-      _pendingPhone = null;
-      _isLoading = false;
-      _errorMessage = null;
-      notifyListeners();
-      WebSocketService().connect(forceReconnect: true);
-      OrdersController.instance.fetchOrders();
-      fetchRemoteProfile();
-      return true;
     }
 
     try {
@@ -331,6 +304,7 @@ class AuthController extends ChangeNotifier {
         phoneNumber: phone,
       );
 
+      _sessionEpoch++;
       _currentUser = UserModel(
         phoneNumber: phone,
         userId: userId,
@@ -563,6 +537,7 @@ class AuthController extends ChangeNotifier {
 
   /// Log out from session and clear stored tokens, downgrading WS to /ws/public
   Future<void> logout() async {
+    final epoch = ++_sessionEpoch;
     final prevPhone = _currentUser?.phoneNumber;
     _currentUser = null;
     _pendingPhone = null;
@@ -574,6 +549,7 @@ class AuthController extends ChangeNotifier {
     try {
       await _apiClient.post(ApiEndpoints.logout, requiresAuth: true).timeout(const Duration(seconds: 4));
     } catch (_) {}
+    if (epoch != _sessionEpoch) return;
     try {
       if (prevPhone != null && prevPhone.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
@@ -581,6 +557,7 @@ class AuthController extends ChangeNotifier {
       }
       await _tokenStorage.clearSession();
     } catch (_) {}
+    if (epoch != _sessionEpoch) return;
     // Reconnect on /ws/public so catalog/banner live updates continue after logout
     WebSocketService().connect(forceReconnect: true);
   }

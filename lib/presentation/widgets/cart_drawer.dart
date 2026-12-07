@@ -491,6 +491,7 @@ class QuickCartDrawer extends StatelessWidget {
                         customerName: user?.name,
                       );
 
+                      if (!navigator.mounted) return;
                       if (result.success) {
                         cart.clear();
                         if (AuthController.instance.isLoggedIn) {
