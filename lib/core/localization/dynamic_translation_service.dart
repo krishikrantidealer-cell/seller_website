@@ -22,6 +22,7 @@ class DynamicTranslationService extends ChangeNotifier {
   final Set<String> _pendingTexts = {};
   final Set<String> _inFlightTexts = {};
   final Set<String> _failedTexts = {};
+  final Map<String, int> _retryCounts = {};
   int _langGeneration = 0;
   Timer? _flushTimer;
 
@@ -35,6 +36,7 @@ class DynamicTranslationService extends ChangeNotifier {
     _pendingTexts.clear();
     _inFlightTexts.clear();
     _failedTexts.clear();
+    _retryCounts.clear();
     _flushTimer?.cancel();
     if (code != 'en') {
       _loadCacheForLang(code);
@@ -117,7 +119,7 @@ class DynamicTranslationService extends ChangeNotifier {
     }
 
     final requestGen = _langGeneration;
-    final batch = _pendingTexts.take(35).toList();
+    final batch = _pendingTexts.take(18).toList();
     _pendingTexts.removeAll(batch);
     _inFlightTexts.addAll(batch);
 
@@ -140,7 +142,7 @@ class DynamicTranslationService extends ChangeNotifier {
               'texts': batch,
             }),
           )
-          .timeout(const Duration(seconds: 7));
+          .timeout(const Duration(seconds: 12));
 
       if (requestGen != _langGeneration) return;
 
@@ -174,21 +176,35 @@ class DynamicTranslationService extends ChangeNotifier {
             _persistCacheForLang(lang);
           }
         } else {
-          _failedTexts.addAll(batch);
+          _markFailedOrRetry(batch);
         }
       } else {
-        _failedTexts.addAll(batch);
+        _markFailedOrRetry(batch);
       }
     } catch (_) {
-      // Keep original English text on transient failure and avoid infinite 60ms retry storm
       if (requestGen == _langGeneration && !succeeded) {
-        _failedTexts.addAll(batch);
+        _markFailedOrRetry(batch);
       }
     } finally {
       if (requestGen == _langGeneration) {
         _inFlightTexts.removeAll(batch);
         notifyListeners();
       }
+    }
+  }
+
+  void _markFailedOrRetry(List<String> batch) {
+    for (final item in batch) {
+      final count = (_retryCounts[item] ?? 0) + 1;
+      _retryCounts[item] = count;
+      if (count >= 3) {
+        _failedTexts.add(item);
+      } else {
+        _pendingTexts.add(item);
+      }
+    }
+    if (_pendingTexts.isNotEmpty) {
+      _scheduleFlush();
     }
   }
 }

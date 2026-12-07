@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/collection_api_service.dart';
@@ -287,7 +288,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            TrText(
               category,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -299,7 +300,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
               ),
             ),
             const SizedBox(height: 1),
-            Text(
+            TrText(
               widget.product.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -325,7 +326,7 @@ class _B1g1DealCardState extends State<_B1g1DealCard> {
                     color: _brandRed,
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: Text(
+                  child: TrText(
                     '1 PAID + 1 FREE',
                     style: GoogleFonts.mukta(
                       fontSize: widget.isMobile ? 8.5 : 10,
