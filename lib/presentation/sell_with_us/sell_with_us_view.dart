@@ -254,9 +254,9 @@ class _SellWithUsViewState extends State<SellWithUsView> {
 
               // Subtitle
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 820),
+                constraints: const BoxConstraints(maxWidth: 860),
                 child: TrText(
-                  'Reach lakhs of active farmers, dealers, and FPOs across India. List your pesticides, fertilizers, bio-stimulants, and seeds with zero upfront listing costs.',
+                  '2,00,000+ orders · 50,000+ farmers · 15,000+ pincodes · 10,000+ verified retailers · 25+ states. List your pesticides, fertilizers, bio-stimulants, and seeds on EBS Krishi Dukaan with zero upfront listing costs.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 13 : 16.5,
@@ -320,16 +320,68 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 spacing: isMobile ? 12 : 28,
                 runSpacing: 12,
                 children: [
-                  _buildMetricBadge(Icons.groups_rounded, 'Lakhs of Growers', 'Pan-India Farmer Base'),
-                  _buildMetricBadge(Icons.local_shipping_outlined, 'Fast Logistics', 'Doorstep Hub Pickup'),
-                  _buildMetricBadge(Icons.money_off_rounded, '₹0 Upfront Cost', 'Pay Only When You Sell'),
+                  _buildMetricBadge(Icons.groups_rounded, '50,000+ Farmers', 'Pan-India Farmer Base'),
+                  _buildMetricBadge(Icons.local_shipping_outlined, 'Fast Logistics', 'Optional Doorstep Pickup'),
+                  _buildMetricBadge(Icons.money_off_rounded, '₹0 Upfront Cost', 'Zero Listing Charges'),
                   _buildMetricBadge(Icons.account_balance_wallet_outlined, 'Direct Bank Payouts', '10-12 Working Days'),
                 ],
+              ),
+              const SizedBox(height: 24),
+
+              // Approved Stat Strip
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 14 : 24,
+                  vertical: isMobile ? 14 : 18,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceEvenly,
+                  spacing: isMobile ? 18 : 32,
+                  runSpacing: 14,
+                  children: [
+                    _buildStatStripItem('2,00,000+', 'Orders Delivered'),
+                    _buildStatStripItem('50,000+', 'Active Farmers'),
+                    _buildStatStripItem('15,000+', 'Pincodes Covered'),
+                    _buildStatStripItem('10,000+', 'Verified Retailers • 25+ States'),
+                  ],
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStatStripItem(String value, String label) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TrText(
+          value,
+          style: GoogleFonts.mukta(
+            color: const Color(0xFF86EFAC),
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 2),
+        TrText(
+          label,
+          style: GoogleFonts.mukta(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 
@@ -377,38 +429,50 @@ class _SellWithUsViewState extends State<SellWithUsView> {
     final benefits = [
       (
         icon: Icons.public_rounded,
-        title: 'Lakhs of Farmer Customers',
-        desc: 'Direct access to progressive farmers, commercial growers, FPOs, and village agri-dealers across 28+ states.',
+        title: 'Pan-India Farmer & Retailer Reach',
+        desc: '50,000+ farmers and 10,000+ verified retailers across 25+ states actively buying agri-inputs.',
         color: const Color(0xFFA61E22),
       ),
       (
-        icon: Icons.payments_outlined,
-        title: 'No Fixed Costs. Pay When You Sell',
-        desc: 'Zero listing charges, zero recurring monthly subscription. You only pay nominal transaction fees on confirmed orders.',
+        icon: Icons.verified_user_outlined,
+        title: 'Prepaid + Partial COD Only',
+        desc: 'Prepaid + Partial COD Only: no junk orders, lower RTO, and higher confirmed delivery success.',
+        color: const Color(0xFF059669),
+      ),
+      (
+        icon: Icons.sell_outlined,
+        title: 'List at Your Own Pricing',
+        desc: 'Set your own MRP, selling price, pack-size variants, and dealer margins with full pricing control.',
         color: const Color(0xFF0284C7),
       ),
       (
+        icon: Icons.person_pin_rounded,
+        title: 'Dedicated Account Manager',
+        desc: 'Dedicated Account Manager for early partners to assist with onboarding, catalog setup, and order growth.',
+        color: const Color(0xFF7C3AED),
+      ),
+      (
         icon: Icons.local_shipping_outlined,
-        title: 'Easy and Fast Shipping',
-        desc: 'EBS logistics network arranges seamless doorstep pickup from your warehouse and ensures safe pan-India delivery.',
+        title: 'Flexible Shipping & Pickup',
+        desc: 'Use EBS Krishi Dukaan doorstep pickup or ship via your own preferred logistics partner.',
         color: const Color(0xFFD97706),
       ),
       (
         icon: Icons.account_balance_outlined,
         title: 'Secure & Timely Payments',
-        desc: 'Payments are directly deposited into your verified bank account within 10-12 business days following successful delivery.',
-        color: const Color(0xFF7C3AED),
+        desc: 'Payments are directly deposited into your verified bank account within 10-12 business days after delivery.',
+        color: const Color(0xFF0D9488),
       ),
       (
-        icon: Icons.campaign_outlined,
-        title: 'Brand Marketing & Advisory Support',
-        desc: 'Complimentary digital promotion, crop advisory campaigns, and technical product recommendation to our grower community.',
+        icon: Icons.payments_outlined,
+        title: 'Zero Fixed Listing Costs',
+        desc: 'Zero listing charges and zero recurring monthly subscription costs to get started on EBS Krishi Dukaan.',
         color: const Color(0xFFDC2626),
       ),
       (
         icon: Icons.support_agent_rounded,
-        title: 'Dedicated 24x7 Seller Support',
-        desc: 'Personalized onboarding, catalog management assistance, and quick resolution via phone (+91 9098544263) and WhatsApp.',
+        title: 'Dedicated Seller Support (10 AM – 7 PM)',
+        desc: 'Mon–Sat, 10:00 AM – 7:00 PM onboarding & catalog support via phone (+91 9098544263) and WhatsApp.',
         color: const Color(0xFFA61E22),
       ),
     ];
@@ -422,7 +486,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
           child: Column(
             children: [
               TrText(
-                'WHY SELL ON EBS BIOCROP?',
+                'WHY SELL ON EBS KRISHI DUKAAN?',
                 style: GoogleFonts.mukta(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -445,7 +509,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 builder: (context, constraints) {
                   final crossAxisCount = constraints.maxWidth < 650
                       ? 1
-                      : (constraints.maxWidth < 1050 ? 2 : 3);
+                      : (constraints.maxWidth < 1100 ? 2 : 4);
 
                   return GridView.builder(
                     shrinkWrap: true,
@@ -523,20 +587,20 @@ class _SellWithUsViewState extends State<SellWithUsView> {
     final steps = [
       (
         step: '1',
-        title: 'Set-up your Seller Account',
-        desc: 'Provide your business details, contact information, bank account details, and GST/PAN information.',
+        title: 'Set up your Seller Account',
+        desc: 'Submit your business details, bank account, and required documents: GST Certificate, PAN Card, and Pesticide / Fertilizer / Seed license.',
         icon: Icons.person_add_alt_1_rounded,
       ),
       (
         step: '2',
         title: 'List Your Products',
-        desc: 'Provide description, pack sizes, MRP, and formulation specs. Farmers use this information to buy with confidence.',
+        desc: 'Add description, pack sizes, your own pricing, and formulation specs so farmers and retailers buy with confidence.',
         icon: Icons.playlist_add_check_rounded,
       ),
       (
         step: '3',
-        title: 'Ship Orders',
-        desc: 'Once a buyer orders your product, pack it safely. You can use EBS delivery services for hassle-free doorstep pickup.',
+        title: 'Ship Orders (EBS Pickup Optional)',
+        desc: 'Pack confirmed orders safely. EBS doorstep pickup is optional — you can opt for EBS logistics pickup or dispatch through your own courier.',
         icon: Icons.local_shipping_rounded,
       ),
       (
@@ -567,7 +631,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               ),
               const SizedBox(height: 8),
               TrText(
-                'How to Sell on Essential BioCrop Science',
+                'How to Sell on EBS Krishi Dukaan',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
                   fontSize: isMobile ? 22 : 32,
@@ -677,7 +741,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               ),
               const SizedBox(height: 10),
               TrText(
-                'Be Smart, Relax and Sell with Essential BioCrop Science',
+                'Sell with EBS Krishi Dukaan',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.mukta(
                   fontSize: isMobile ? 20 : 28,
@@ -691,11 +755,11 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 spacing: 16,
                 runSpacing: 12,
                 children: [
-                  _buildGuaranteeChip('High Increase in Your Sales'),
+                  _buildGuaranteeChip('Prepaid + Partial COD'),
+                  _buildGuaranteeChip('Own Pricing'),
                   _buildGuaranteeChip('Better Profit Margins'),
-                  _buildGuaranteeChip('Pay Only When You Sell'),
+                  _buildGuaranteeChip('Zero Upfront Listing Cost'),
                   _buildGuaranteeChip('Hassle-Free Timely Payments'),
-                  _buildGuaranteeChip('Aggressive Marketing of Your Products'),
                 ],
               ),
             ],
@@ -780,7 +844,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
                   child: TrText(
-                    "Join India's fast-growing agricultural network. Fill up our partner form and our top management and commerce department will contact you directly.",
+                    "Join India's fast-growing agricultural network on EBS Krishi Dukaan. Fill up our partner form and our team will call you within 24 hours.",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.mukta(
                       fontSize: isMobile ? 13 : 15.5,
@@ -832,6 +896,21 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
+                    ElevatedButton.icon(
+                      onPressed: () => _openWhatsApp(AppConstants.helplineNumber),
+                      icon: const Icon(Icons.chat_rounded, size: 19),
+                      label: TrText(
+                        'WhatsApp',
+                        style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w700),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF25D366),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        elevation: 3,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -860,7 +939,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
             child: Column(
               children: [
                 TrText(
-                  '24x7 DEDICATED SELLER SUPPORT',
+                  'DEDICATED SELLER SUPPORT (MON–SAT, 10 AM – 7 PM)',
                   style: GoogleFonts.mukta(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -947,24 +1026,36 @@ class _SellWithUsViewState extends State<SellWithUsView> {
   Widget _buildFaqSection(bool isMobile) {
     final faqs = [
       (
-        q: 'How much does it cost to register and sell on Essential BioCrop Science?',
-        a: 'Registration and product catalog listing on EBS are 100% FREE. There are no upfront fees, setup costs, or monthly subscriptions. You only pay a small standard service fee when your products are successfully sold.',
+        q: 'How much does it cost to register and sell on EBS Krishi Dukaan?',
+        a: 'Registration and product catalog listing on EBS Krishi Dukaan are 100% FREE. There are no upfront fees, setup costs, or monthly subscriptions.',
       ),
       (
-        q: 'Who manages shipping and customer order fulfillment?',
-        a: 'EBS logistics partners handle doorstep pickup directly from your registered manufacturing plant, warehouse, or store. Once picked up, our pan-India logistics network safely delivers the parcel to the farmer or agro-dealer.',
+        q: 'What payment modes do buyers use on EBS Krishi Dukaan?',
+        a: 'Buyers on EBS Krishi Dukaan use Prepaid and Partial COD only. This eliminates junk orders, drastically reduces RTO rates, and ensures higher successful deliveries for sellers.',
       ),
       (
-        q: 'When and how do I receive payments for my sales?',
-        a: 'Payments are directly transferred into your verified bank account via NEFT/RTGS within 10 to 12 working days after the order has been delivered to the customer, along with complete invoice reconciliation reports.',
+        q: 'Can I set my own prices on EBS Krishi Dukaan?',
+        a: 'Yes, you have full control to list products at your own pricing, pack sizes, and margins.',
       ),
       (
-        q: 'What documents are required to begin selling as a vendor?',
-        a: 'To start selling, you need: (1) A valid Business PAN Card, (2) GST Registration Certificate (if applicable for your product categories), (3) Active Bank Account details / Cancelled Cheque for payout processing, and (4) Product manufacturing or dealer license.',
+        q: 'Which product categories can I sell on EBS Krishi Dukaan?',
+        a: 'You can sell Pesticides, Insecticides, Fungicides, Herbicides, Fertilizers, Bio-Stimulants, Seeds, Micronutrients, and Agricultural Equipment (with valid regulatory licenses where required).',
       ),
       (
-        q: 'Can I sell across all Indian states or only locally?',
-        a: 'You can sell across all 28 states and Union Territories in India. Our courier network covers over 20,000 pin codes nationwide.',
+        q: 'Who manages shipping and customer order fulfillment on EBS Krishi Dukaan?',
+        a: 'EBS Krishi Dukaan offers optional doorstep pickup from your manufacturing plant, warehouse, or store, or you can choose to dispatch orders via your own courier partner.',
+      ),
+      (
+        q: 'When and how do I receive payments for my sales on EBS Krishi Dukaan?',
+        a: 'Payments are directly transferred into your verified bank account via NEFT/RTGS within 10 to 12 working days after the order has been delivered, with complete invoice reconciliation.',
+      ),
+      (
+        q: 'What documents are required to begin selling on EBS Krishi Dukaan?',
+        a: 'To start selling, you need: (1) A valid Business PAN Card, (2) GST Registration Certificate, (3) Active Bank Account details / Cancelled Cheque, and (4) Valid Pesticide, Fertilizer, or Seed manufacturing/dealer license.',
+      ),
+      (
+        q: 'Can I sell across all Indian states on EBS Krishi Dukaan?',
+        a: 'Yes, you can sell across 25+ states and 15,000+ pin codes nationwide through EBS Krishi Dukaan.',
       ),
     ];
 

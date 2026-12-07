@@ -29,6 +29,28 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   final _pincodeController = TextEditingController();
   final _companyNameController = TextEditingController();
   final _webAddressController = TextEditingController();
+  final _productCategoriesController = TextEditingController();
+  final _approxSkuCountController = TextEditingController();
+  final _gstNumberController = TextEditingController();
+
+  String? _selectedSellerType;
+  String? _selectedLicenseType;
+
+  static const List<String> _sellerTypes = [
+    'Manufacturer',
+    'Distributor / Wholesaler',
+    'Retailer / Agri-Dealer',
+    'FPO / Cooperative',
+    'Importer / Brand Owner',
+  ];
+
+  static const List<String> _licenseTypes = [
+    'Pesticide License',
+    'Fertilizer License',
+    'Seed License',
+    'Multiple Agri Licenses (Pesticide + Fertilizer + Seed)',
+    'Not Applicable (Agri Equipment / Hardware)',
+  ];
 
   List<String> _states = IndiaLocationHelper.states;
   List<String> _cities = const [];
@@ -94,6 +116,9 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     _pincodeController.dispose();
     _companyNameController.dispose();
     _webAddressController.dispose();
+    _productCategoriesController.dispose();
+    _approxSkuCountController.dispose();
+    _gstNumberController.dispose();
     super.dispose();
   }
 
@@ -122,6 +147,11 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'pincode': _pincodeController.text.trim(),
               'companyName': _companyNameController.text.trim(),
               'webAddress': _webAddressController.text.trim(),
+              'sellerType': _selectedSellerType ?? '',
+              'productCategories': _productCategoriesController.text.trim(),
+              'approxSkuCount': _approxSkuCountController.text.trim(),
+              'gstNumber': _gstNumberController.text.trim().toUpperCase(),
+              'licenseType': _selectedLicenseType ?? '',
               'attribution': AttributionService.instance.getAttributionPayload(
                 eventId: AttributionService.instance.generateEventId('lead'),
               ),
@@ -333,7 +363,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                 ),
                 const SizedBox(height: 8),
                 TrText(
-                  'If you are interested to be a part of Agribegri Tradelink Private Limited then fill up following detail.',
+                  'If you are interested in partnering with EBS Krishi Dukaan, please fill in the business details below.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
                     color: const Color(0xFF801417),
@@ -342,7 +372,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                 ),
                 const SizedBox(height: 8),
                 TrText(
-                  'Our top management and commerce department will contact you.',
+                  'Our onboarding team will call you within 24 hours.',
                   style: GoogleFonts.mukta(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -359,7 +389,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                 ),
                 const SizedBox(height: 2),
                 TrText(
-                  'Team Agribegri.',
+                  'Team EBS Krishi Dukaan.',
                   style: GoogleFonts.mukta(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
@@ -640,6 +670,167 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               ],
             ),
           ],
+          const SizedBox(height: 18),
+
+          // Seller Type & License Type
+          if (isMobile) ...[
+            _buildFieldLabel('Seller Type', isRequired: true),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedSellerType,
+              isExpanded: true,
+              decoration: _inputDecoration('Select Seller Type', Icons.storefront_outlined),
+              items: _sellerTypes
+                  .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
+                  .toList(),
+              onChanged: (v) => setState(() => _selectedSellerType = v),
+              validator: (v) => (v == null || v.isEmpty) ? 'Please select seller type' : null,
+            ),
+            const SizedBox(height: 18),
+            _buildFieldLabel('License Type', isRequired: true),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedLicenseType,
+              isExpanded: true,
+              decoration: _inputDecoration('Select License Type', Icons.verified_outlined),
+              items: _licenseTypes
+                  .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
+                  .toList(),
+              onChanged: (v) => setState(() => _selectedLicenseType = v),
+              validator: (v) => (v == null || v.isEmpty) ? 'Please select license type' : null,
+            ),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel('Seller Type', isRequired: true),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedSellerType,
+                        isExpanded: true,
+                        decoration: _inputDecoration('Select Seller Type', Icons.storefront_outlined),
+                        items: _sellerTypes
+                            .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
+                            .toList(),
+                        onChanged: (v) => setState(() => _selectedSellerType = v),
+                        validator: (v) => (v == null || v.isEmpty) ? 'Please select seller type' : null,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel('License Type', isRequired: true),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedLicenseType,
+                        isExpanded: true,
+                        decoration: _inputDecoration('Select License Type', Icons.verified_outlined),
+                        items: _licenseTypes
+                            .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
+                            .toList(),
+                        onChanged: (v) => setState(() => _selectedLicenseType = v),
+                        validator: (v) => (v == null || v.isEmpty) ? 'Please select license type' : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 18),
+
+          // Product Categories, Approx SKU Count, GST Number
+          _buildFieldLabel('Product Categories', isRequired: true),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _productCategoriesController,
+            decoration: _inputDecoration(
+              'e.g. Pesticides, Fertilizers, Seeds, Bio-Stimulants',
+              Icons.category_outlined,
+            ),
+            validator: (val) {
+              if (val == null || val.trim().isEmpty) return 'Please enter your product categories';
+              return null;
+            },
+          ),
+          const SizedBox(height: 18),
+
+          if (isMobile) ...[
+            _buildFieldLabel('Approx. SKU Count', isRequired: true),
+            const SizedBox(height: 6),
+            TextFormField(
+              controller: _approxSkuCountController,
+              keyboardType: TextInputType.number,
+              decoration: _inputDecoration('e.g. 25', Icons.inventory_2_outlined),
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) return 'Please enter approximate SKU count';
+                return null;
+              },
+            ),
+            const SizedBox(height: 18),
+            _buildFieldLabel('GST Number', isRequired: true),
+            const SizedBox(height: 6),
+            TextFormField(
+              controller: _gstNumberController,
+              textCapitalization: TextCapitalization.characters,
+              decoration: _inputDecoration('Enter 15-digit GSTIN', Icons.receipt_long_outlined),
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) return 'Please enter your GST number';
+                return null;
+              },
+            ),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel('Approx. SKU Count', isRequired: true),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _approxSkuCountController,
+                        keyboardType: TextInputType.number,
+                        decoration: _inputDecoration('e.g. 25', Icons.inventory_2_outlined),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) return 'Please enter approximate SKU count';
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildFieldLabel('GST Number', isRequired: true),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _gstNumberController,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: _inputDecoration('Enter 15-digit GSTIN', Icons.receipt_long_outlined),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) return 'Please enter your GST number';
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 28),
 
           // Submit Button
@@ -703,7 +894,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
           ),
           const SizedBox(height: 12),
           TrText(
-            'Thank you for your interest in partnering with us.\nOur top management and commerce department will review your details and contact you shortly.',
+            'Thank you for your interest in partnering with EBS Krishi Dukaan.\nOur onboarding team will review your details and call you within 24 hours.',
             textAlign: TextAlign.center,
             style: GoogleFonts.mukta(
               fontSize: 13.5,
