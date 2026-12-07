@@ -133,7 +133,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
           ),
           _PolicySection(
             '11. Contact Us',
-            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: support@ebskrishidukaan.com\nPhone: +91 9098544263',
+            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: sales@essentialbiocropscience.com\nPhone: +91 9098544263',
           ),
         ];
 
@@ -201,7 +201,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
           ),
           _PolicySection(
             '15. Contact Information',
-            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: support@ebskrishidukaan.com\nPhone: +91 9098544263',
+            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: sales@essentialbiocropscience.com\nPhone: +91 9098544263',
           ),
         ];
 
@@ -253,7 +253,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
           ),
           _PolicySection(
             '11. Contact Us',
-            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: support@ebskrishidukaan.com\nPhone: +91 9098544263',
+            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: sales@essentialbiocropscience.com\nPhone: +91 9098544263',
           ),
         ];
 
@@ -305,7 +305,7 @@ class _PolicyPageViewState extends State<PolicyPageView> {
           ),
           _PolicySection(
             '11. Contact Us',
-            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: support@ebskrishidukaan.com\nPhone: +91 9098544263',
+            'EBS Krishi Dukaan\nParent Company: Essential Bio Crop Science\nWebsite: www.ebskrishidukaan.com\nEmail: sales@essentialbiocropscience.com\nPhone: +91 9098544263',
           ),
         ];
     }

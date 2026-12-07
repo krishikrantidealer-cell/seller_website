@@ -1017,10 +1017,10 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                       ),
                     ),
                     OutlinedButton.icon(
-                      onPressed: () => _sendEmail('sales@ebsbiocrop.com'),
+                      onPressed: () => _sendEmail('sales@essentialbiocropscience.com'),
                       icon: const Icon(Icons.email_outlined, size: 18),
                       label: TrText(
-                        'sales@ebsbiocrop.com',
+                        'sales@essentialbiocropscience.com',
                         style: GoogleFonts.mukta(fontWeight: FontWeight.w600, color: const Color(0xFF801417)),
                       ),
                       style: OutlinedButton.styleFrom(

@@ -34,7 +34,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   final _gstNumberController = TextEditingController();
 
   String? _selectedSellerType;
-  String? _selectedLicenseType;
 
   static const List<String> _sellerTypes = [
     'Manufacturer',
@@ -42,14 +41,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     'Retailer / Agri-Dealer',
     'FPO / Cooperative',
     'Importer / Brand Owner',
-  ];
-
-  static const List<String> _licenseTypes = [
-    'Pesticide License',
-    'Fertilizer License',
-    'Seed License',
-    'Multiple Agri Licenses (Pesticide + Fertilizer + Seed)',
-    'Not Applicable (Agri Equipment / Hardware)',
   ];
 
   List<String> _states = IndiaLocationHelper.states;
@@ -151,7 +142,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'productCategories': _productCategoriesController.text.trim(),
               'approxSkuCount': _approxSkuCountController.text.trim(),
               'gstNumber': _gstNumberController.text.trim().toUpperCase(),
-              'licenseType': _selectedLicenseType ?? '',
               'attribution': AttributionService.instance.getAttributionPayload(
                 eventId: AttributionService.instance.generateEventId('lead'),
               ),
@@ -672,79 +662,19 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
           ],
           const SizedBox(height: 18),
 
-          // Seller Type & License Type
-          if (isMobile) ...[
-            _buildFieldLabel('Seller Type', isRequired: true),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedSellerType,
-              isExpanded: true,
-              decoration: _inputDecoration('Select Seller Type', Icons.storefront_outlined),
-              items: _sellerTypes
-                  .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
-                  .toList(),
-              onChanged: (v) => setState(() => _selectedSellerType = v),
-              validator: (v) => (v == null || v.isEmpty) ? 'Please select seller type' : null,
-            ),
-            const SizedBox(height: 18),
-            _buildFieldLabel('License Type', isRequired: true),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedLicenseType,
-              isExpanded: true,
-              decoration: _inputDecoration('Select License Type', Icons.verified_outlined),
-              items: _licenseTypes
-                  .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
-                  .toList(),
-              onChanged: (v) => setState(() => _selectedLicenseType = v),
-              validator: (v) => (v == null || v.isEmpty) ? 'Please select license type' : null,
-            ),
-          ] else ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildFieldLabel('Seller Type', isRequired: true),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
-                        initialValue: _selectedSellerType,
-                        isExpanded: true,
-                        decoration: _inputDecoration('Select Seller Type', Icons.storefront_outlined),
-                        items: _sellerTypes
-                            .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _selectedSellerType = v),
-                        validator: (v) => (v == null || v.isEmpty) ? 'Please select seller type' : null,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildFieldLabel('License Type', isRequired: true),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
-                        initialValue: _selectedLicenseType,
-                        isExpanded: true,
-                        decoration: _inputDecoration('Select License Type', Icons.verified_outlined),
-                        items: _licenseTypes
-                            .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _selectedLicenseType = v),
-                        validator: (v) => (v == null || v.isEmpty) ? 'Please select license type' : null,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
+          // Seller Type
+          _buildFieldLabel('Seller Type', isRequired: true),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            initialValue: _selectedSellerType,
+            isExpanded: true,
+            decoration: _inputDecoration('Select Seller Type', Icons.storefront_outlined),
+            items: _sellerTypes
+                .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
+                .toList(),
+            onChanged: (v) => setState(() => _selectedSellerType = v),
+            validator: (v) => (v == null || v.isEmpty) ? 'Please select seller type' : null,
+          ),
           const SizedBox(height: 18),
 
           // Product Categories, Approx SKU Count, GST Number
