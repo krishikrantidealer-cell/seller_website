@@ -33,16 +33,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   final _approxSkuCountController = TextEditingController();
   final _gstNumberController = TextEditingController();
 
-  String? _selectedSellerType;
-
-  static const List<String> _sellerTypes = [
-    'Manufacturer',
-    'Distributor / Wholesaler',
-    'Retailer / Agri-Dealer',
-    'FPO / Cooperative',
-    'Importer / Brand Owner',
-  ];
-
   List<String> _states = IndiaLocationHelper.states;
   List<String> _cities = const [];
   String? _selectedState;
@@ -138,7 +128,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'pincode': _pincodeController.text.trim(),
               'companyName': _companyNameController.text.trim(),
               'webAddress': _webAddressController.text.trim(),
-              'sellerType': _selectedSellerType ?? '',
               'productCategories': _productCategoriesController.text.trim(),
               'approxSkuCount': _approxSkuCountController.text.trim(),
               'gstNumber': _gstNumberController.text.trim().toUpperCase(),
@@ -660,21 +649,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               ],
             ),
           ],
-          const SizedBox(height: 18),
-
-          // Seller Type
-          _buildFieldLabel('Seller Type', isRequired: true),
-          const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
-            initialValue: _selectedSellerType,
-            isExpanded: true,
-            decoration: _inputDecoration('Select Seller Type', Icons.storefront_outlined),
-            items: _sellerTypes
-                .map((t) => DropdownMenuItem(value: t, child: TrText(t)))
-                .toList(),
-            onChanged: (v) => setState(() => _selectedSellerType = v),
-            validator: (v) => (v == null || v.isEmpty) ? 'Please select seller type' : null,
-          ),
           const SizedBox(height: 18),
 
           // Product Categories, Approx SKU Count, GST Number
