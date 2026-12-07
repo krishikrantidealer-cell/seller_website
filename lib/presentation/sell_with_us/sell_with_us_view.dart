@@ -98,6 +98,9 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   // Hero Banner
                   _buildHeroBanner(context, isMobile),
 
+                  // Approved Stat Strip under Hero
+                  _buildStatStripUnderHero(isMobile),
+
                   // Key Benefits (Why Sell with Us)
                   _buildWhySellSection(isMobile),
 
@@ -197,7 +200,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF0F3E17), Color(0xFF1E5B29), Color(0xFF2E7D32)],
+          colors: [Color(0xFF801417), Color(0xFFA61E22), Color(0xFFC81E1E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -223,7 +226,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.verified_rounded, color: Color(0xFF86EFAC), size: 16),
+                    const Icon(Icons.verified_rounded, color: Color(0xFFFDE68A), size: 16),
                     const SizedBox(width: 8),
                     TrText(
                       'EBS DIRECT SELLER & PARTNER NETWORK',
@@ -326,33 +329,46 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                   _buildMetricBadge(Icons.account_balance_wallet_outlined, 'Direct Bank Payouts', '10-12 Working Days'),
                 ],
               ),
-              const SizedBox(height: 24),
-
-              // Approved Stat Strip
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobile ? 14 : 24,
-                  vertical: isMobile ? 14 : 18,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                ),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceEvenly,
-                  spacing: isMobile ? 18 : 32,
-                  runSpacing: 14,
-                  children: [
-                    _buildStatStripItem('2,00,000+', 'Orders Delivered'),
-                    _buildStatStripItem('50,000+', 'Active Farmers'),
-                    _buildStatStripItem('15,000+', 'Pincodes Covered'),
-                    _buildStatStripItem('10,000+', 'Verified Retailers • 25+ States'),
-                  ],
-                ),
-              ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatStripUnderHero(bool isMobile) {
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 16 : 22,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1400),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 14 : 28,
+              vertical: isMobile ? 14 : 18,
+            ),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF8F6),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFF3D8D6)),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              spacing: isMobile ? 18 : 32,
+              runSpacing: 14,
+              children: [
+                _buildStatStripItem('2,00,000+', 'Orders Delivered'),
+                _buildStatStripItem('50,000+', 'Active Farmers'),
+                _buildStatStripItem('15,000+', 'Pincodes Covered'),
+                _buildStatStripItem('10,000+', 'Verified Retailers • 25+ States'),
+              ],
+            ),
           ),
         ),
       ),
@@ -366,7 +382,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         TrText(
           value,
           style: GoogleFonts.mukta(
-            color: const Color(0xFF86EFAC),
+            color: const Color(0xFFA61E22),
             fontSize: 22,
             fontWeight: FontWeight.w800,
             height: 1.1,
@@ -376,7 +392,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         TrText(
           label,
           style: GoogleFonts.mukta(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -396,7 +412,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: const Color(0xFF86EFAC), size: 20),
+          Icon(icon, color: const Color(0xFFFDE68A), size: 20),
           const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +453,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         icon: Icons.verified_user_outlined,
         title: 'Prepaid + Partial COD Only',
         desc: 'Prepaid + Partial COD Only: no junk orders, lower RTO, and higher confirmed delivery success.',
-        color: const Color(0xFF059669),
+        color: const Color(0xFFC81E1E),
       ),
       (
         icon: Icons.sell_outlined,
@@ -461,7 +477,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
         icon: Icons.account_balance_outlined,
         title: 'Secure & Timely Payments',
         desc: 'Payments are directly deposited into your verified bank account within 10-12 business days after delivery.',
-        color: const Color(0xFF0D9488),
+        color: const Color(0xFFB91C1C),
       ),
       (
         icon: Icons.payments_outlined,
@@ -723,7 +739,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
   Widget _buildGuaranteeBanner(bool isMobile) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFF0F3E17),
+      color: const Color(0xFF801417),
       padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 36, vertical: 36),
       child: Center(
         child: ConstrainedBox(
@@ -735,7 +751,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
                 style: GoogleFonts.mukta(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF86EFAC),
+                  color: const Color(0xFFFDE68A),
                   letterSpacing: 1.2,
                 ),
               ),
@@ -780,7 +796,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_rounded, color: Color(0xFF86EFAC), size: 16),
+          const Icon(Icons.check_circle_rounded, color: Color(0xFFFDE68A), size: 16),
           const SizedBox(width: 8),
           TrText(
             label,
