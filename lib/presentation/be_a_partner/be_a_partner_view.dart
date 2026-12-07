@@ -28,7 +28,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
   final _emailController = TextEditingController();
   final _pincodeController = TextEditingController();
   final _companyNameController = TextEditingController();
-  final _webAddressController = TextEditingController();
   final _productCategoriesController = TextEditingController();
   final _approxSkuCountController = TextEditingController();
   final _gstNumberController = TextEditingController();
@@ -96,7 +95,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     _pincodeController.removeListener(_onPincodeChanged);
     _pincodeController.dispose();
     _companyNameController.dispose();
-    _webAddressController.dispose();
     _productCategoriesController.dispose();
     _approxSkuCountController.dispose();
     _gstNumberController.dispose();
@@ -127,7 +125,6 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'city': _selectedCity ?? '',
               'pincode': _pincodeController.text.trim(),
               'companyName': _companyNameController.text.trim(),
-              'webAddress': _webAddressController.text.trim(),
               'productCategories': _productCategoriesController.text.trim(),
               'approxSkuCount': _approxSkuCountController.text.trim(),
               'gstNumber': _gstNumberController.text.trim().toUpperCase(),
@@ -409,14 +406,14 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               },
             ),
             const SizedBox(height: 18),
-            _buildFieldLabel('Email', isRequired: true),
+            _buildFieldLabel('Email', isRequired: false),
             const SizedBox(height: 6),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: _inputDecoration('Enter your Email Address', Icons.email_outlined),
+              decoration: _inputDecoration('Enter your Email Address (Optional)', Icons.email_outlined),
               validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Please enter your email address';
+                if (val == null || val.trim().isEmpty) return null;
                 if (!val.contains('@') || !val.contains('.')) return 'Please enter a valid email address';
                 return null;
               },
@@ -450,14 +447,14 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('Email', isRequired: true),
+                      _buildFieldLabel('Email', isRequired: false),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: _inputDecoration('Enter your Email Address', Icons.email_outlined),
+                        decoration: _inputDecoration('Enter your Email Address (Optional)', Icons.email_outlined),
                         validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Please enter your email address';
+                          if (val == null || val.trim().isEmpty) return null;
                           if (!val.contains('@') || !val.contains('.')) return 'Please enter a valid email address';
                           return null;
                         },
@@ -590,69 +587,21 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
           ],
           const SizedBox(height: 18),
 
-          // Company Name & Web Address
-          if (isMobile) ...[
-            _buildFieldLabel('Company Name', isRequired: true),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _companyNameController,
-              decoration: _inputDecoration('Enter your Company Name', Icons.business_rounded),
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Please enter your company name';
-                return null;
-              },
-            ),
-            const SizedBox(height: 18),
-            _buildFieldLabel('Web Address', isRequired: false),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _webAddressController,
-              keyboardType: TextInputType.url,
-              decoration: _inputDecoration('Enter your Web Address', Icons.language_rounded),
-            ),
-          ] else ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildFieldLabel('Company Name', isRequired: true),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _companyNameController,
-                        decoration: _inputDecoration('Enter your Company Name', Icons.business_rounded),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Please enter your company name';
-                          return null;
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildFieldLabel('Web Address', isRequired: false),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _webAddressController,
-                        keyboardType: TextInputType.url,
-                        decoration: _inputDecoration('Enter your Web Address', Icons.language_rounded),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
+          // Company Name
+          _buildFieldLabel('Company Name', isRequired: true),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _companyNameController,
+            decoration: _inputDecoration('Enter your Company Name', Icons.business_rounded),
+            validator: (val) {
+              if (val == null || val.trim().isEmpty) return 'Please enter your company name';
+              return null;
+            },
+          ),
           const SizedBox(height: 18),
 
           // Product Categories, Approx SKU Count, GST Number
-          _buildFieldLabel('Product Categories', isRequired: true),
+          _buildFieldLabel('Product Categories', isRequired: false),
           const SizedBox(height: 6),
           TextFormField(
             controller: _productCategoriesController,
@@ -660,36 +609,24 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
               'e.g. Pesticides, Fertilizers, Seeds, Bio-Stimulants',
               Icons.category_outlined,
             ),
-            validator: (val) {
-              if (val == null || val.trim().isEmpty) return 'Please enter your product categories';
-              return null;
-            },
           ),
           const SizedBox(height: 18),
 
           if (isMobile) ...[
-            _buildFieldLabel('Approx. SKU Count', isRequired: true),
+            _buildFieldLabel('Approx. SKU Count', isRequired: false),
             const SizedBox(height: 6),
             TextFormField(
               controller: _approxSkuCountController,
               keyboardType: TextInputType.number,
               decoration: _inputDecoration('e.g. 25', Icons.inventory_2_outlined),
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Please enter approximate SKU count';
-                return null;
-              },
             ),
             const SizedBox(height: 18),
-            _buildFieldLabel('GST Number', isRequired: true),
+            _buildFieldLabel('GST Number', isRequired: false),
             const SizedBox(height: 6),
             TextFormField(
               controller: _gstNumberController,
               textCapitalization: TextCapitalization.characters,
-              decoration: _inputDecoration('Enter 15-digit GSTIN', Icons.receipt_long_outlined),
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'Please enter your GST number';
-                return null;
-              },
+              decoration: _inputDecoration('Enter 15-digit GSTIN (Optional)', Icons.receipt_long_outlined),
             ),
           ] else ...[
             Row(
@@ -699,16 +636,12 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('Approx. SKU Count', isRequired: true),
+                      _buildFieldLabel('Approx. SKU Count', isRequired: false),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _approxSkuCountController,
                         keyboardType: TextInputType.number,
                         decoration: _inputDecoration('e.g. 25', Icons.inventory_2_outlined),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Please enter approximate SKU count';
-                          return null;
-                        },
                       ),
                     ],
                   ),
@@ -718,16 +651,12 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFieldLabel('GST Number', isRequired: true),
+                      _buildFieldLabel('GST Number', isRequired: false),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _gstNumberController,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: _inputDecoration('Enter 15-digit GSTIN', Icons.receipt_long_outlined),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) return 'Please enter your GST number';
-                          return null;
-                        },
+                        decoration: _inputDecoration('Enter 15-digit GSTIN (Optional)', Icons.receipt_long_outlined),
                       ),
                     ],
                   ),
