@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -48,7 +49,7 @@ class _AppProductImageState extends State<AppProductImage> {
   void didUpdateWidget(covariant AppProductImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.imageUrl != widget.imageUrl ||
-        oldWidget.fallbackUrls != widget.fallbackUrls) {
+        !listEquals(oldWidget.fallbackUrls, widget.fallbackUrls)) {
       _recomputeCandidates();
     }
   }

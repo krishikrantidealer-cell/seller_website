@@ -129,10 +129,12 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       final uri = cacheBust
           ? Uri.parse('$base?_t=${DateTime.now().millisecondsSinceEpoch}')
           : Uri.parse(base);
-      final resp = await http.get(
-        uri,
-        headers: cacheBust ? const {'Cache-Control': 'no-cache'} : null,
-      );
+      final resp = await http
+          .get(
+            uri,
+            headers: cacheBust ? const {'Cache-Control': 'no-cache'} : null,
+          )
+          .timeout(const Duration(seconds: 10));
       if (resp.statusCode != 200) return;
       final decoded = jsonDecode(resp.body);
       final data = decoded is Map<String, dynamic> ? decoded['data'] : null;

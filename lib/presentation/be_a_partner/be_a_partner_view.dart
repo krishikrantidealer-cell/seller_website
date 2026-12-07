@@ -476,6 +476,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             _buildFieldLabel('State', isRequired: true),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
+              key: ValueKey('partner_state_mob_$_selectedState'),
               initialValue: _selectedState,
               isExpanded: true,
               decoration: _inputDecoration('Select State', Icons.map_outlined),
@@ -489,6 +490,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
             _buildFieldLabel('City', isRequired: true),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
+              key: ValueKey('partner_city_mob_${_selectedState}_$_selectedCity'),
               initialValue: _selectedCity,
               isExpanded: true,
               decoration: _inputDecoration(
@@ -512,6 +514,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                       _buildFieldLabel('State', isRequired: true),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
+                        key: ValueKey('partner_state_desk_$_selectedState'),
                         initialValue: _selectedState,
                         isExpanded: true,
                         decoration: _inputDecoration('Select State', Icons.map_outlined),
@@ -532,6 +535,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
                       _buildFieldLabel('City', isRequired: true),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
+                        key: ValueKey('partner_city_desk_${_selectedState}_$_selectedCity'),
                         initialValue: _selectedCity,
                         isExpanded: true,
                         decoration: _inputDecoration(

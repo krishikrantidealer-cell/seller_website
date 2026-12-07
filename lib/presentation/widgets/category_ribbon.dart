@@ -557,8 +557,9 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                               child: MouseRegion(
                                 hitTestBehavior: HitTestBehavior.opaque,
                                 onEnter: (_) {
-                                  if (!isMobile)
+                                  if (!isMobile) {
                                     _showMegaMenu(context, categories);
+                                  }
                                 },
                                 onExit: (_) {
                                   if (!isMobile) _scheduleHide();
@@ -733,8 +734,9 @@ class _CategoryRibbonState extends State<CategoryRibbon> {
                               child: MouseRegion(
                                 hitTestBehavior: HitTestBehavior.opaque,
                                 onEnter: (_) {
-                                  if (!isMobile)
+                                  if (!isMobile) {
                                     _showOffersDropdown(context, categories);
+                                  }
                                 },
                                 onExit: (_) {
                                   if (!isMobile) _scheduleHide();
