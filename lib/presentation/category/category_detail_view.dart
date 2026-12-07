@@ -558,11 +558,35 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
 
   int _countForCategory(CategoryItem cat) {
-    return _allProducts
+    final baseList = _allProducts
         .where((p) =>
             cat.matchesProduct(p) ||
             p.category.toLowerCase().contains(cat.id.toLowerCase()))
-        .length;
+        .toList();
+    final ids = <String>{};
+    final catOrdered = MerchandisingController.instance.applyMerchandising(
+      'category:${cat.backendId}',
+      baseList,
+      fallbackKey: null,
+      allCatalog: _allProducts,
+    );
+    for (final p in catOrdered) {
+      ids.add(p.id);
+    }
+    for (final g in cat.groups) {
+      if (g.id != null && g.id!.isNotEmpty) {
+        final subOrdered = MerchandisingController.instance.applyMerchandising(
+          'subcategory:${g.id}',
+          const [],
+          fallbackKey: null,
+          allCatalog: _allProducts,
+        );
+        for (final p in subOrdered) {
+          ids.add(p.id);
+        }
+      }
+    }
+    return ids.length;
   }
 
   int _countForSubcategory(CategoryItem activeCat, String sub, {String? groupId}) {
