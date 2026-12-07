@@ -557,6 +557,34 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
 
 
+  int _countForCategory(CategoryItem cat) {
+    return _allProducts
+        .where((p) =>
+            cat.matchesProduct(p) ||
+            p.category.toLowerCase().contains(cat.id.toLowerCase()))
+        .length;
+  }
+
+  int _countForSubcategory(CategoryItem activeCat, String sub, {String? groupId}) {
+    final baseList = _allProducts
+        .where((p) =>
+            (activeCat.matchesProduct(p) ||
+                p.category.toLowerCase().contains(activeCat.id.toLowerCase())) &&
+            activeCat.matchesSubcategory(p, sub))
+        .toList();
+    if (groupId != null && groupId.isNotEmpty) {
+      return MerchandisingController.instance
+          .applyMerchandising(
+            'subcategory:$groupId',
+            baseList,
+            fallbackKey: null,
+            allCatalog: _allProducts,
+          )
+          .length;
+    }
+    return baseList.length;
+  }
+
   Widget _buildCategoryPills(bool isMobile) {
     final categories = CategoryController.instance.categories;
     final activeCat = CategoryController.instance.findCategory(_selectedCategory);
@@ -566,6 +594,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
       final List<Widget> children = [
         _buildPill(
           label: isMobile ? 'All' : 'All in ${activeCat.name}',
+          count: _countForCategory(activeCat),
           iconEmoji: activeCat.icon,
           iconUrl: activeCat.iconUrl,
           categoryImageUrl: activeCat.categoryImageUrl,
@@ -583,6 +612,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           children.add(
             _buildPill(
               label: group.name,
+              count: _countForSubcategory(activeCat, group.name, groupId: group.id),
               iconEmoji: group.icon,
               iconUrl: group.iconUrl,
               categoryImageUrl: group.categoryImageUrl,
@@ -600,6 +630,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           children.add(
             _buildPill(
               label: sub,
+              count: _countForSubcategory(activeCat, sub),
               isSelected: isSubSelected,
               isMobile: isMobile,
               onTap: () {
@@ -645,6 +676,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
     final defaultChildren = [
       _buildPill(
         label: 'All Products',
+        count: _allProducts.length,
         isSelected: _selectedCategory == 'all',
         isMobile: isMobile,
         onTap: () {
@@ -657,6 +689,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
       ...categories.map((cat) {
         return _buildPill(
           label: cat.name,
+          count: _countForCategory(cat),
           iconEmoji: cat.icon,
           iconUrl: cat.iconUrl,
           categoryImageUrl: cat.categoryImageUrl,
@@ -682,6 +715,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   Widget _buildPill({
     required String label,
+    int? count,
     String? iconEmoji,
     String? iconUrl,
     String? categoryImageUrl,
@@ -744,6 +778,26 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
                 color: isSelected ? Colors.white : AppColors.textPrimary,
               ),
             ),
+            if (count != null) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? Colors.white.withValues(alpha: 0.22)
+                      : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '$count',
+                  style: GoogleFonts.mukta(
+                    fontSize: isMobile ? 10 : 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -751,8 +805,10 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
   }
 
   Widget _buildSubcategoriesRow(List<String> subcategories, {bool isMobile = false}) {
+    final activeCat = CategoryController.instance.findCategory(_selectedCategory);
     final chips = subcategories.map((sub) {
       final isSelected = _selectedSubcategory == sub;
+      final subCount = activeCat != null ? _countForSubcategory(activeCat, sub) : null;
       return InkWell(
         onTap: () {
           setState(() => _selectedSubcategory = isSelected ? null : sub);
@@ -768,7 +824,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            sub,
+            subCount != null ? '$sub ($subCount)' : sub,
             style: GoogleFonts.mukta(
               fontSize: isMobile ? 10.5 : 11,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
