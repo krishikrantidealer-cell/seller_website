@@ -109,7 +109,7 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
     });
 
     try {
-      final uri = Uri.parse('${ApiEndpoints.baseUrl}/partner-leads');
+      final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/partner-leads');
       final response = await http
           .post(
             uri,

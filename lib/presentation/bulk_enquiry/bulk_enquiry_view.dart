@@ -53,7 +53,7 @@ class _BulkEnquiryViewState extends State<BulkEnquiryView> {
     setState(() => _isSubmitting = true);
 
     try {
-      final uri = Uri.parse('${ApiEndpoints.baseUrl}/bulk-enquiries');
+      final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/bulk-enquiries');
       final response = await http
           .post(
             uri,
