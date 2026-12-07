@@ -79,7 +79,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             TrText(message, style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600)),
           ],
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: AppColors.primaryCrimson,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -97,7 +97,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           'Added all items from #${order.id} to your cart',
           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: AppColors.primaryCrimson,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -112,7 +112,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           'Added ${item.product.title} to your cart',
           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: AppColors.primaryCrimson,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -163,7 +163,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           err ?? 'Order #${order.id} has been cancelled.',
           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: err == null ? AppColors.primaryGreen : const Color(0xFFDC2626),
+        backgroundColor: err == null ? AppColors.primaryCrimson : const Color(0xFFDC2626),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -178,7 +178,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: const Color(0xFFF6F8F7),
+          backgroundColor: AppColors.background,
           endDrawer: const QuickCartDrawer(),
           body: LayoutBuilder(
             builder: (context, constraints) {
@@ -222,14 +222,14 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   if (_isRefreshing || _isCancelling)
                     const LinearProgressIndicator(
                       minHeight: 2.5,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                       backgroundColor: Color(0xFFE2E8F0),
                     ),
 
                   // Main Scrollable Body
                   Expanded(
                     child: RefreshIndicator(
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                       onRefresh: _refreshOrder,
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -359,7 +359,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       ? const SizedBox(
                           width: 17,
                           height: 17,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryCrimson),
                         )
                       : const Icon(Icons.refresh_rounded, size: 21, color: AppColors.primaryDarkGreen),
                 ),
@@ -438,7 +438,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryCrimson),
                   )
                 : const Icon(Icons.refresh_rounded, size: 19, color: AppColors.primaryDarkGreen),
             padding: const EdgeInsets.all(6),
@@ -532,7 +532,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                     icon: const Icon(Icons.repeat_rounded, size: 15),
                     label: TrText('Buy Again', style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryGreen,
+                      backgroundColor: AppColors.primaryCrimson,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 9),
@@ -655,7 +655,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       icon: const Icon(Icons.repeat_rounded, size: 14),
                       label: TrText('Buy Again', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryGreen,
+                        backgroundColor: AppColors.primaryCrimson,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
@@ -726,7 +726,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   color: const Color(0xFFF0FDF4),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.local_shipping_outlined, color: AppColors.primaryGreen, size: 20),
+                child: const Icon(Icons.local_shipping_outlined, color: AppColors.primaryCrimson, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -830,7 +830,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 height: 3,
                 margin: const EdgeInsets.only(bottom: 18),
                 decoration: BoxDecoration(
-                  color: completed ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                  color: completed ? AppColors.primaryCrimson : const Color(0xFFCBD5E1),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -847,16 +847,16 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 width: isMobile ? 28 : 34,
                 height: isMobile ? 28 : 34,
                 decoration: BoxDecoration(
-                  color: isDone ? AppColors.primaryGreen : Colors.white,
+                  color: isDone ? AppColors.primaryCrimson : Colors.white,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isDone ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                    color: isDone ? AppColors.primaryCrimson : const Color(0xFFCBD5E1),
                     width: isCurrent ? 2.5 : 1.5,
                   ),
                   boxShadow: isCurrent
                       ? [
                           BoxShadow(
-                            color: AppColors.primaryGreen.withValues(alpha: 0.25),
+                            color: AppColors.primaryCrimson.withValues(alpha: 0.25),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
@@ -1062,12 +1062,12 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   height: isLatest ? 12 : 9,
                   margin: const EdgeInsets.only(top: 4),
                   decoration: BoxDecoration(
-                    color: isLatest ? AppColors.primaryGreen : const Color(0xFF94A3B8),
+                    color: isLatest ? AppColors.primaryCrimson : const Color(0xFF94A3B8),
                     shape: BoxShape.circle,
                     boxShadow: isLatest
                         ? [
                             BoxShadow(
-                              color: AppColors.primaryGreen.withValues(alpha: 0.35),
+                              color: AppColors.primaryCrimson.withValues(alpha: 0.35),
                               blurRadius: 6,
                               spreadRadius: 2,
                             ),
@@ -1273,7 +1273,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                                 icon: const Icon(Icons.add_shopping_cart_rounded, size: 13),
                                 label: TrText('Buy Again', style: GoogleFonts.mukta(fontSize: 11.5, fontWeight: FontWeight.w700)),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppColors.primaryGreen,
+                                  foregroundColor: AppColors.primaryCrimson,
                                   side: const BorderSide(color: Color(0xFFBBF7D0)),
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   minimumSize: Size.zero,
@@ -1309,7 +1309,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on_outlined, size: 18, color: AppColors.primaryGreen),
+              const Icon(Icons.location_on_outlined, size: 18, color: AppColors.primaryCrimson),
               const SizedBox(width: 7),
               TrText(
                 'Delivery Address',
@@ -1350,7 +1350,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.payments_outlined, size: 18, color: AppColors.primaryGreen),
+                  const Icon(Icons.payments_outlined, size: 18, color: AppColors.primaryCrimson),
                   const SizedBox(width: 7),
                   TrText(
                     'Payment Summary',
@@ -1365,13 +1365,13 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           _priceRow('Item Subtotal', '₹${order.subtotal.toStringAsFixed(0)}'),
           if (order.discount > 0) ...[
             const SizedBox(height: 5),
-            _priceRow('Discount / Savings', '-₹${order.discount.toStringAsFixed(0)}', valueColor: AppColors.primaryGreen),
+            _priceRow('Discount / Savings', '-₹${order.discount.toStringAsFixed(0)}', valueColor: AppColors.primaryCrimson),
           ],
           const SizedBox(height: 5),
           _priceRow(
             'Delivery Charges',
             order.shippingFee > 0 ? '₹${order.shippingFee.toStringAsFixed(0)}' : 'FREE',
-            valueColor: order.shippingFee > 0 ? AppColors.textPrimary : AppColors.primaryGreen,
+            valueColor: order.shippingFee > 0 ? AppColors.textPrimary : AppColors.primaryCrimson,
           ),
           if (order.taxAmount > 0) ...[
             const SizedBox(height: 5),
@@ -1386,7 +1386,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               TrText('Grand Total', style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w800)),
               Text(
                 '₹${order.totalAmount.toStringAsFixed(0)}',
-                style: GoogleFonts.mukta(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primaryGreen),
+                style: GoogleFonts.mukta(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primaryCrimson),
               ),
             ],
           ),
@@ -1400,7 +1400,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               ),
               child: Column(
                 children: [
-                  _priceRow('Paid Online', '₹${order.onlineAmountCaptured.toStringAsFixed(0)}', valueColor: AppColors.primaryGreen),
+                  _priceRow('Paid Online', '₹${order.onlineAmountCaptured.toStringAsFixed(0)}', valueColor: AppColors.primaryCrimson),
                   const SizedBox(height: 3),
                   _priceRow('Balance Due on Delivery', '₹${order.codDue.toStringAsFixed(0)}', valueColor: const Color(0xFFC2410C)),
                 ],
@@ -1426,7 +1426,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         children: [
           Row(
             children: [
-              const Icon(Icons.support_agent_rounded, size: 18, color: AppColors.primaryGreen),
+              const Icon(Icons.support_agent_rounded, size: 18, color: AppColors.primaryCrimson),
               const SizedBox(width: 7),
               TrText(
                 'Need Help with this Order?',

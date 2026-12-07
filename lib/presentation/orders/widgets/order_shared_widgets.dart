@@ -129,7 +129,7 @@ class OrderProductThumbnail extends StatelessWidget {
                     child: Icon(
                       Icons.eco_outlined,
                       size: 26,
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                     ),
                   ),
           ),
@@ -190,7 +190,7 @@ Future<void> launchShiprocketTracking(BuildContext context, OrderModel order) as
           'Tracking link copied to clipboard: $url',
           style: GoogleFonts.mukta(fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: AppColors.primaryCrimson,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -228,7 +228,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primaryCrimson,
                                 borderRadius: BorderRadius.circular(7),
                               ),
                               child: const Icon(Icons.eco_rounded, color: Colors.white, size: 17),
@@ -239,7 +239,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                               style: GoogleFonts.mukta(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primaryGreen,
+                                color: AppColors.primaryCrimson,
                               ),
                             ),
                           ],
@@ -373,13 +373,13 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
               _invoiceTotalRow('Item Subtotal', '₹${order.subtotal.toStringAsFixed(0)}'),
               if (order.discount > 0) ...[
                 const SizedBox(height: 4),
-                _invoiceTotalRow('Discount / Savings', '-₹${order.discount.toStringAsFixed(0)}', valueColor: AppColors.primaryGreen),
+                _invoiceTotalRow('Discount / Savings', '-₹${order.discount.toStringAsFixed(0)}', valueColor: AppColors.primaryCrimson),
               ],
               const SizedBox(height: 4),
               _invoiceTotalRow(
                 'Delivery Charges',
                 order.shippingFee > 0 ? '₹${order.shippingFee.toStringAsFixed(0)}' : 'FREE',
-                valueColor: order.shippingFee > 0 ? AppColors.textPrimary : AppColors.primaryGreen,
+                valueColor: order.shippingFee > 0 ? AppColors.textPrimary : AppColors.primaryCrimson,
               ),
               if (order.taxAmount > 0) ...[
                 const SizedBox(height: 4),
@@ -394,7 +394,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                   TrText('Grand Total', style: GoogleFonts.mukta(fontSize: 14.5, fontWeight: FontWeight.w800)),
                   Text(
                     '₹${order.totalAmount.toStringAsFixed(0)}',
-                    style: GoogleFonts.mukta(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primaryGreen),
+                    style: GoogleFonts.mukta(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primaryCrimson),
                   ),
                 ],
               ),
@@ -411,7 +411,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: TrText('Invoice details copied!', style: GoogleFonts.mukta(fontSize: 12.5)),
-                            backgroundColor: AppColors.primaryGreen,
+                            backgroundColor: AppColors.primaryCrimson,
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -431,7 +431,7 @@ void showOrderInvoiceDialog(BuildContext context, OrderModel order) {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(ctx),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryGreen,
+                        backgroundColor: AppColors.primaryCrimson,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

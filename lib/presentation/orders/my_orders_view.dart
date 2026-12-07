@@ -83,7 +83,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             ),
           ],
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: AppColors.primaryCrimson,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         duration: const Duration(seconds: 3),
@@ -101,7 +101,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
 
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: const Color(0xFFF6F8F7),
+          backgroundColor: AppColors.background,
           endDrawer: const QuickCartDrawer(),
           body: LayoutBuilder(
             builder: (context, constraints) {
@@ -147,7 +147,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                   // Scrollable Orders Content
                   Expanded(
                     child: RefreshIndicator(
-                      color: AppColors.primaryGreen,
+                      color: AppColors.primaryCrimson,
                       onRefresh: () => ctrl.fetchOrders(),
                       child: CustomScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -255,16 +255,16 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDF4),
+                            color: AppColors.softRose,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFBBF7D0)),
+                            border: Border.all(color: AppColors.border),
                           ),
                           child: Text(
                             '${ctrl.totalOrderCount}',
                             style: GoogleFonts.mukta(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primaryGreen,
+                              color: AppColors.primaryCrimson,
                             ),
                           ),
                         ),
@@ -279,7 +279,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                       ? const SizedBox(
                           width: 17,
                           height: 17,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryCrimson),
                         )
                       : const Icon(Icons.refresh_rounded, size: 21, color: AppColors.primaryDarkGreen),
                 ),
@@ -372,7 +372,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryGreen),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryCrimson),
                   )
                 : const Icon(Icons.refresh_rounded, size: 19, color: AppColors.primaryDarkGreen),
             padding: const EdgeInsets.all(6),
@@ -407,10 +407,10 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primaryGreen : Colors.white,
+                  color: isSelected ? AppColors.primaryCrimson : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? AppColors.primaryGreen : const Color(0xFFCBD5E1),
+                    color: isSelected ? AppColors.primaryCrimson : const Color(0xFFCBD5E1),
                   ),
                 ),
                 child: TrText(
@@ -462,7 +462,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.4),
+            borderSide: const BorderSide(color: AppColors.primaryCrimson, width: 1.4),
           ),
         ),
       ),
@@ -702,7 +702,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                               icon: const Icon(Icons.arrow_forward_rounded, size: 13.5),
                               label: TrText('Details', style: GoogleFonts.mukta(fontSize: 12, fontWeight: FontWeight.w700)),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryGreen,
+                                backgroundColor: AppColors.primaryCrimson,
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -768,7 +768,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: (order.hasAwb && order.isInTransit)
                             ? const Color(0xFF2563EB)
-                            : AppColors.primaryGreen,
+                            : AppColors.primaryCrimson,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -998,7 +998,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: TrText('Retry', style: GoogleFonts.mukta(fontSize: 13, fontWeight: FontWeight.w700)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryGreen,
+              backgroundColor: AppColors.primaryCrimson,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -1025,7 +1025,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
               color: Color(0xFFF0FDF4),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.shopping_bag_outlined, size: 36, color: AppColors.primaryGreen),
+            child: const Icon(Icons.shopping_bag_outlined, size: 36, color: AppColors.primaryCrimson),
           ),
           const SizedBox(height: 14),
           TrText(
@@ -1052,7 +1052,7 @@ class _MyOrdersViewState extends State<MyOrdersView> {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryGreen,
+              backgroundColor: AppColors.primaryCrimson,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1091,7 +1091,7 @@ class _OrdersFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
       height: height,
       padding: EdgeInsets.symmetric(horizontal: sidePadding, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F8F7),
+        color: AppColors.background,
         border: Border(
           bottom: BorderSide(
             color: overlapsContent ? const Color(0xFFE2E8F0) : Colors.transparent,
