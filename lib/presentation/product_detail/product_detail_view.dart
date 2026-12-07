@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/tracking/attribution_service.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/cart_state.dart';
@@ -396,7 +398,45 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               ),
             ),
 
-            SizedBox(height: isMobileScreen ? 16 : 22),
+            SizedBox(height: isMobileScreen ? 14 : 20),
+
+            // Bulk Purchase WhatsApp Strip Banner
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1360),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: isMobileScreen ? 10 : 24),
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () async {
+                        final digits = AppConstants.helplineNumber.replaceAll(RegExp(r'\D'), '');
+                        AttributionService.instance.logClick(
+                          clickType: 'WHATSAPP',
+                          target: digits,
+                        );
+                        final msg = Uri.encodeComponent(
+                          'Hello EBS Krishi Dukaan, I want to enquire about bulk purchase for ${_product.title}.',
+                        );
+                        final uri = Uri.parse('https://wa.me/$digits?text=$msg');
+                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      },
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(isMobileScreen ? 10 : 14),
+                        child: Image.asset(
+                          'assets/images/bulk_whatsapp_banner.jpg',
+                          width: double.infinity,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: isMobileScreen ? 16 : 20),
 
             // Tabs: Description & Specifications (Side-by-Side on desktop), Farmer Reviews
             Center(
@@ -602,7 +642,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
   Widget _buildGallerySection(BuildContext context, {required bool isMobile}) {
     final discount = _selectedVariant.discountPercent;
-    final imageHeight = isMobile ? 260.0 : 445.0;
+    final imageHeight = isMobile ? 250.0 : 390.0;
 
     // Deduplicate images so that identical URLs / sizes don't create duplicate thumbnails
     final List<String> distinctImages = [];
@@ -694,40 +734,6 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     ),
                   ),
                 ),
-              // Authentic EBS Quality Badge
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.textPrimary,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.textPrimary.withValues(alpha: 0.2),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.verified_rounded, size: 13, color: Colors.white),
-                      const SizedBox(width: 4),
-                      Text(
-                        'EBS Certified',
-                        style: GoogleFonts.mukta(
-                          color: Colors.white,
-                          fontSize: isMobile ? 10 : 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               // Wishlist Heart Button
               Positioned(
                 bottom: 12,
@@ -1422,58 +1428,6 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             },
           ),
 
-          const SizedBox(height: 12),
-
-          // Compact Agronomist consultation helpline
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 10 : 12,
-              vertical: isMobile ? 8 : 9,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.softRose.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: AppColors.primaryCrimson.withValues(alpha: 0.25),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryCrimson,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.support_agent_rounded, size: 16, color: Colors.white),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Need Agronomy Advisory or Dosage Guidance?',
-                        style: GoogleFonts.mukta(
-                          fontSize: isMobile ? 11.5 : 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDarkCrimson,
-                        ),
-                      ),
-                      Text(
-                        'Speak with an EBS certified agronomist: ${AppConstants.orderCallNumber}',
-                        style: GoogleFonts.mukta(
-                          fontSize: isMobile ? 10.5 : 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryCrimson,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
