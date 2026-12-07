@@ -1123,7 +1123,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   }
                 },
                 borderRadius: BorderRadius.circular(4),
-                child: Text(
+                child: TrText(
                   '$_totalReviewsCount Reviews',
                   style: GoogleFonts.mukta(
                     fontSize: 11.5,
@@ -1188,7 +1188,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                             color: AppColors.primaryCrimson.withValues(alpha: 0.22),
                           ),
                         ),
-                        child: Text(
+                        child: TrText(
                           discount > 0
                               ? 'Save ₹${savings.toStringAsFixed(0)} ($discount% OFF)'
                               : 'Save ₹${savings.toStringAsFixed(0)}',
@@ -1228,7 +1228,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              TrText(
                 'Select Variant',
                 style: GoogleFonts.mukta(
                   fontSize: isMobile ? 14 : 15,
@@ -1236,7 +1236,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                   color: AppColors.textPrimary,
                 ),
               ),
-              Text(
+              TrText(
                 '${_product.variants.length} pack${_product.variants.length == 1 ? '' : 's'} available',
                 style: GoogleFonts.mukta(
                   fontSize: 11.5,
@@ -1897,7 +1897,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                                 : (i == 1 ? AppColors.ratingAmber : AppColors.textSecondary),
                           ),
                           const SizedBox(width: 6),
-                          Text(
+                          TrText(
                             tabItems[i].label,
                             style: GoogleFonts.mukta(
                               fontSize: 13.5,
@@ -2014,7 +2014,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: TrText(
                   'Product Specifications & Details',
                   style: GoogleFonts.mukta(
                     fontSize: 17,
@@ -2181,7 +2181,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               color: isSelected ? AppColors.primaryDarkCrimson : AppColors.textMuted,
             ),
             const SizedBox(width: 8),
-            Text(
+            TrText(
               label,
               style: GoogleFonts.mukta(
                 fontSize: 14.5,
@@ -2461,7 +2461,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                TrText(
                   _isDescriptionExpanded ? 'Show Less' : 'Show More',
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 12.5 : 13.5,
@@ -2970,7 +2970,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 children: [
                   SizedBox(
                     width: isMobile ? 130 : 220,
-                    child: Text(
+                    child: TrText(
                       specs[i].key,
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 11.5 : 12.5,
@@ -2980,7 +2980,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     ),
                   ),
                   Expanded(
-                    child: Text(
+                    child: TrText(
                       specs[i].value,
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 11.5 : 12.5,
@@ -4801,7 +4801,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    TrText(
                       'Similar Products',
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 18 : 22,
@@ -4811,7 +4811,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    TrText(
                       'More in ${_product.category}',
                       style: GoogleFonts.mukta(
                         fontSize: isMobile ? 12.5 : 13.5,

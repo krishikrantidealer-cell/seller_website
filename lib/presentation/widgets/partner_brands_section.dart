@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/merchandising_service.dart';
@@ -325,7 +326,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          TrText(
                             'OUR TRUSTED BRANDS',
                             style: GoogleFonts.mukta(
                               fontSize: 10.5,
@@ -334,7 +335,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                               color: _brandRed,
                             ),
                           ),
-                          Text(
+                          TrText(
                             'All Partner Brands (${brands.length})',
                             style: GoogleFonts.mukta(
                               fontSize: widget.isMobile ? 19 : 22,

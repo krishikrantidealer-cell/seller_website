@@ -486,7 +486,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TrText(
             'PEST IDENTIFICATION',
             style: GoogleFonts.mukta(
               fontSize: 10.5,
@@ -496,7 +496,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          TrText(
             'Spot the Pest.\nKnow the Damage.',
             style: GoogleFonts.mukta(
               fontSize: 20,

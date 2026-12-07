@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
@@ -263,7 +264,7 @@ class _CollectionDetailViewState extends State<CollectionDetailView> {
                               ),
                               sliver: SliverToBoxAdapter(
                                 child: Center(
-                                  child: Text(
+                                  child: TrText(
                                     'No products in ${col.name} yet.',
                                     style: GoogleFonts.mukta(
                                       fontSize: 15,

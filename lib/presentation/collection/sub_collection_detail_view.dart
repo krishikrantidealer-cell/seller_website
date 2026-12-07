@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
@@ -566,7 +567,7 @@ class _SubCollectionDetailViewState extends State<SubCollectionDetailView> {
                 size: 32, color: AppColors.primaryCrimson),
           ),
           const SizedBox(height: 14),
-          Text(
+          TrText(
             _searchFilter.trim().isNotEmpty
                 ? 'No products match "$_searchFilter"'
                 : 'No products in ${widget.subCollection.name} yet',

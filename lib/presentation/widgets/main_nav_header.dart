@@ -1185,7 +1185,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  TrText(
                     title,
                     style: GoogleFonts.mukta(
                       fontSize: 12.5,
@@ -1194,7 +1194,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                     ),
                   ),
                   const SizedBox(height: 1),
-                  Text(
+                  TrText(
                     subtitle,
                     style: GoogleFonts.mukta(
                       fontSize: 10,
@@ -1288,7 +1288,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                             color: const Color(0xFFF8E8E8),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text(
+                          child: TrText(
                             'VERIFIED',
                             style: GoogleFonts.mukta(
                               fontSize: 8.5,

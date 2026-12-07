@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/payment/fastrr_checkout_gateway.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/auth_state.dart';
@@ -88,7 +89,7 @@ class QuickCartDrawer extends StatelessWidget {
             children: [
               const Icon(Icons.shopping_bag_outlined, color: AppColors.primaryCrimson, size: 22),
               const SizedBox(width: 10),
-              Text(
+              TrText(
                 'My Cart',
                 style: GoogleFonts.mukta(
                   fontSize: 18,
@@ -145,7 +146,7 @@ class QuickCartDrawer extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: TrText(
                   cart.hasFreeShipping
                       ? 'Congratulations! You unlocked FREE Pan-India Shipping'
                       : 'Add ₹${cart.amountNeededForFreeShipping.toStringAsFixed(0)} more for FREE Delivery',
@@ -348,7 +349,7 @@ class QuickCartDrawer extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
+            TrText(
               'Your Cart is Empty',
               style: GoogleFonts.mukta(
                 fontSize: 18,
@@ -357,7 +358,7 @@ class QuickCartDrawer extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            TrText(
               'Explore our certified agricultural nutrition and bio-products to start shopping.',
               textAlign: TextAlign.center,
               style: GoogleFonts.mukta(
@@ -374,7 +375,7 @@ class QuickCartDrawer extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: Text(
+              child: TrText(
                 'Explore Products',
                 style: GoogleFonts.mukta(fontWeight: FontWeight.w600),
               ),
