@@ -1139,87 +1139,65 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           const SizedBox(height: 10),
 
           // Compact Price Hero Strip (Theme-aligned)
-          Builder(
-            builder: (context) {
-              final perUnitText = _formatPerUnitPrice(_selectedVariant);
-              return Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobile ? 10 : 14,
-                  vertical: isMobile ? 8 : 10,
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 10 : 14,
+              vertical: isMobile ? 8 : 10,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.warmBackground,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 6,
+              children: [
+                Text(
+                  '₹${_selectedVariant.displayRate.toStringAsFixed(0)}',
+                  style: GoogleFonts.mukta(
+                    fontSize: isMobile ? 25 : 28,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                    height: 1.05,
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.warmBackground,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 10,
-                  runSpacing: 6,
-                  children: [
-                    Text(
-                      '₹${_selectedVariant.displayRate.toStringAsFixed(0)}',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 25 : 28,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                        height: 1.05,
+                if (_selectedVariant.printedMrp > _selectedVariant.displayRate)
+                  Text(
+                    '₹${_selectedVariant.printedMrp.toStringAsFixed(0)}',
+                    style: GoogleFonts.mukta(
+                      fontSize: isMobile ? 16 : 18,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textMuted,
+                      decoration: TextDecoration.lineThrough,
+                      height: 1.1,
+                    ),
+                  ),
+                if (discount > 0 || savings >= 1)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.softRose,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: AppColors.primaryCrimson.withValues(alpha: 0.22),
                       ),
                     ),
-                    if (_selectedVariant.printedMrp > _selectedVariant.displayRate)
-                      Text(
-                        '₹${_selectedVariant.printedMrp.toStringAsFixed(0)}',
-                        style: GoogleFonts.mukta(
-                          fontSize: isMobile ? 16 : 18,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textMuted,
-                          decoration: TextDecoration.lineThrough,
-                          height: 1.1,
-                        ),
+                    child: TrText(
+                      discount > 0
+                          ? 'Save ₹${savings.toStringAsFixed(0)} ($discount% OFF)'
+                          : 'Save ₹${savings.toStringAsFixed(0)}',
+                      style: GoogleFonts.mukta(
+                        fontSize: isMobile ? 11 : 12,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryCrimson,
                       ),
-                    if (discount > 0 || savings >= 1)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.softRose,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: AppColors.primaryCrimson.withValues(alpha: 0.22),
-                          ),
-                        ),
-                        child: TrText(
-                          discount > 0
-                              ? 'Save ₹${savings.toStringAsFixed(0)} ($discount% OFF)'
-                              : 'Save ₹${savings.toStringAsFixed(0)}',
-                          style: GoogleFonts.mukta(
-                            fontSize: isMobile ? 11 : 12,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primaryCrimson,
-                          ),
-                        ),
-                      ),
-                    if (perUnitText != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Text(
-                          perUnitText,
-                          style: GoogleFonts.mukta(
-                            fontSize: isMobile ? 11 : 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
+                    ),
+                  ),
+              ],
+            ),
           ),
 
           const SizedBox(height: 12),
@@ -4957,67 +4935,6 @@ class FarmerReviewItem {
     this.videoSize,
     this.videoThumbnailUrl,
   });
-}
-
-String? _formatPerUnitPrice(ProductVariant variant) {
-  final rate = variant.displayRate;
-  if (rate <= 0) return null;
-
-  double? size = variant.packSizeValue;
-  String unit = (variant.packSizeUnit ?? variant.unit ?? '').trim().toLowerCase();
-  final int packQty = (variant.packQuantity != null && variant.packQuantity! > 1)
-      ? variant.packQuantity!
-      : 1;
-
-  if (size == null || size <= 0 || unit.isEmpty) {
-    final label = variant.label.trim();
-    final multiMatch = RegExp(
-      r'(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)',
-      caseSensitive: false,
-    ).firstMatch(label);
-    if (multiMatch != null) {
-      final count = double.tryParse(multiMatch.group(1)!) ?? 1;
-      final each = double.tryParse(multiMatch.group(2)!) ?? 0;
-      size = count * each;
-      unit = multiMatch.group(3)!.toLowerCase();
-    } else {
-      final singleMatch = RegExp(
-        r'(\d+(?:\.\d+)?)\s*([a-zA-Z]+)',
-        caseSensitive: false,
-      ).firstMatch(label);
-      if (singleMatch != null) {
-        size = double.tryParse(singleMatch.group(1)!) ?? 0;
-        unit = singleMatch.group(2)!.toLowerCase();
-      }
-    }
-  } else {
-    size = size * packQty;
-  }
-
-  if (size == null || size <= 0 || unit.isEmpty) return null;
-
-  String fmt(double value) {
-    if ((value - value.roundToDouble()).abs() < 0.01) {
-      return value.round().toString();
-    }
-    return value.toStringAsFixed(2);
-  }
-
-  if (unit == 'g' || unit == 'gm' || unit == 'gms' || unit == 'gram' || unit == 'grams') {
-    return '₹${fmt(rate / size)} /1 gm';
-  }
-  if (unit == 'kg' || unit == 'kgs' || unit == 'kilogram' || unit == 'kilograms') {
-    final totalGrams = size * 1000.0;
-    return '₹${fmt(rate / totalGrams)} /1 gm';
-  }
-  if (unit == 'ml' || unit == 'millilitre' || unit == 'milliliter') {
-    return '₹${fmt(rate / size)} /1 ml';
-  }
-  if (unit == 'l' || unit == 'ltr' || unit == 'litre' || unit == 'litres' || unit == 'liter' || unit == 'liters') {
-    final totalMl = size * 1000.0;
-    return '₹${fmt(rate / totalMl)} /1 ml';
-  }
-  return '₹${fmt(rate / size)} /1 $unit';
 }
 
 class _ProductHtmlWidgetFactory extends WidgetFactory {
