@@ -365,21 +365,23 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                       final isMobile = constraints.maxWidth < 650;
 
                       if (isDesktop) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Left: Image Viewport & Trust Strip
-                            Expanded(
-                              flex: 5,
-                              child: _buildGallerySection(context, isMobile: false),
-                            ),
-                            const SizedBox(width: 24),
-                            // Right: Product Specs, Pack Size Selector, Price, Buy Actions
-                            Expanded(
-                              flex: 6,
-                              child: _buildPurchaseSection(context, isMobile: false),
-                            ),
-                          ],
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Left: Image Viewport
+                              Expanded(
+                                flex: 5,
+                                child: _buildGallerySection(context, isMobile: false),
+                              ),
+                              const SizedBox(width: 24),
+                              // Right: Product Specs, Pack Size Selector, Price, Buy Actions
+                              Expanded(
+                                flex: 6,
+                                child: _buildPurchaseSection(context, isMobile: false),
+                              ),
+                            ],
+                          ),
                         );
                       }
 
@@ -662,32 +664,116 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: isMobile ? MainAxisSize.min : MainAxisSize.max,
       children: [
         // Main Display Container with subtle warm spotlight backdrop
-        Container(
-          width: double.infinity,
-          height: imageHeight,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white,
-                AppColors.warmBackground.withValues(alpha: 0.45),
+        if (isMobile)
+          Container(
+            width: double.infinity,
+            height: imageHeight,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white,
+                  AppColors.warmBackground.withValues(alpha: 0.45),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.035),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
               ],
             ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.035),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+            clipBehavior: Clip.antiAlias,
+            child: _buildMainImageStack(isMobile: isMobile, discount: discount, distinctImages: distinctImages),
+          )
+        else
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 320.0),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white,
+                    AppColors.warmBackground.withValues(alpha: 0.45),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.035),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-            ],
+              clipBehavior: Clip.antiAlias,
+              child: _buildMainImageStack(isMobile: isMobile, discount: discount, distinctImages: distinctImages),
+            ),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
+
+        // Thumbnail selectors (only show if the product has more than 1 image)
+        if (distinctImages.length > 1) ...[
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (int i = 0; i < distinctImages.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        _selectedImageIndex = i;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      width: isMobile ? 60 : 70,
+                      height: isMobile ? 60 : 70,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _selectedImageIndex == i ? AppColors.primaryCrimson : AppColors.border,
+                          width: _selectedImageIndex == i ? 2.0 : 1.0,
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(5),
+                      child: AppProductImage(
+                        imageUrl: distinctImages[i],
+                        fallbackUrls: distinctImages,
+                        fit: BoxFit.contain,
+                        fallbackIcon: Icons.image,
+                        fallbackIconSize: 24,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildMainImageStack({
+    required bool isMobile,
+    required int discount,
+    required List<String> distinctImages,
+  }) {
+    return Stack(
             children: [
               Center(
                 child: Padding(
@@ -806,53 +892,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 ),
               ),
             ],
-          ),
-        ),
-
-        // Thumbnail selectors (only show if the product has more than 1 image)
-        if (distinctImages.length > 1) ...[
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (int i = 0; i < distinctImages.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  InkWell(
-                    onTap: () {
-                      setState(() {
-                        _selectedImageIndex = i;
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      width: isMobile ? 60 : 70,
-                      height: isMobile ? 60 : 70,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: _selectedImageIndex == i ? AppColors.primaryCrimson : AppColors.border,
-                          width: _selectedImageIndex == i ? 2.0 : 1.0,
-                        ),
-                      ),
-                      padding: const EdgeInsets.all(5),
-                      child: AppProductImage(
-                        imageUrl: distinctImages[i],
-                        fallbackUrls: distinctImages,
-                        fit: BoxFit.contain,
-                        fallbackIcon: Icons.image,
-                        fallbackIconSize: 24,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
+          );
   }
 
   Widget _buildPurchaseSection(BuildContext context, {required bool isMobile}) {
