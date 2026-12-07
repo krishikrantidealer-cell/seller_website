@@ -259,7 +259,7 @@ class _SellWithUsViewState extends State<SellWithUsView> {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 860),
                 child: TrText(
-                  '2,00,000+ orders · 50,000+ farmers · 15,000+ pincodes · 10,000+ verified retailers · 25+ states. List your pesticides, fertilizers, bio-stimulants, and seeds on EBS Krishi Dukaan with zero upfront listing costs.',
+                  'List your pesticides, fertilizers, bio-stimulants, and seeds on EBS Krishi Dukaan with zero upfront listing costs.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.mukta(
                     fontSize: isMobile ? 13 : 16.5,
