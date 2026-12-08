@@ -95,8 +95,6 @@ class PartnerBrandController extends ChangeNotifier {
   }
 
   String _preferredLabel(String raw, String key) {
-    if (key == 'ebs essential bio crop science') return 'EBS Crop Care';
-    if (key == 'syngenta') return 'Syngenta';
     return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
