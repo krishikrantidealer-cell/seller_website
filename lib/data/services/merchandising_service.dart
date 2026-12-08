@@ -141,9 +141,19 @@ class MerchandisingController extends ChangeNotifier {
   }
 
   static String normalizeBrandSlug(String raw) {
-    return raw
-        .trim()
-        .toLowerCase()
+    final compact = raw.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    if (compact.contains('ebs') || compact.contains('essential bio')) {
+      return 'ebs-essential-bio-crop-science';
+    }
+    if (compact == 'bayer' ||
+        compact == 'bayer cropscience ltd' ||
+        compact == 'bayer crop science ltd') {
+      return 'bayer';
+    }
+    if (compact == 'syngenta' || compact == 'syngenta india ltd') {
+      return 'syngenta';
+    }
+    return compact
         .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
         .replaceAll(RegExp(r'(^-|-$)'), '');
   }
