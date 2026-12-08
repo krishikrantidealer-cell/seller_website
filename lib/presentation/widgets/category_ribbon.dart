@@ -2012,11 +2012,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                                   isOurBrand: brand.toLowerCase().contains('ebs'),
                                   subtitle:
                                       '$count ${count == 1 ? 'product' : 'products'}',
-                                  onTap: () => onSelectBrand(
-                                    brand.toLowerCase().contains('ebs')
-                                        ? 'EBS'
-                                        : brand,
-                                  ),
+                                  onTap: () => onSelectBrand('brand:$brand'),
                                 );
                               }).toList(),
                             );
@@ -2030,7 +2026,7 @@ class _BrandsMegaMenuPopup extends StatelessWidget {
                         MouseRegion(
                           cursor: SystemMouseCursors.click,
                           child: GestureDetector(
-                            onTap: () => onSelectBrand('EBS'),
+                            onTap: () => onSelectBrand('brand:EBS Essential Bio Crop Science'),
                             child: SizedBox(
                               width: 310,
                               child: ClipRRect(

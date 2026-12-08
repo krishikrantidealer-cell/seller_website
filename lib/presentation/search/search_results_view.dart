@@ -46,12 +46,15 @@ class _SearchResultsViewState extends State<SearchResultsView> {
   String _selectedCategory = 'All';
   _SearchSortMode _sortMode = _SearchSortMode.relevance;
 
+  bool get _isBrandFilter => _query.toLowerCase().startsWith('brand:');
+  String get _displayQuery => _isBrandFilter ? _query.substring(6).trim() : _query;
+
   @override
   void initState() {
     super.initState();
     _query = widget.initialQuery.trim();
     WebUrlHelper.pushRoute('/search/${Uri.encodeComponent(_query)}');
-    if (_query.isNotEmpty) {
+    if (_query.isNotEmpty && !_isBrandFilter) {
       ProductSearchService.addRecentSearch(_query);
     }
   }
@@ -70,7 +73,9 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     }
     WebUrlHelper.popRoute('/search/${Uri.encodeComponent(_query)}');
     WebUrlHelper.pushRoute('/search/${Uri.encodeComponent(trimmed)}');
-    ProductSearchService.addRecentSearch(trimmed);
+    if (!trimmed.toLowerCase().startsWith('brand:')) {
+      ProductSearchService.addRecentSearch(trimmed);
+    }
     setState(() {
       _query = trimmed;
       _selectedCategory = 'All';
@@ -93,7 +98,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     final out = List<ProductItem>.from(list);
     switch (_sortMode) {
       case _SearchSortMode.relevance:
-        final brandSlug = MerchandisingController.normalizeBrandSlug(_query);
+        final brandSlug = MerchandisingController.normalizeBrandSlug(_displayQuery);
         final brandKey = brandSlug == 'ebs'
             ? 'brand:ebs-essential-bio-crop-science'
             : 'brand:$brandSlug';
@@ -148,7 +153,19 @@ class _SearchResultsViewState extends State<SearchResultsView> {
           final allProducts = prodState.products;
           final isLoading =
               prodState.status == ProductStatus.loading && allProducts.isEmpty;
-          final rawMatches = ProductSearchService.search(allProducts, _query);
+          final List<ProductItem> rawMatches;
+          if (_isBrandFilter) {
+            final targetSlug = MerchandisingController.normalizeBrandSlug(_displayQuery);
+            rawMatches = allProducts.where((p) {
+              final rawBrand = p.brandName.trim().isNotEmpty
+                  ? p.brandName.trim()
+                  : p.vendor.trim();
+              if (rawBrand.isEmpty) return false;
+              return MerchandisingController.normalizeBrandSlug(rawBrand) == targetSlug;
+            }).toList();
+          } else {
+            rawMatches = ProductSearchService.search(allProducts, _query);
+          }
 
           final categorySet = <String>{'All'};
           for (final p in rawMatches) {
@@ -172,7 +189,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
             children: [
               const TopInfoBar(),
               MainNavHeader(
-                searchQuery: _query,
+                searchQuery: _isBrandFilter ? '' : _query,
                 onSearch: _applyQuery,
                 onCartTap: () => _scaffoldKey.currentState?.openEndDrawer(),
                 onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
@@ -238,7 +255,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                           color: Color(0xFF94A3B8),
                                         ),
                                         Text(
-                                          'Search',
+                                          _isBrandFilter ? 'Brands' : 'Search',
                                           style: GoogleFonts.mukta(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
@@ -251,7 +268,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                           color: Color(0xFF94A3B8),
                                         ),
                                         Text(
-                                          _query,
+                                          _displayQuery,
                                           style: GoogleFonts.mukta(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
@@ -275,7 +292,9 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              '${LanguageController.instance.tr('search_results_for')} "$_query"',
+                                              _isBrandFilter
+                                                  ? _displayQuery
+                                                  : '${LanguageController.instance.tr('search_results_for')} "$_query"',
                                               style: GoogleFonts.mukta(
                                                 fontSize: isMobile ? 20 : 26,
                                                 fontWeight: FontWeight.w800,

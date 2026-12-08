@@ -137,7 +137,7 @@ class PartnerBrandController extends ChangeNotifier {
       final isEbs = ourBrandKeys.contains(key);
       final entry = PartnerBrandEntry(
         displayName: label,
-        searchQuery: isEbs ? 'EBS' : label,
+        searchQuery: 'brand:$label',
         productCount: counts[key] ?? 0,
         logoUrl: logos[key],
         fallbackImageUrl: null,
