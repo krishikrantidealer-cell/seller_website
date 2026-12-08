@@ -336,7 +336,7 @@ class ProductItem {
     final brandName = (json['brandName'] ?? json['brand'] ?? '').toString().trim();
     final technicalName = (json['technicalName'] ?? title).toString().trim();
     final rawVendor = (json['sellerName'] ?? json['vendor'] ?? '').toString().trim();
-    final vendor = rawVendor.isNotEmpty ? rawVendor : 'EBS BioCrop Science';
+    final vendor = rawVendor;
 
     // Extract images from `productImages` (1 best resolution URL per distinct image)
     const gcsBucketBase = 'https://storage.googleapis.com/sellerhub-prod-media-us';
