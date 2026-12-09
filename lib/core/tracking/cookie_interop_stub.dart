@@ -6,3 +6,4 @@ void pushDataLayerEvent(Map<String, dynamic> event) {}
 void trackMetaPixelEvent(String eventName, Map<String, dynamic> params, String eventId) {}
 void updateGtmConsent(bool granted) {}
 void registerLeaveBeacon(String url, String sessionId) {}
+String getCurrentBrowserPath() => '/';

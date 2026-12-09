@@ -11,6 +11,7 @@ external void _historyPushState(JSAny? data, String unused, String url);
 external void _addWindowListener(String type, JSFunction listener);
 
 class WebUrlHelper {
+  static VoidCallback? onRouteChanged;
   static final List<String> _routeStack = ['/'];
   static String _capturedInitialPath = '/';
   static bool _capturedFastrrRedirect = false;
@@ -125,6 +126,7 @@ class WebUrlHelper {
       } else {
         _historyReplaceState(null, '', target);
       }
+      onRouteChanged?.call();
     } catch (_) {}
   }
 }

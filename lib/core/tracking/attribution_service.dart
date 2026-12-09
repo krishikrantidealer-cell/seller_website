@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/api_endpoints.dart';
 import 'attribution_config.dart';
 import 'consent_service.dart';
+import '../utils/web_url_helper.dart';
 import 'cookie_interop_stub.dart' if (dart.library.js_interop) 'cookie_interop_web.dart';
 
 class AttributionService {
@@ -22,6 +23,7 @@ class AttributionService {
   bool _initialized = false;
   bool _visitLogged = false;
   Timer? _heartbeatTimer;
+  Timer? _routePingDebounce;
 
   TouchPointData? get firstTouch => _firstTouch;
   TouchPointData? get lastTouch => _lastTouch;
@@ -63,6 +65,7 @@ class AttributionService {
       }
       if (_sessionId != null && _sessionId!.isNotEmpty) {
         registerLeaveBeacon('${ApiEndpoints.baseUrl}/api/v1/tracking/leave', _sessionId!);
+        WebUrlHelper.onRouteChanged = _scheduleRoutePing;
       }
       _startHeartbeat();
     } catch (_) {}
@@ -152,6 +155,7 @@ class AttributionService {
     return {
       if (_sessionId != null) 'sessionId': _sessionId,
       if (eventId != null && eventId.isNotEmpty) 'eventId': eventId,
+      'currentPage': getCurrentBrowserPath(),
       'consentMarketing': consentGranted,
       if (fbp != null && fbp.isNotEmpty) 'fbp': fbp,
       if (fbc != null && fbc.isNotEmpty) 'fbc': fbc,
@@ -184,6 +188,13 @@ class AttributionService {
   }
 
   Future<void> _postVisitToServer() => _postTracking('/api/v1/tracking/visit');
+
+  void _scheduleRoutePing() {
+    _routePingDebounce?.cancel();
+    _routePingDebounce = Timer(const Duration(seconds: 2), () {
+      _postHeartbeat();
+    });
+  }
 
   void _startHeartbeat() {
     _heartbeatTimer?.cancel();

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 class WebUrlHelper {
+  static VoidCallback? onRouteChanged;
   static void captureInitialUrl() {}
   static void attachNavigator(GlobalKey<NavigatorState> navigatorKey) {}
   static String get initialRoutePath => '/';

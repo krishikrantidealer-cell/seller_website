@@ -73,3 +73,17 @@ void registerLeaveBeacon(String url, String sessionId) {
     globalContext.callMethod('ebsRegisterLeaveBeacon'.toJS, url.toJS, sessionId.toJS);
   } catch (_) {}
 }
+
+String getCurrentBrowserPath() {
+  try {
+    final loc = globalContext.getProperty('location'.toJS);
+    if (loc != null && loc.isA<JSObject>()) {
+      final path = (loc as JSObject).getProperty('pathname'.toJS);
+      if (path != null && path.isA<JSString>()) {
+        final s = (path as JSString).toDart;
+        if (s.isNotEmpty) return s;
+      }
+    }
+  } catch (_) {}
+  return '/';
+}
