@@ -61,6 +61,9 @@ class AttributionService {
       if (!_visitLogged && _sessionId != null && _sessionId!.isNotEmpty) {
         _postHeartbeat();
       }
+      if (_sessionId != null && _sessionId!.isNotEmpty) {
+        registerLeaveBeacon('${ApiEndpoints.baseUrl}/api/v1/tracking/leave', _sessionId!);
+      }
       _startHeartbeat();
     } catch (_) {}
   }
@@ -184,7 +187,7 @@ class AttributionService {
 
   void _startHeartbeat() {
     _heartbeatTimer?.cancel();
-    _heartbeatTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       _postHeartbeat();
     });
   }

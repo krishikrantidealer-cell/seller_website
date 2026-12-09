@@ -118,7 +118,7 @@ class WebUrlHelper {
   }
 
   static void _applyUrl(String route, {bool push = false}) {
-    final target = route == '/' ? '/' : '/#$route';
+    final target = route == '/' ? '/' : route;
     try {
       if (push) {
         _historyPushState(null, '', target);

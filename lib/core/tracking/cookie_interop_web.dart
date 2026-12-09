@@ -67,3 +67,9 @@ void updateGtmConsent(bool granted) {
     globalContext.callMethod('ebsUpdateConsent'.toJS, granted.toJS);
   } catch (_) {}
 }
+
+void registerLeaveBeacon(String url, String sessionId) {
+  try {
+    globalContext.callMethod('ebsRegisterLeaveBeacon'.toJS, url.toJS, sessionId.toJS);
+  } catch (_) {}
+}

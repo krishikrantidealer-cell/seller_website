@@ -63,6 +63,24 @@
         document.cookie = str;
       } catch (e) {}
     };
+    window.ebsRegisterLeaveBeacon = function(url, sessionId) {
+      try {
+        if (!url || !sessionId || window.__ebsLeaveBound) return;
+        window.__ebsLeaveBound = true;
+        var sent = false;
+        var sendLeave = function() {
+          if (sent) return;
+          sent = true;
+          try {
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(url, JSON.stringify({ sessionId: sessionId }));
+            }
+          } catch (e) {}
+        };
+        window.addEventListener('pagehide', sendLeave);
+        window.addEventListener('beforeunload', sendLeave);
+      } catch (e) {}
+    };
   </script>
   <!-- Google tag (gtag.js - GA4 G-N9L7EN9BYK) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-N9L7EN9BYK"></script>
@@ -78,14 +96,14 @@
   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-MDW5BLJJ');</script>
-  <!-- Meta Pixel Code (EBS Krishi Dukan Pixel 1137067979238695) -->
+  <!-- Meta Pixel Code (EBS Krishi Dukaan Pixel 1618725316676589) -->
   <script>
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1137067979238695');
+  fbq('init', '1618725316676589');
   fbq('track', 'PageView');
   </script>
 
@@ -272,7 +290,7 @@
 </head>
 <body>
   <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1137067979238695&ev=PageView&noscript=1"
+    src="https://www.facebook.com/tr?id=1618725316676589&ev=PageView&noscript=1"
   /></noscript>
   <input type="hidden" id="sellerDomain" value="ebskrishidukaan.com">
   <script src="flutter_bootstrap.js" async></script>
