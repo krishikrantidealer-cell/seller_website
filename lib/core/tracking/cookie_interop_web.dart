@@ -78,9 +78,14 @@ String getCurrentBrowserPath() {
   try {
     final loc = globalContext.getProperty('location'.toJS);
     if (loc != null && loc.isA<JSObject>()) {
-      final path = (loc as JSObject).getProperty('pathname'.toJS);
+      final hash = (loc as JSObject).getProperty('hash'.toJS);
+      if (hash != null && hash.isA<JSString>()) {
+        final h = (hash as JSString).toDart.trim();
+        if (h.startsWith('#/')) return h.substring(1);
+      }
+      final path = loc.getProperty('pathname'.toJS);
       if (path != null && path.isA<JSString>()) {
-        final s = (path as JSString).toDart;
+        final s = (path as JSString).toDart.trim();
         if (s.isNotEmpty) return s;
       }
     }
