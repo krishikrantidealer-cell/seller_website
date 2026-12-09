@@ -169,6 +169,110 @@ class AttributionService {
     return '${prefix}_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(99999)}';
   }
 
+  void trackViewContent({
+    required String contentId,
+    required String contentName,
+    required double value,
+    String? category,
+  }) {
+    if (!ConsentService.instance.isMarketingGranted) return;
+    final eventId = generateEventId('vc');
+    trackMetaPixelEvent('ViewContent', {
+      'content_ids': [contentId],
+      'content_name': contentName,
+      if (category != null && category.isNotEmpty) 'content_category': category,
+      'content_type': 'product',
+      'value': value,
+      'currency': 'INR',
+    }, eventId);
+    final gaItem = {
+      'item_id': contentId,
+      'item_name': contentName,
+      if (category != null && category.isNotEmpty) 'item_category': category,
+      'price': value,
+      'quantity': 1,
+    };
+    trackGaEvent('view_item', {
+      'currency': 'INR',
+      'value': value,
+      'items': [gaItem],
+    });
+    pushDataLayerEvent({
+      'event': 'view_item',
+      'ecommerce': {
+        'currency': 'INR',
+        'value': value,
+        'items': [gaItem],
+      },
+    });
+  }
+
+  void trackAddToCart({
+    required String contentId,
+    required String contentName,
+    required double unitPrice,
+    int quantity = 1,
+    String? variantLabel,
+  }) {
+    if (!ConsentService.instance.isMarketingGranted) return;
+    final total = unitPrice * quantity;
+    final eventId = generateEventId('atc');
+    trackMetaPixelEvent('AddToCart', {
+      'content_ids': [contentId],
+      'content_name': contentName,
+      'content_type': 'product',
+      'value': total,
+      'currency': 'INR',
+    }, eventId);
+    final gaItem = {
+      'item_id': contentId,
+      'item_name': contentName,
+      if (variantLabel != null && variantLabel.isNotEmpty) 'item_variant': variantLabel,
+      'price': unitPrice,
+      'quantity': quantity,
+    };
+    trackGaEvent('add_to_cart', {
+      'currency': 'INR',
+      'value': total,
+      'items': [gaItem],
+    });
+    pushDataLayerEvent({
+      'event': 'add_to_cart',
+      'ecommerce': {
+        'currency': 'INR',
+        'value': total,
+        'items': [gaItem],
+      },
+    });
+  }
+
+  void trackInitiateCheckout({
+    required List<String> contentIds,
+    required int numItems,
+    double? value,
+  }) {
+    if (!ConsentService.instance.isMarketingGranted) return;
+    final eventId = generateEventId('ic');
+    trackMetaPixelEvent('InitiateCheckout', {
+      if (contentIds.isNotEmpty) 'content_ids': contentIds,
+      'content_type': 'product',
+      'num_items': numItems,
+      if (value != null && value > 0) 'value': value,
+      'currency': 'INR',
+    }, eventId);
+    trackGaEvent('begin_checkout', {
+      'currency': 'INR',
+      if (value != null && value > 0) 'value': value,
+    });
+    pushDataLayerEvent({
+      'event': 'begin_checkout',
+      'ecommerce': {
+        'currency': 'INR',
+        if (value != null && value > 0) 'value': value,
+      },
+    });
+  }
+
   Future<void> logClick({required String clickType, String target = ''}) async {
     try {
       final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/tracking/click');

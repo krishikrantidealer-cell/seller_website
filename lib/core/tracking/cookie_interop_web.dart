@@ -62,6 +62,16 @@ void trackMetaPixelEvent(String eventName, Map<String, dynamic> params, String e
   } catch (_) {}
 }
 
+void trackGaEvent(String eventName, Map<String, dynamic> params) {
+  try {
+    globalContext.callMethod(
+      'ebsTrackGaEvent'.toJS,
+      eventName.toJS,
+      jsonEncode(params).toJS,
+    );
+  } catch (_) {}
+}
+
 void updateGtmConsent(bool granted) {
   try {
     globalContext.callMethod('ebsUpdateConsent'.toJS, granted.toJS);

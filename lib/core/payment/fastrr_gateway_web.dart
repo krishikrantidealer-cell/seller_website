@@ -58,6 +58,15 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
       }).toList();
 
       final eventId = AttributionService.instance.generateEventId('pur');
+      final icIds = items
+          .map((e) => (e['productId'] ?? e['id'] ?? '').toString())
+          .where((id) => id.isNotEmpty)
+          .toList();
+      final icCount = items.fold<int>(0, (sum, e) => sum + ((e['quantity'] as num?)?.toInt() ?? 1));
+      AttributionService.instance.trackInitiateCheckout(
+        contentIds: icIds,
+        numItems: icCount > 0 ? icCount : 1,
+      );
       final requestBody = jsonEncode({
         'items': tokenReqItems,
         'attribution': AttributionService.instance.getAttributionPayload(eventId: eventId),

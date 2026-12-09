@@ -94,6 +94,13 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       RecentlyViewedController.instance.recordView(widget.product);
+      final v = _selectedVariant;
+      AttributionService.instance.trackViewContent(
+        contentId: (v.sku != null && v.sku!.isNotEmpty) ? v.sku! : widget.product.id,
+        contentName: widget.product.title,
+        value: v.displayRate,
+        category: widget.product.category,
+      );
     });
   }
 
@@ -112,6 +119,13 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       }
       if (widget.product.id.trim().isNotEmpty) {
         WebUrlHelper.pushRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+        final v = widget.product.defaultVariant;
+        AttributionService.instance.trackViewContent(
+          contentId: (v.sku != null && v.sku!.isNotEmpty) ? v.sku! : widget.product.id,
+          contentName: widget.product.title,
+          value: v.displayRate,
+          category: widget.product.category,
+        );
       }
       setState(() {
         _selectedVariant = widget.product.defaultVariant;

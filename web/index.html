@@ -10,10 +10,10 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('consent', 'default', {
-      'ad_storage': 'denied',
-      'ad_user_data': 'denied',
-      'ad_personalization': 'denied',
-      'analytics_storage': 'denied'
+      'ad_storage': 'granted',
+      'ad_user_data': 'granted',
+      'ad_personalization': 'granted',
+      'analytics_storage': 'granted'
     });
     window.ebsUpdateConsent = function(granted) {
       var state = granted ? 'granted' : 'denied';
@@ -37,6 +37,13 @@
         if (!window.fbq) return;
         var params = paramsJson ? JSON.parse(paramsJson) : {};
         window.fbq('track', eventName, params, { eventID: eventId });
+      } catch (e) {}
+    };
+    window.ebsTrackGaEvent = function(eventName, paramsJson) {
+      try {
+        if (!window.gtag) return;
+        var params = paramsJson ? JSON.parse(paramsJson) : {};
+        window.gtag('event', eventName, params);
       } catch (e) {}
     };
     window.ebsReadCookie = function(name) {

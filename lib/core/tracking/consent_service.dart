@@ -8,7 +8,7 @@ class ConsentService extends ChangeNotifier {
 
   static const String _prefKey = 'ebs_marketing_consent_v1';
   bool _decided = false;
-  bool _marketingGranted = false;
+  bool _marketingGranted = true;
 
   bool get isDecided => _decided;
   bool get isMarketingGranted => _marketingGranted;

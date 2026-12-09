@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/tracking/attribution_service.dart';
 import 'catalog_models.dart';
 
 class CartItem {
@@ -136,6 +137,13 @@ class CartController extends ChangeNotifier {
     } else {
       _items[key] = CartItem(product: product, variant: variant, quantity: quantity);
     }
+    AttributionService.instance.trackAddToCart(
+      contentId: (variant.sku != null && variant.sku!.isNotEmpty) ? variant.sku! : product.id,
+      contentName: product.title,
+      unitPrice: variant.displayRate,
+      quantity: quantity,
+      variantLabel: variant.label,
+    );
     notifyListeners();
   }
 
