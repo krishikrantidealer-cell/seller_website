@@ -76,6 +76,10 @@ class _BulkEnquiryViewState extends State<BulkEnquiryView> {
 
       if (!mounted) return;
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        AttributionService.instance.trackLead(
+          leadType: 'BULK_ENQUIRY',
+          contentName: _productNameController.text.trim(),
+        );
         setState(() {
           _isSubmitting = false;
           _isSubmitted = true;

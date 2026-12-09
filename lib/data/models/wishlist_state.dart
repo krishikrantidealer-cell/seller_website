@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/tracking/attribution_service.dart';
 import 'catalog_models.dart';
 
 /// Centralized state controller for user liked/wishlist items with local persistence.
@@ -63,6 +64,11 @@ class WishlistController extends ChangeNotifier {
       return false;
     } else {
       _items[product.id] = product;
+      AttributionService.instance.trackAddToWishlist(
+        contentId: product.id,
+        contentName: product.title,
+        value: product.displayRate,
+      );
       notifyListeners();
       _persistToStorage();
       return true;

@@ -137,6 +137,10 @@ class _BeAPartnerViewState extends State<BeAPartnerView> {
 
       if (!mounted) return;
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        AttributionService.instance.trackLead(
+          leadType: 'PARTNER_LEAD',
+          contentName: _companyNameController.text.trim(),
+        );
         setState(() {
           _isSubmitting = false;
           _isSubmitted = true;

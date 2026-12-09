@@ -273,7 +273,91 @@ class AttributionService {
     });
   }
 
+  void trackSearch({required String searchString}) {
+    final trimmed = searchString.trim();
+    if (trimmed.isEmpty || !ConsentService.instance.isMarketingGranted) return;
+    final eventId = generateEventId('srch');
+    trackMetaPixelEvent('Search', {
+      'search_string': trimmed,
+      'content_type': 'product',
+    }, eventId);
+    trackGaEvent('search', {'search_term': trimmed});
+    pushDataLayerEvent({'event': 'search', 'search_term': trimmed});
+  }
+
+  void trackAddToWishlist({
+    required String contentId,
+    required String contentName,
+    required double value,
+  }) {
+    if (!ConsentService.instance.isMarketingGranted) return;
+    final eventId = generateEventId('wl');
+    trackMetaPixelEvent('AddToWishlist', {
+      'content_ids': [contentId],
+      'content_name': contentName,
+      'content_type': 'product',
+      'value': value,
+      'currency': 'INR',
+    }, eventId);
+    final gaItem = {
+      'item_id': contentId,
+      'item_name': contentName,
+      'price': value,
+      'quantity': 1,
+    };
+    trackGaEvent('add_to_wishlist', {
+      'currency': 'INR',
+      'value': value,
+      'items': [gaItem],
+    });
+    pushDataLayerEvent({
+      'event': 'add_to_wishlist',
+      'ecommerce': {'currency': 'INR', 'value': value, 'items': [gaItem]},
+    });
+  }
+
+  void trackLead({
+    required String leadType,
+    String? contentName,
+    String? eventId,
+  }) {
+    if (!ConsentService.instance.isMarketingGranted) return;
+    final eid = (eventId != null && eventId.isNotEmpty) ? eventId : generateEventId('lead');
+    trackMetaPixelEvent('Lead', {
+      'content_category': leadType,
+      if (contentName != null && contentName.isNotEmpty) 'content_name': contentName,
+    }, eid);
+    trackGaEvent('generate_lead', {
+      'lead_type': leadType,
+      if (contentName != null && contentName.isNotEmpty) 'lead_source': contentName,
+    });
+    pushDataLayerEvent({
+      'event': 'generate_lead',
+      'lead_type': leadType,
+      if (contentName != null && contentName.isNotEmpty) 'lead_source': contentName,
+    });
+  }
+
+  void trackContact({required String clickType, String target = ''}) {
+    if (!ConsentService.instance.isMarketingGranted) return;
+    final eventId = generateEventId('cnt');
+    trackMetaPixelEvent('Contact', {
+      'content_category': clickType,
+      if (target.isNotEmpty) 'content_name': target,
+    }, eventId);
+    trackGaEvent('contact', {
+      'contact_method': clickType,
+      if (target.isNotEmpty) 'contact_target': target,
+    });
+    pushDataLayerEvent({
+      'event': 'contact',
+      'contact_method': clickType,
+      if (target.isNotEmpty) 'contact_target': target,
+    });
+  }
+
   Future<void> logClick({required String clickType, String target = ''}) async {
+    trackContact(clickType: clickType, target: target);
     try {
       final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/tracking/click');
       final body = {

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/tracking/attribution_service.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/merchandising_service.dart';
@@ -56,6 +57,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     WebUrlHelper.pushRoute('/search/${Uri.encodeComponent(_query)}');
     if (_query.isNotEmpty && !_isBrandFilter) {
       ProductSearchService.addRecentSearch(_query);
+      AttributionService.instance.trackSearch(searchString: _query);
     }
   }
 
@@ -75,6 +77,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     WebUrlHelper.pushRoute('/search/${Uri.encodeComponent(trimmed)}');
     if (!trimmed.toLowerCase().startsWith('brand:')) {
       ProductSearchService.addRecentSearch(trimmed);
+      AttributionService.instance.trackSearch(searchString: trimmed);
     }
     setState(() {
       _query = trimmed;
