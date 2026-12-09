@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:http/http.dart' as http;
@@ -20,6 +21,7 @@ class AttributionService {
   String? _sessionId;
   bool _initialized = false;
   bool _visitLogged = false;
+  Timer? _heartbeatTimer;
 
   TouchPointData? get firstTouch => _firstTouch;
   TouchPointData? get lastTouch => _lastTouch;
@@ -56,6 +58,10 @@ class AttributionService {
         isNewSession: isNewSession,
         prefs: prefs,
       );
+      if (!_visitLogged && _sessionId != null && _sessionId!.isNotEmpty) {
+        _postHeartbeat();
+      }
+      _startHeartbeat();
     } catch (_) {}
   }
 
@@ -174,9 +180,23 @@ class AttributionService {
     } catch (_) {}
   }
 
-  Future<void> _postVisitToServer() async {
+  Future<void> _postVisitToServer() => _postTracking('/api/v1/tracking/visit');
+
+  void _startHeartbeat() {
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      _postHeartbeat();
+    });
+  }
+
+  Future<void> _postHeartbeat() {
+    if (_sessionId == null || _sessionId!.isEmpty) return Future.value();
+    return _postTracking('/api/v1/tracking/heartbeat');
+  }
+
+  Future<void> _postTracking(String path) async {
     try {
-      final uri = Uri.parse('${ApiEndpoints.baseUrl}/api/v1/tracking/visit');
+      final uri = Uri.parse('${ApiEndpoints.baseUrl}$path');
       await http
           .post(
             uri,
