@@ -6,8 +6,12 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/api_endpoints.dart';
+import '../../core/di/injection_container.dart';
 import '../../core/network/websocket_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../category/category_detail_view.dart';
+import '../product_detail/product_detail_view.dart';
+import '../search/search_results_view.dart';
 import 'app_product_image.dart';
 import 'shimmer_skeleton.dart';
 
@@ -58,7 +62,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
     ),
   ];
 
-  static const String _bannerCacheKey = 'ebs_cached_hero_banners_v1';
+  static const String _bannerCacheKey = 'ebs_cached_hero_banners_v2';
 
   List<BannerData> _banners = _defaultBanners;
   bool _isLoading = true;
@@ -163,14 +167,62 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
     }
   }
 
-  void _handleBannerTap(BannerData banner) {
+  Future<void> _handleBannerTap(BannerData banner) async {
     final link = banner.ctaLink.trim();
     if (link.isEmpty) return;
     if (link.startsWith('http://') || link.startsWith('https://')) {
       launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
-    } else if (link.startsWith('/')) {
+      return;
+    }
+
+    final normalized = link.startsWith('#/') ? link.substring(1) : link;
+    if (normalized == '/products' || normalized == '/all-products') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const CategoryDetailView(initialCategoryId: 'all')),
+      );
+      return;
+    }
+    if (normalized == '/best-sellers') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const CategoryDetailView(isBestSellersOnly: true)),
+      );
+      return;
+    }
+    if (normalized.startsWith('/category/')) {
+      final catId = Uri.decodeComponent(normalized.substring('/category/'.length).split('?').first.trim());
+      if (catId.isNotEmpty) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => CategoryDetailView(initialCategoryId: catId)),
+        );
+      }
+      return;
+    }
+    if (normalized.startsWith('/product/')) {
+      final prodId = Uri.decodeComponent(normalized.substring('/product/'.length).split('?').first.trim());
+      if (prodId.isNotEmpty) {
+        try {
+          final product = await InjectionContainer.instance.productRepository.getProductById(prodId);
+          if (mounted) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => ProductDetailView(product: product)),
+            );
+          }
+        } catch (_) {}
+      }
+      return;
+    }
+    if (normalized.startsWith('/search/')) {
+      final q = Uri.decodeComponent(normalized.substring('/search/'.length).split('?').first.trim());
+      if (q.isNotEmpty) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => SearchResultsView(initialQuery: q)),
+        );
+      }
+      return;
+    }
+    if (normalized.startsWith('/')) {
       try {
-        Navigator.of(context).pushNamed(link);
+        Navigator.of(context).pushNamed(normalized);
       } catch (_) {}
     }
   }
@@ -366,8 +418,11 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         banner.subtitle.trim().isNotEmpty ||
         banner.buttonText.trim().isNotEmpty;
 
-    return GestureDetector(
-      onTap: banner.ctaLink.trim().isNotEmpty ? () => _handleBannerTap(banner) : null,
+    final hasLink = banner.ctaLink.trim().isNotEmpty;
+    return MouseRegion(
+      cursor: hasLink ? SystemMouseCursors.click : MouseCursor.defer,
+      child: GestureDetector(
+        onTap: hasLink ? () => _handleBannerTap(banner) : null,
       child: Container(
         width: double.infinity,
         height: double.infinity,
@@ -560,6 +615,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
               ),
           ],
         ),
+      ),
       ),
     );
   }
