@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../core/di/injection_container.dart';
 import '../../core/network/websocket_service.dart';
@@ -16,18 +17,32 @@ import 'app_product_image.dart';
 import 'shimmer_skeleton.dart';
 
 class HeroBannerCarousel extends StatefulWidget {
+  static final RouteObserver<ModalRoute<void>> routeObserver =
+      RouteObserver<ModalRoute<void>>();
+
   const HeroBannerCarousel({super.key});
 
   @override
   State<HeroBannerCarousel> createState() => _HeroBannerCarouselState();
 }
 
-class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
+class _HeroBannerCarouselState extends State<HeroBannerCarousel>
+    with RouteAware, WidgetsBindingObserver {
   static const int _initialPage = 3000;
   late final PageController _pageController;
   int _currentIndex = 0;
-  Timer? _timer;
+  Timer? _autoAdvanceTimer;
   StreamSubscription<Map<String, dynamic>>? _bannerWsSub;
+
+  final Map<String, VideoPlayerController> _videoControllers = {};
+  final Map<String, bool> _videoMuted = {};
+  final Set<String> _videoInitFailed = {};
+  final Set<String> _videoAdvancedForUrl = {};
+  ScrollPosition? _scrollPosition;
+  ModalRoute<void>? _subscribedRoute;
+  bool _isRouteActive = true;
+  bool _isVisibleInViewport = true;
+  bool _isAppResumed = true;
 
   static const List<List<Color>> _fallbackGradients = [
     [Color(0xFFA61E22), Color(0xFF801417)],
@@ -70,6 +85,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _pageController = PageController(initialPage: _initialPage);
     _currentIndex = _initialPage % _banners.length;
 
@@ -79,14 +95,192 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       _fetchBanners(cacheBust: true);
     });
 
-    _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (_pageController.hasClients && _banners.length > 1) {
-        _pageController.nextPage(
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.easeInOutCubic,
-        );
+    _scheduleAutoAdvance();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        HeroBannerCarousel.routeObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      HeroBannerCarousel.routeObserver.subscribe(this, route);
+    }
+
+    final newScrollPos = Scrollable.maybeOf(context)?.position;
+    if (newScrollPos != _scrollPosition) {
+      _scrollPosition?.removeListener(_onScrollChanged);
+      _scrollPosition = newScrollPos;
+      _scrollPosition?.addListener(_onScrollChanged);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onScrollChanged());
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteActive = false;
+    _syncPlaybackState();
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteActive = true;
+    _syncPlaybackState();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isAppResumed = state == AppLifecycleState.resumed;
+    _syncPlaybackState();
+  }
+
+  void _onScrollChanged() {
+    if (!mounted) return;
+    final renderObj = context.findRenderObject();
+    if (renderObj is! RenderBox || !renderObj.hasSize) return;
+    final top = renderObj.localToGlobal(Offset.zero).dy;
+    final height = renderObj.size.height;
+    final bottom = top + height;
+    final screenH = MediaQuery.of(context).size.height;
+    final visibleTop = top.clamp(0.0, screenH);
+    final visibleBottom = bottom.clamp(0.0, screenH);
+    final visibleHeight = (visibleBottom - visibleTop).clamp(0.0, height);
+    final nowVisible = height > 0 && (visibleHeight / height) >= 0.25;
+    if (nowVisible != _isVisibleInViewport) {
+      _isVisibleInViewport = nowVisible;
+      _syncPlaybackState();
+    }
+  }
+
+  bool get _canPlayActiveMedia =>
+      mounted && _isRouteActive && _isVisibleInViewport && _isAppResumed;
+
+  BannerData? get _currentBanner =>
+      _banners.isEmpty ? null : _banners[_currentIndex % _banners.length];
+
+  void _scheduleAutoAdvance({Duration delay = const Duration(seconds: 5)}) {
+    _autoAdvanceTimer?.cancel();
+    if (!_canPlayActiveMedia || _banners.length <= 1) return;
+    final current = _currentBanner;
+    if (current != null &&
+        current.isVideo &&
+        !_videoInitFailed.contains(current.imageUrl)) {
+      // Wait for the active video to finish; fallback timer only if it stalls.
+      _autoAdvanceTimer = Timer(const Duration(seconds: 45), _advanceSlide);
+      return;
+    }
+    _autoAdvanceTimer = Timer(delay, _advanceSlide);
+  }
+
+  void _advanceSlide() {
+    if (!mounted || !_canPlayActiveMedia || _banners.length <= 1) return;
+    if (_pageController.hasClients) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
+  VideoPlayerController _ensureVideoController(BannerData banner) {
+    final url = banner.imageUrl;
+    final existing = _videoControllers[url];
+    if (existing != null) return existing;
+
+    _videoMuted.putIfAbsent(url, () => banner.muted);
+    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    _videoControllers[url] = controller;
+
+    controller.initialize().then((_) async {
+      if (!mounted || _videoControllers[url] != controller) return;
+      await controller.setLooping(false);
+      await controller.setVolume((_videoMuted[url] ?? true) ? 0.0 : 1.0);
+      controller.addListener(() => _onVideoTick(url, controller));
+      if (mounted) setState(() {});
+      _syncPlaybackState();
+    }).catchError((_) {
+      _videoInitFailed.add(url);
+      if (mounted) {
+        setState(() {});
+        _scheduleAutoAdvance(delay: const Duration(seconds: 5));
       }
     });
+
+    return controller;
+  }
+
+  void _onVideoTick(String url, VideoPlayerController controller) {
+    if (!mounted) return;
+    final val = controller.value;
+    if (!val.isInitialized || val.duration <= Duration.zero) return;
+    final isCurrent = _currentBanner?.imageUrl == url;
+    if (!isCurrent || !_canPlayActiveMedia) return;
+
+    final finished = !val.isPlaying &&
+        val.position >= val.duration - const Duration(milliseconds: 250);
+    if (finished && !_videoAdvancedForUrl.contains(url)) {
+      _videoAdvancedForUrl.add(url);
+      if (_banners.length > 1) {
+        _advanceSlide();
+      } else {
+        // Single video banner: loop smoothly
+        controller.seekTo(Duration.zero).then((_) {
+          _videoAdvancedForUrl.remove(url);
+          if (_canPlayActiveMedia) controller.play();
+        });
+      }
+    }
+  }
+
+  Future<void> _syncPlaybackState() async {
+    final current = _currentBanner;
+    for (final entry in _videoControllers.entries) {
+      final url = entry.key;
+      final ctrl = entry.value;
+      if (!ctrl.value.isInitialized) continue;
+      final shouldPlay =
+          _canPlayActiveMedia && current != null && current.isVideo && current.imageUrl == url;
+      if (shouldPlay) {
+        _videoAdvancedForUrl.remove(url);
+        if (!ctrl.value.isPlaying) {
+          if (ctrl.value.duration > Duration.zero &&
+              ctrl.value.position >= ctrl.value.duration - const Duration(milliseconds: 250)) {
+            await ctrl.seekTo(Duration.zero);
+          }
+          try {
+            await ctrl.setVolume((_videoMuted[url] ?? true) ? 0.0 : 1.0);
+            await ctrl.play();
+          } catch (_) {
+            // Browser autoplay policy blocked unmuted playback: fall back to muted autoplay
+            _videoMuted[url] = true;
+            await ctrl.setVolume(0.0);
+            try {
+              await ctrl.play();
+            } catch (_) {}
+            if (mounted) setState(() {});
+          }
+        }
+      } else {
+        if (ctrl.value.isPlaying) {
+          await ctrl.pause();
+        }
+      }
+    }
+    _scheduleAutoAdvance();
+  }
+
+  void _toggleMute(String url) {
+    final ctrl = _videoControllers[url];
+    final nextMuted = !(_videoMuted[url] ?? true);
+    setState(() {
+      _videoMuted[url] = nextMuted;
+    });
+    if (ctrl != null && ctrl.value.isInitialized) {
+      ctrl.setVolume(nextMuted ? 0.0 : 1.0);
+    }
   }
 
   Future<void> _hydrateCachedBanners() async {
@@ -113,13 +307,23 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
       final raw = data[i];
       if (raw is! Map) continue;
       final map = Map<String, dynamic>.from(raw);
+      final url = (map['mediaUrl'] ?? map['imageUrl'] ?? '').toString();
+      final rawType = (map['mediaType'] ?? '').toString().toUpperCase();
+      final urlLower = url.toLowerCase();
+      final isVideo = rawType == 'VIDEO' ||
+          urlLower.contains('/videos/') ||
+          urlLower.contains('.mp4') ||
+          urlLower.contains('.webm') ||
+          urlLower.contains('.mov');
       live.add(BannerData(
         title: (map['title'] ?? '').toString(),
         subtitle: (map['subtitle'] ?? '').toString(),
         tag: (map['tag'] ?? '').toString(),
         buttonText: (map['buttonText'] ?? '').toString(),
         ctaLink: (map['ctaLink'] ?? '').toString(),
-        imageUrl: (map['imageUrl'] ?? '').toString(),
+        imageUrl: url,
+        mediaType: isVideo ? 'VIDEO' : 'IMAGE',
+        muted: map['muted'] != false,
         gradient: _fallbackGradients[i % _fallbackGradients.length],
         icon: Icons.agriculture_rounded,
       ));
@@ -160,6 +364,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
             : _initialPage;
         _currentIndex = (page % nextList.length + nextList.length) % nextList.length;
       });
+      _syncPlaybackState();
     } catch (_) {
       if (mounted && _isLoading) {
         setState(() => _isLoading = false);
@@ -229,8 +434,17 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scrollPosition?.removeListener(_onScrollChanged);
+    if (_subscribedRoute != null) {
+      HeroBannerCarousel.routeObserver.unsubscribe(this);
+    }
+    for (final ctrl in _videoControllers.values) {
+      ctrl.dispose();
+    }
+    _videoControllers.clear();
     _bannerWsSub?.cancel();
-    _timer?.cancel();
+    _autoAdvanceTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -285,6 +499,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                   final realIndex = (idx % _banners.length + _banners.length) % _banners.length;
                   if (_currentIndex != realIndex) {
                     setState(() => _currentIndex = realIndex);
+                    _syncPlaybackState();
                   }
                 },
                 itemBuilder: (context, index) {
@@ -412,11 +627,18 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
   }
 
   Widget _buildBannerCard(BannerData banner, {bool isMobile = false, bool isTablet = false}) {
-    final hasImage = banner.imageUrl.trim().isNotEmpty;
+    final hasMedia = banner.imageUrl.trim().isNotEmpty;
+    final isVideo = hasMedia && banner.isVideo;
+    final hasImage = hasMedia && !isVideo;
     final hasTextContent = banner.tag.trim().isNotEmpty ||
         banner.title.trim().isNotEmpty ||
         banner.subtitle.trim().isNotEmpty ||
         banner.buttonText.trim().isNotEmpty;
+
+    final VideoPlayerController? videoController =
+        isVideo ? _ensureVideoController(banner) : null;
+    final isVideoReady = videoController != null && videoController.value.isInitialized;
+    final isMuted = _videoMuted[banner.imageUrl] ?? banner.muted;
 
     final hasLink = banner.ctaLink.trim().isNotEmpty;
     return MouseRegion(
@@ -427,8 +649,10 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         width: double.infinity,
         height: double.infinity,
         decoration: BoxDecoration(
-          color: hasImage ? const Color(0xFFFBF9F5) : null,
-          gradient: hasImage
+          color: isVideo
+              ? const Color(0xFF0F172A)
+              : (hasImage ? const Color(0xFFFBF9F5) : null),
+          gradient: hasMedia
               ? null
               : LinearGradient(
                   colors: banner.gradient,
@@ -438,6 +662,37 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
         ),
         child: Stack(
           children: [
+            if (isVideo)
+              Positioned.fill(
+                child: isVideoReady &&
+                        videoController.value.size.width > 0 &&
+                        videoController.value.size.height > 0
+                    ? Container(
+                        color: const Color(0xFF0F172A),
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: SizedBox(
+                            width: videoController.value.size.width,
+                            height: videoController.value.size.height,
+                            child: VideoPlayer(videoController),
+                          ),
+                        ),
+                      )
+                    : Container(
+                        color: const Color(0xFF0F172A),
+                        alignment: Alignment.center,
+                        child: _videoInitFailed.contains(banner.imageUrl)
+                            ? const Icon(Icons.videocam_off_outlined, color: Colors.white54, size: 36)
+                            : const SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                      ),
+              ),
             if (hasImage)
               Positioned.fill(
                 child: AppProductImage(
@@ -448,7 +703,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                   fallbackIcon: banner.icon,
                 ),
               ),
-            if (hasImage && hasTextContent)
+            if (hasMedia && hasTextContent)
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -589,7 +844,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                             ],
                           ),
                         ),
-                        if (!isMobile && !hasImage) ...[
+                        if (!isMobile && !hasMedia) ...[
                           SizedBox(width: isTablet ? 24 : 48),
                           Container(
                             padding: EdgeInsets.all(isTablet ? 20 : 28),
@@ -613,6 +868,27 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel> {
                   ),
                 ),
               ),
+            if (isVideo)
+              Positioned(
+                right: isMobile ? 12 : 70,
+                bottom: isMobile ? 12 : 16,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.62),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => _toggleMute(banner.imageUrl),
+                    child: Padding(
+                      padding: EdgeInsets.all(isMobile ? 7 : 9),
+                      child: Icon(
+                        isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                        color: Colors.white,
+                        size: isMobile ? 18 : 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -628,8 +904,12 @@ class BannerData {
   final String buttonText;
   final String ctaLink;
   final String imageUrl;
+  final String mediaType;
+  final bool muted;
   final List<Color> gradient;
   final IconData icon;
+
+  bool get isVideo => mediaType.toUpperCase() == 'VIDEO';
 
   const BannerData({
     required this.title,
@@ -638,6 +918,8 @@ class BannerData {
     required this.buttonText,
     this.ctaLink = '',
     this.imageUrl = '',
+    this.mediaType = 'IMAGE',
+    this.muted = true,
     required this.gradient,
     required this.icon,
   });

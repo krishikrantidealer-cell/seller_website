@@ -20,6 +20,7 @@ import 'presentation/shell/main_shell_view.dart';
 import 'presentation/widgets/app_product_image.dart';
 import 'presentation/widgets/cookie_consent_banner.dart';
 import 'presentation/widgets/floating_whatsapp_button.dart';
+import 'presentation/widgets/hero_banner_carousel.dart';
 
 void main() async {
   WebUrlHelper.captureInitialUrl();
@@ -85,7 +86,10 @@ class SellerWebsiteApp extends StatelessWidget {
                   .toList(),
               theme: AppTheme.lightTheme,
               scrollBehavior: const AppScrollBehavior(),
-              navigatorObservers: [AppProductImage.routeObserver],
+              navigatorObservers: [
+                AppProductImage.routeObserver,
+                HeroBannerCarousel.routeObserver,
+              ],
               home: const MainShellView(),
               builder: (context, child) {
                 return Overlay(
