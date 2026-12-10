@@ -447,7 +447,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
               : (16.0 / 9.0);
           final naturalH = constraints.maxWidth / ar;
           final viewportH = MediaQuery.of(context).size.height;
-          final maxDesktopH = (viewportH - 155.0).clamp(400.0, 780.0);
+          final maxDesktopH = (viewportH - 220.0).clamp(360.0, 620.0);
           bannerHeight = isMobile
               ? naturalH.clamp(180.0, 360.0)
               : naturalH.clamp(320.0, maxDesktopH);
@@ -646,7 +646,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
         height: double.infinity,
         decoration: BoxDecoration(
           color: isVideo
-              ? const Color(0xFF0F172A)
+              ? (isMobile ? const Color(0xFF0F172A) : const Color(0xFFFBF9F5))
               : (hasImage ? const Color(0xFFFBF9F5) : null),
           gradient: hasMedia
               ? null
@@ -660,33 +660,42 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
           children: [
             if (isVideo)
               Positioned.fill(
-                child: isVideoReady &&
-                        videoController.value.size.width > 0 &&
-                        videoController.value.size.height > 0
-                    ? ClipRect(
-                        child: FittedBox(
-                          fit: isMobile ? BoxFit.contain : BoxFit.fill,
-                          child: SizedBox(
-                            width: videoController.value.size.width,
-                            height: videoController.value.size.height,
-                            child: VideoPlayer(videoController),
-                          ),
+                child: Padding(
+                  padding: isMobile
+                      ? EdgeInsets.zero
+                      : EdgeInsets.symmetric(
+                          horizontal: isTablet ? 48 : 96,
+                          vertical: 10,
                         ),
-                      )
-                    : Container(
-                        color: const Color(0xFF0F172A),
-                        alignment: Alignment.center,
-                        child: _videoInitFailed.contains(banner.imageUrl)
-                            ? const Icon(Icons.videocam_off_outlined, color: Colors.white54, size: 36)
-                            : const SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                      ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(isMobile ? 0 : 14),
+                    child: isVideoReady &&
+                            videoController.value.size.width > 0 &&
+                            videoController.value.size.height > 0
+                        ? FittedBox(
+                            fit: isMobile ? BoxFit.contain : BoxFit.fill,
+                            child: SizedBox(
+                              width: videoController.value.size.width,
+                              height: videoController.value.size.height,
+                              child: VideoPlayer(videoController),
+                            ),
+                          )
+                        : Container(
+                            color: const Color(0xFF0F172A),
+                            alignment: Alignment.center,
+                            child: _videoInitFailed.contains(banner.imageUrl)
+                                ? const Icon(Icons.videocam_off_outlined, color: Colors.white54, size: 36)
+                                : const SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                          ),
+                  ),
+                ),
               ),
             if (hasImage)
               Positioned.fill(
@@ -865,8 +874,8 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
               ),
             if (isVideo)
               Positioned(
-                right: isMobile ? 12 : 70,
-                bottom: isMobile ? 12 : 16,
+                right: isMobile ? 12 : (isTablet ? 62 : 112),
+                bottom: isMobile ? 12 : 24,
                 child: Material(
                   color: Colors.black.withValues(alpha: 0.62),
                   shape: const CircleBorder(),
