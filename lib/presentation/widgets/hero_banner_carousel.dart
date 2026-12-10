@@ -138,20 +138,22 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
 
   void _onScrollChanged() {
     if (!mounted) return;
-    final renderObj = context.findRenderObject();
-    if (renderObj is! RenderBox || !renderObj.hasSize) return;
-    final top = renderObj.localToGlobal(Offset.zero).dy;
-    final height = renderObj.size.height;
-    final bottom = top + height;
-    final screenH = MediaQuery.of(context).size.height;
-    final visibleTop = top.clamp(0.0, screenH);
-    final visibleBottom = bottom.clamp(0.0, screenH);
-    final visibleHeight = (visibleBottom - visibleTop).clamp(0.0, height);
-    final nowVisible = height > 0 && (visibleHeight / height) >= 0.25;
-    if (nowVisible != _isVisibleInViewport) {
-      _isVisibleInViewport = nowVisible;
-      _syncPlaybackState();
-    }
+    try {
+      final renderObj = context.findRenderObject();
+      if (renderObj is! RenderBox || !renderObj.hasSize) return;
+      final top = renderObj.localToGlobal(Offset.zero).dy;
+      final height = renderObj.size.height;
+      final bottom = top + height;
+      final screenH = MediaQuery.of(context).size.height;
+      final visibleTop = top.clamp(0.0, screenH);
+      final visibleBottom = bottom.clamp(0.0, screenH);
+      final visibleHeight = (visibleBottom - visibleTop).clamp(0.0, height);
+      final nowVisible = height > 0 && (visibleHeight / height) >= 0.25;
+      if (nowVisible != _isVisibleInViewport) {
+        _isVisibleInViewport = nowVisible;
+        _syncPlaybackState();
+      }
+    } catch (_) {}
   }
 
   bool get _canPlayActiveMedia =>
@@ -445,8 +447,8 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
               : (16.0 / 9.0);
           final naturalH = constraints.maxWidth / ar;
           bannerHeight = isMobile
-              ? naturalH.clamp(180.0, 320.0)
-              : naturalH.clamp(320.0, 760.0);
+              ? naturalH.clamp(180.0, 360.0)
+              : naturalH.clamp(320.0, 1200.0);
         }
 
         if (_isLoading) {
