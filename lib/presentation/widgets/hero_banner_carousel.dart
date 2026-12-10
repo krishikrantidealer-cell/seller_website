@@ -37,7 +37,6 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
   final Map<String, VideoPlayerController> _videoControllers = {};
   final Map<String, bool> _videoMuted = {};
   final Set<String> _videoInitFailed = {};
-  final Set<String> _videoAdvancedForUrl = {};
   ScrollPosition? _scrollPosition;
   ModalRoute<void>? _subscribedRoute;
   bool _isRouteActive = true;
@@ -161,18 +160,21 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
   BannerData? get _currentBanner =>
       _banners.isEmpty ? null : _banners[_currentIndex % _banners.length];
 
-  void _scheduleAutoAdvance({Duration delay = const Duration(seconds: 5)}) {
+  void _scheduleAutoAdvance({Duration? delay}) {
     _autoAdvanceTimer?.cancel();
     if (!_canPlayActiveMedia || _banners.length <= 1) return;
     final current = _currentBanner;
+    if (delay != null) {
+      _autoAdvanceTimer = Timer(delay, _advanceSlide);
+      return;
+    }
     if (current != null &&
         current.isVideo &&
         !_videoInitFailed.contains(current.imageUrl)) {
-      // Wait for the active video to finish; fallback timer only if it stalls.
-      _autoAdvanceTimer = Timer(const Duration(seconds: 45), _advanceSlide);
+      _autoAdvanceTimer = Timer(const Duration(seconds: 30), _advanceSlide);
       return;
     }
-    _autoAdvanceTimer = Timer(delay, _advanceSlide);
+    _autoAdvanceTimer = Timer(const Duration(seconds: 5), _advanceSlide);
   }
 
   void _advanceSlide() {
@@ -196,9 +198,8 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
 
     controller.initialize().then((_) async {
       if (!mounted || _videoControllers[url] != controller) return;
-      await controller.setLooping(false);
+      await controller.setLooping(true);
       await controller.setVolume((_videoMuted[url] ?? true) ? 0.0 : 1.0);
-      controller.addListener(() => _onVideoTick(url, controller));
       if (mounted) setState(() {});
       _syncPlaybackState();
     }).catchError((_) {
@@ -212,29 +213,6 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
     return controller;
   }
 
-  void _onVideoTick(String url, VideoPlayerController controller) {
-    if (!mounted) return;
-    final val = controller.value;
-    if (!val.isInitialized || val.duration <= Duration.zero) return;
-    final isCurrent = _currentBanner?.imageUrl == url;
-    if (!isCurrent || !_canPlayActiveMedia) return;
-
-    final finished = !val.isPlaying &&
-        val.position >= val.duration - const Duration(milliseconds: 250);
-    if (finished && !_videoAdvancedForUrl.contains(url)) {
-      _videoAdvancedForUrl.add(url);
-      if (_banners.length > 1) {
-        _advanceSlide();
-      } else {
-        // Single video banner: loop smoothly
-        controller.seekTo(Duration.zero).then((_) {
-          _videoAdvancedForUrl.remove(url);
-          if (_canPlayActiveMedia) controller.play();
-        });
-      }
-    }
-  }
-
   Future<void> _syncPlaybackState() async {
     final current = _currentBanner;
     for (final entry in _videoControllers.entries) {
@@ -244,7 +222,6 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       final shouldPlay =
           _canPlayActiveMedia && current != null && current.isVideo && current.imageUrl == url;
       if (shouldPlay) {
-        _videoAdvancedForUrl.remove(url);
         if (!ctrl.value.isPlaying) {
           if (ctrl.value.duration > Duration.zero &&
               ctrl.value.position >= ctrl.value.duration - const Duration(milliseconds: 250)) {
@@ -667,10 +644,9 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
                 child: isVideoReady &&
                         videoController.value.size.width > 0 &&
                         videoController.value.size.height > 0
-                    ? Container(
-                        color: const Color(0xFF0F172A),
+                    ? ClipRect(
                         child: FittedBox(
-                          fit: BoxFit.contain,
+                          fit: BoxFit.fill,
                           child: SizedBox(
                             width: videoController.value.size.width,
                             height: videoController.value.size.height,
