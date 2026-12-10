@@ -646,7 +646,8 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
                         videoController.value.size.height > 0
                     ? ClipRect(
                         child: FittedBox(
-                          fit: BoxFit.fill,
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -0.15),
                           child: SizedBox(
                             width: videoController.value.size.width,
                             height: videoController.value.size.height,
