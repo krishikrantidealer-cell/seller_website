@@ -703,7 +703,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
                   imageUrl: banner.imageUrl,
                   width: double.infinity,
                   height: double.infinity,
-                  fit: isMobile ? BoxFit.contain : BoxFit.cover,
+                  fit: BoxFit.contain,
                   fallbackIcon: banner.icon,
                 ),
               ),
