@@ -446,9 +446,11 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
               ? ctrl.value.aspectRatio
               : (16.0 / 9.0);
           final naturalH = constraints.maxWidth / ar;
+          final viewportH = MediaQuery.of(context).size.height;
+          final maxDesktopH = (viewportH - 180.0).clamp(360.0, 660.0);
           bannerHeight = isMobile
               ? naturalH.clamp(180.0, 360.0)
-              : naturalH.clamp(320.0, 1200.0);
+              : naturalH.clamp(320.0, maxDesktopH);
         }
 
         if (_isLoading) {
