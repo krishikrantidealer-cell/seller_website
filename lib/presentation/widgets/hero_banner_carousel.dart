@@ -432,9 +432,22 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       builder: (context, constraints) {
         final isMobile = constraints.maxWidth < 650;
         final isTablet = constraints.maxWidth < 950;
-        final bannerHeight = isMobile
+        double bannerHeight = isMobile
             ? (constraints.maxWidth / 3.0).clamp(125.0, 240.0)
             : (constraints.maxWidth / 3.0).clamp(240.0, 640.0);
+        final active = _currentBanner;
+        if (active != null && active.isVideo && !_videoInitFailed.contains(active.imageUrl)) {
+          final ctrl = _videoControllers[active.imageUrl];
+          final ar = (ctrl != null &&
+                  ctrl.value.isInitialized &&
+                  ctrl.value.aspectRatio > 0)
+              ? ctrl.value.aspectRatio
+              : (16.0 / 9.0);
+          final naturalH = constraints.maxWidth / ar;
+          bannerHeight = isMobile
+              ? naturalH.clamp(180.0, 320.0)
+              : naturalH.clamp(320.0, 760.0);
+        }
 
         if (_isLoading) {
           return SizedBox(
@@ -464,7 +477,9 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
           );
         }
 
-        return SizedBox(
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
           width: double.infinity,
           height: bannerHeight,
           child: Stack(
@@ -646,8 +661,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
                         videoController.value.size.height > 0
                     ? ClipRect(
                         child: FittedBox(
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(0, -0.15),
+                          fit: BoxFit.contain,
                           child: SizedBox(
                             width: videoController.value.size.width,
                             height: videoController.value.size.height,
