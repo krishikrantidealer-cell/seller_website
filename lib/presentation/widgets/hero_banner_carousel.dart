@@ -673,7 +673,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
                             videoController.value.size.width > 0 &&
                             videoController.value.size.height > 0
                         ? FittedBox(
-                            fit: isMobile ? BoxFit.contain : BoxFit.fill,
+                            fit: BoxFit.contain,
                             child: SizedBox(
                               width: videoController.value.size.width,
                               height: videoController.value.size.height,
