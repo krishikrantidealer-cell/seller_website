@@ -37,6 +37,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
   final Map<String, VideoPlayerController> _videoControllers = {};
   final Map<String, bool> _videoMuted = {};
   final Set<String> _videoInitFailed = {};
+  final Set<String> _userPausedUrls = {};
   ScrollPosition? _scrollPosition;
   ModalRoute<void>? _subscribedRoute;
   bool _isRouteActive = true;
@@ -221,8 +222,11 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       final url = entry.key;
       final ctrl = entry.value;
       if (!ctrl.value.isInitialized) continue;
-      final shouldPlay =
-          _canPlayActiveMedia && current != null && current.isVideo && current.imageUrl == url;
+      final shouldPlay = _canPlayActiveMedia &&
+          current != null &&
+          current.isVideo &&
+          current.imageUrl == url &&
+          !_userPausedUrls.contains(url);
       if (shouldPlay) {
         if (!ctrl.value.isPlaying) {
           if (ctrl.value.duration > Duration.zero &&
@@ -249,6 +253,25 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       }
     }
     _scheduleAutoAdvance();
+  }
+
+  void _togglePlayPause(String url) {
+    final ctrl = _videoControllers[url];
+    final wasPaused = _userPausedUrls.contains(url);
+    setState(() {
+      if (wasPaused) {
+        _userPausedUrls.remove(url);
+      } else {
+        _userPausedUrls.add(url);
+      }
+    });
+    if (ctrl != null && ctrl.value.isInitialized) {
+      if (wasPaused) {
+        ctrl.play();
+      } else {
+        ctrl.pause();
+      }
+    }
   }
 
   void _toggleMute(String url) {
@@ -447,7 +470,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
               : (16.0 / 9.0);
           final naturalH = constraints.maxWidth / ar;
           final viewportH = MediaQuery.of(context).size.height;
-          final maxDesktopH = (viewportH - 155.0).clamp(400.0, 780.0);
+          final maxDesktopH = (viewportH - 230.0).clamp(380.0, 620.0);
           bannerHeight = isMobile
               ? naturalH.clamp(180.0, 360.0)
               : naturalH.clamp(320.0, maxDesktopH);
@@ -645,9 +668,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
         width: double.infinity,
         height: double.infinity,
         decoration: BoxDecoration(
-          color: isVideo
-              ? const Color(0xFF0F172A)
-              : (hasImage ? const Color(0xFFFBF9F5) : null),
+          color: (isVideo || hasImage) ? const Color(0xFFFBF9F5) : null,
           gradient: hasMedia
               ? null
               : LinearGradient(
@@ -674,16 +695,16 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
                         ),
                       )
                     : Container(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFFFBF9F5),
                         alignment: Alignment.center,
                         child: _videoInitFailed.contains(banner.imageUrl)
-                            ? const Icon(Icons.videocam_off_outlined, color: Colors.white54, size: 36)
+                            ? const Icon(Icons.videocam_off_outlined, color: AppColors.textMuted, size: 36)
                             : const SizedBox(
                                 width: 28,
                                 height: 28,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.5,
-                                  color: Colors.white70,
+                                  color: AppColors.primaryCrimson,
                                 ),
                               ),
                       ),
@@ -867,21 +888,47 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
               Positioned(
                 right: isMobile ? 12 : 70,
                 bottom: isMobile ? 12 : 16,
-                child: Material(
-                  color: Colors.black.withValues(alpha: 0.62),
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _toggleMute(banner.imageUrl),
-                    child: Padding(
-                      padding: EdgeInsets.all(isMobile ? 7 : 9),
-                      child: Icon(
-                        isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                        color: Colors.white,
-                        size: isMobile ? 18 : 20,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _toggleMute(banner.imageUrl),
+                        child: Padding(
+                          padding: EdgeInsets.all(isMobile ? 7 : 9),
+                          child: Icon(
+                            isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                            color: AppColors.textPrimary,
+                            size: isMobile ? 17 : 19,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _togglePlayPause(banner.imageUrl),
+                        child: Padding(
+                          padding: EdgeInsets.all(isMobile ? 7 : 9),
+                          child: Icon(
+                            _userPausedUrls.contains(banner.imageUrl)
+                                ? Icons.play_arrow_rounded
+                                : Icons.pause_rounded,
+                            color: AppColors.textPrimary,
+                            size: isMobile ? 17 : 19,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
