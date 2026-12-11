@@ -31,6 +31,7 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
   static const int _initialPage = 3000;
   late final PageController _pageController;
   int _currentIndex = 0;
+  bool _hasAlignedInitialPage = false;
   Timer? _autoAdvanceTimer;
   StreamSubscription<Map<String, dynamic>>? _bannerWsSub;
 
@@ -271,10 +272,18 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       if (decoded is! List || decoded.isEmpty) return;
       final cached = _parseBanners(decoded);
       if (cached.isNotEmpty && mounted && _isLoading) {
+        final alignedPage = (_initialPage ~/ cached.length) * cached.length;
         setState(() {
           _banners = cached;
           _isLoading = false;
-          _currentIndex = _initialPage % cached.length;
+          _currentIndex = 0;
+          _hasAlignedInitialPage = true;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _pageController.hasClients) {
+            _pageController.jumpToPage(alignedPage);
+          }
+          _syncPlaybackState();
         });
       }
     } catch (_) {}
@@ -335,15 +344,31 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
 
       if (!mounted) return;
       final nextList = live.isNotEmpty ? live : _defaultBanners;
-      setState(() {
-        _banners = nextList;
-        _isLoading = false;
-        final page = _pageController.hasClients
-            ? (_pageController.page?.round() ?? _initialPage)
-            : _initialPage;
-        _currentIndex = (page % nextList.length + nextList.length) % nextList.length;
-      });
-      _syncPlaybackState();
+      if (!_hasAlignedInitialPage) {
+        final alignedPage = (_initialPage ~/ nextList.length) * nextList.length;
+        setState(() {
+          _banners = nextList;
+          _isLoading = false;
+          _currentIndex = 0;
+          _hasAlignedInitialPage = true;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _pageController.hasClients) {
+            _pageController.jumpToPage(alignedPage);
+          }
+          _syncPlaybackState();
+        });
+      } else {
+        setState(() {
+          _banners = nextList;
+          _isLoading = false;
+          final page = _pageController.hasClients
+              ? (_pageController.page?.round() ?? _initialPage)
+              : _initialPage;
+          _currentIndex = (page % nextList.length + nextList.length) % nextList.length;
+        });
+        _syncPlaybackState();
+      }
     } catch (_) {
       if (mounted && _isLoading) {
         setState(() => _isLoading = false);
