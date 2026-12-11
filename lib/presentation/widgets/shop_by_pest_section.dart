@@ -369,7 +369,7 @@ class _ShopByPestSectionState extends State<ShopByPestSection> {
                                   child: ListView.separated(
                                     controller: _scrollController,
                                     scrollDirection: Axis.horizontal,
-                                    clipBehavior: Clip.none,
+                                    clipBehavior: Clip.hardEdge,
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 6,
                                       horizontal: 2,

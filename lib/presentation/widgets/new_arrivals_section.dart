@@ -189,12 +189,12 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                         return false;
                       },
                       child: Stack(
-                        clipBehavior: Clip.none,
+                        clipBehavior: widget.isMobile ? Clip.none : Clip.hardEdge,
                         children: [
                           ListView.separated(
                             controller: _scrollController,
                             scrollDirection: Axis.horizontal,
-                            clipBehavior: Clip.none,
+                            clipBehavior: widget.isMobile ? Clip.none : Clip.hardEdge,
                             physics: const ClampingScrollPhysics(),
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             itemCount: products.length,

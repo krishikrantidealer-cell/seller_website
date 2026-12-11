@@ -222,12 +222,12 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                   return false;
                 },
                 child: Stack(
-                  clipBehavior: Clip.none,
+                  clipBehavior: widget.isMobile ? Clip.none : Clip.hardEdge,
                   children: [
                     ListView.separated(
                       controller: _scrollController,
                       scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
+                      clipBehavior: widget.isMobile ? Clip.none : Clip.hardEdge,
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       itemCount: widget.products.length,
                       separatorBuilder: (context, index) =>
