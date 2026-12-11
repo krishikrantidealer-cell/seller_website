@@ -601,10 +601,12 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   child: SizedBox(
                     height: widget.isMobile ? 124 : 142,
                     child: Stack(
+                      clipBehavior: Clip.none,
                       children: [
                         ListView.separated(
                           controller: _scrollController,
                           scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.none,
                           padding: EdgeInsets.symmetric(
                             horizontal: horizontalPad,
                             vertical: widget.isMobile ? 4 : 6,

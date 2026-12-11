@@ -194,6 +194,7 @@ class _NewArrivalsSectionState extends State<NewArrivalsSection> {
                           ListView.separated(
                             controller: _scrollController,
                             scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
                             physics: const ClampingScrollPhysics(),
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             itemCount: products.length,

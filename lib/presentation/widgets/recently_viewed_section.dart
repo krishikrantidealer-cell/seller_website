@@ -227,6 +227,7 @@ class _RecentlyViewedSectionState extends State<RecentlyViewedSection> {
                     ListView.separated(
                       controller: _scrollController,
                       scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       itemCount: widget.products.length,
                       separatorBuilder: (context, index) =>
