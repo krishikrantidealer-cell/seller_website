@@ -9,6 +9,7 @@ class WebUrlHelper {
   static bool get isFastrrSuccess => false;
   static void setBaseRoute(String route) {}
   static void pushRoute(String route) {}
+  static void replaceCurrentRoute(String route) {}
   static void popRoute(String route) {}
   static void clearQueryParams() {}
 }

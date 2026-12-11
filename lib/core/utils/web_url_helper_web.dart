@@ -95,6 +95,16 @@ class WebUrlHelper {
     _applyUrl(norm, push: true);
   }
 
+  static void replaceCurrentRoute(String route) {
+    final norm = _normalize(route);
+    if (_routeStack.isEmpty) {
+      _routeStack.add(norm);
+    } else {
+      _routeStack[_routeStack.length - 1] = norm;
+    }
+    _applyUrl(norm, push: false);
+  }
+
   static void popRoute(String route) {
     final norm = _normalize(route);
     final idx = _routeStack.lastIndexOf(norm);

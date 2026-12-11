@@ -52,24 +52,86 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   List<ProductItem> get _allProducts => ProductController.instance.products;
 
+  String _slugify(String value) {
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll('&', 'and')
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+  }
+
   String get _routeName {
-    if (widget.initialTechnicalName != null &&
-        widget.initialTechnicalName!.trim().isNotEmpty) {
-      return '/technical/${Uri.encodeComponent(widget.initialTechnicalName!.trim())}';
+    if (_selectedTechnicalName != null &&
+        _selectedTechnicalName!.trim().isNotEmpty) {
+      return '/technical/${Uri.encodeComponent(_selectedTechnicalName!.trim())}';
     }
-    return widget.isBestSellersOnly
-        ? '/best-sellers'
-        : '/category/${Uri.encodeComponent(widget.initialCategoryId)}';
+    if (_isBestSellersMode) {
+      return '/best-sellers';
+    }
+    final activeCat = CategoryController.instance.findCategory(_selectedCategory);
+    final isHexId = RegExp(r'^[a-f0-9]{24}$', caseSensitive: false)
+        .hasMatch(_selectedCategory.trim());
+    final catSegment = _selectedCategory == 'all'
+        ? 'all'
+        : (activeCat != null && isHexId)
+            ? _slugify(activeCat.name)
+            : Uri.encodeComponent(_selectedCategory.trim());
+    if (_selectedSubcategory != null && _selectedSubcategory!.trim().isNotEmpty) {
+      String subSegment = _slugify(_selectedSubcategory!);
+      if (activeCat != null) {
+        for (final g in activeCat.groups) {
+          if (g.name.toLowerCase() == _selectedSubcategory!.trim().toLowerCase() ||
+              (g.slug?.toLowerCase() == _selectedSubcategory!.trim().toLowerCase())) {
+            subSegment = (g.slug != null && g.slug!.trim().isNotEmpty)
+                ? g.slug!.trim()
+                : _slugify(g.name);
+            break;
+          }
+        }
+      }
+      if (subSegment.isNotEmpty) {
+        return '/category/$catSegment/$subSegment';
+      }
+    }
+    return '/category/$catSegment';
+  }
+
+  void _syncUrl() {
+    WebUrlHelper.replaceCurrentRoute(_routeName);
+  }
+
+  void _resolveSubcategoryFromSlug() {
+    final sub = _selectedSubcategory?.trim();
+    if (sub == null || sub.isEmpty) return;
+    final activeCat = CategoryController.instance.findCategory(_selectedCategory);
+    if (activeCat == null) return;
+    final subLower = sub.toLowerCase();
+    for (final g in activeCat.groups) {
+      if (g.name.toLowerCase() == subLower ||
+          (g.slug?.toLowerCase() == subLower) ||
+          _slugify(g.name) == subLower) {
+        _selectedSubcategory = g.name;
+        return;
+      }
+    }
+    for (final s in activeCat.subcategories) {
+      if (s.toLowerCase() == subLower || _slugify(s) == subLower) {
+        _selectedSubcategory = s;
+        return;
+      }
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    WebUrlHelper.pushRoute(_routeName);
     _selectedCategory = widget.initialCategoryId;
     _selectedSubcategory = widget.initialSubcategory;
     _selectedTechnicalName = widget.initialTechnicalName;
     _isBestSellersMode = widget.isBestSellersOnly;
+    _resolveSubcategoryFromSlug();
+    WebUrlHelper.pushRoute(_routeName);
     CategoryController.instance.addListener(_onCatalogUpdated);
     ProductController.instance.addListener(_onCatalogUpdated);
 
@@ -98,6 +160,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
 
   void _onCatalogUpdated() {
     if (mounted) {
+      _resolveSubcategoryFromSlug();
       setState(() {});
     }
   }
@@ -268,6 +331,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
                             _selectedSubcategory = subcategory;
                             _selectedTechnicalName = null;
                           });
+                          _syncUrl();
                         },
                       ),
                   ],
@@ -626,6 +690,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           isMobile: isMobile,
           onTap: () {
             setState(() => _selectedSubcategory = null);
+            _syncUrl();
           },
         ),
       ];
@@ -644,6 +709,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
               isMobile: isMobile,
               onTap: () {
                 setState(() => _selectedSubcategory = group.name);
+                _syncUrl();
               },
             ),
           );
@@ -659,6 +725,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
               isMobile: isMobile,
               onTap: () {
                 setState(() => _selectedSubcategory = sub);
+                _syncUrl();
               },
             ),
           );
@@ -708,6 +775,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
             _selectedCategory = 'all';
             _selectedSubcategory = null;
           });
+          _syncUrl();
         },
       ),
       ...categories.map((cat) {
@@ -724,6 +792,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
               _selectedCategory = cat.id;
               _selectedSubcategory = null;
             });
+            _syncUrl();
           },
         );
       }),
@@ -836,6 +905,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
       return InkWell(
         onTap: () {
           setState(() => _selectedSubcategory = isSelected ? null : sub);
+          _syncUrl();
         },
         borderRadius: BorderRadius.circular(12),
         child: Container(
@@ -955,6 +1025,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
                 _selectedTechnicalName = null;
                 _searchFilter = '';
               });
+              _syncUrl();
             },
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Reset All Filters'),
@@ -980,6 +1051,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           _selectedSubcategory = sub;
           _selectedTechnicalName = null;
         });
+        _syncUrl();
       },
       onAllProductsSelected: () {
         setState(() {
@@ -987,6 +1059,7 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           _selectedSubcategory = null;
           _selectedTechnicalName = null;
         });
+        _syncUrl();
       },
     );
   }

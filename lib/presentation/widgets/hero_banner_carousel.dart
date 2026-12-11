@@ -398,10 +398,23 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       return;
     }
     if (normalized.startsWith('/category/')) {
-      final catId = Uri.decodeComponent(normalized.substring('/category/'.length).split('?').first.trim());
+      final rawSegments = normalized
+          .substring('/category/'.length)
+          .split('?')
+          .first
+          .split('/')
+          .where((s) => s.trim().isNotEmpty)
+          .toList();
+      final catId = rawSegments.isNotEmpty ? Uri.decodeComponent(rawSegments[0].trim()) : '';
+      final subId = rawSegments.length > 1 ? Uri.decodeComponent(rawSegments[1].trim()) : null;
       if (catId.isNotEmpty) {
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => CategoryDetailView(initialCategoryId: catId)),
+          MaterialPageRoute(
+            builder: (_) => CategoryDetailView(
+              initialCategoryId: catId,
+              initialSubcategory: subId,
+            ),
+          ),
         );
       }
       return;
