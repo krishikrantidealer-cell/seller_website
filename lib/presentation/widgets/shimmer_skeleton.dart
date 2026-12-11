@@ -139,6 +139,7 @@ class _ShimmerBoxState extends State<ShimmerBox>
 class ProductGridSkeleton extends StatelessWidget {
   final int crossAxisCount;
   final double mainAxisExtent;
+  final double? childAspectRatio;
   final int itemCount;
   final double spacing;
 
@@ -146,6 +147,7 @@ class ProductGridSkeleton extends StatelessWidget {
     super.key,
     required this.crossAxisCount,
     this.mainAxisExtent = 340,
+    this.childAspectRatio,
     this.itemCount = 8,
     this.spacing = 16,
   });
@@ -161,7 +163,8 @@ class ProductGridSkeleton extends StatelessWidget {
           crossAxisCount: crossAxisCount,
           crossAxisSpacing: spacing,
           mainAxisSpacing: spacing,
-          mainAxisExtent: mainAxisExtent,
+          childAspectRatio: childAspectRatio ?? 1.0,
+          mainAxisExtent: childAspectRatio != null ? null : mainAxisExtent,
         ),
         itemBuilder: (_, _) => Container(
           decoration: BoxDecoration(

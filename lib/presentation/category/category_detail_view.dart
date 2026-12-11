@@ -19,6 +19,7 @@ import '../widgets/cart_drawer.dart';
 import '../widgets/cart_toast.dart';
 import '../widgets/mobile_navigation_drawer.dart';
 import '../widgets/product_card.dart';
+import '../widgets/shimmer_skeleton.dart';
 import '../widgets/web_footer.dart';
 import '../product_detail/product_detail_view.dart';
 
@@ -415,7 +416,14 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
                               48,
                             ),
                             sliver: SliverToBoxAdapter(
-                              child: _buildEmptyState(isMobile),
+                              child: _isCatalogLoading
+                                  ? ProductGridSkeleton(
+                                      crossAxisCount: crossAxisCount,
+                                      childAspectRatio: childAspectRatio,
+                                      spacing: spacing,
+                                      itemCount: crossAxisCount * 2,
+                                    )
+                                  : _buildEmptyState(isMobile),
                             ),
                           )
                         else
@@ -673,9 +681,32 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
     return baseList.length;
   }
 
+  bool get _isCatalogLoading =>
+      !ProductController.instance.hasLoadedFromApi ||
+      ProductController.instance.isLoading ||
+      (CategoryController.instance.isLoading &&
+          CategoryController.instance.categories.isEmpty);
+
   Widget _buildCategoryPills(bool isMobile) {
     final categories = CategoryController.instance.categories;
     final activeCat = CategoryController.instance.findCategory(_selectedCategory);
+
+    if (categories.isEmpty && CategoryController.instance.isLoading) {
+      return ShimmerScope(
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(
+            6,
+            (i) => ShimmerBox(
+              width: i == 0 ? 130 : 95 + (i % 3) * 18,
+              height: isMobile ? 32 : 36,
+              borderRadius: 999,
+            ),
+          ),
+        ),
+      );
+    }
 
     // If a major category is selected, show its categories as the pill row
     if (activeCat != null) {
