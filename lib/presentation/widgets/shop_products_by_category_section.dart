@@ -20,6 +20,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
 
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-category';
+  static const String _v = '?v=2';
   static const Color _brandRed = Color(0xFFC81E1E);
 
   void _openTarget(List<String> keywords, String fallbackName) {
@@ -144,7 +145,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 child: _HoverCategoryTile(
                   title: 'Fungicides',
                   subtitle: 'Fungal Disease Control',
-                  imageUrl: '$_gcsBase/fungicides.png',
+                  imageUrl: '$_gcsBase/fungicides.png$_v',
                   gradient: const [Color(0xFFF3F8FF), Color(0xFFDCEBFC)],
                   borderColor: const Color(0xFFCDE0FA),
                   onTap: () => _openTarget(['fungicide'], 'Fungicides'),
@@ -155,7 +156,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 child: _HoverCategoryTile(
                   title: 'Bio Products',
                   subtitle: 'Biological Solutions',
-                  imageUrl: '$_gcsBase/bio-products.png',
+                  imageUrl: '$_gcsBase/bio-products.png$_v',
                   gradient: const [Color(0xFFF3FBF4), Color(0xFFDDF3E0)],
                   borderColor: const Color(0xFFCBEAD0),
                   onTap: () => _openTarget(
@@ -176,7 +177,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 child: _HoverCategoryTile(
                   title: 'Plant Growth Regulators',
                   subtitle: 'Plant Growth Support',
-                  imageUrl: '$_gcsBase/pgrs.png',
+                  imageUrl: '$_gcsBase/pgrs.png$_v',
                   gradient: const [Color(0xFFFAF3FD), Color(0xFFEDE0F7)],
                   borderColor: const Color(0xFFE2CEEF),
                   onTap: () => _openTarget(
@@ -190,7 +191,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 child: _HoverCategoryTile(
                   title: 'Fertilizers',
                   subtitle: 'Crop Nutrition',
-                  imageUrl: '$_gcsBase/bio-pesticide.png',
+                  imageUrl: '$_gcsBase/bio-pesticide.png$_v',
                   gradient: const [Color(0xFFF6FBEF), Color(0xFFE6F4D7)],
                   borderColor: const Color(0xFFD5EBC0),
                   onTap: () => _openTarget(['fertilizer'], 'Fertilizers'),
@@ -201,7 +202,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _HoverWideBottomTile(
-          imageUrl: '$_gcsBase/npk.png',
+          imageUrl: '$_gcsBase/npk.png$_v',
           onTap: () => _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
         ),
       ],
@@ -217,7 +218,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
           Expanded(
             flex: 38,
             child: _DesktopFeaturedInsecticidesCard(
-              imageUrl: '$_gcsBase/insecticides.png',
+              imageUrl: '$_gcsBase/insecticides.png$_v',
               onTap: () => _openTarget(['insecticide'], 'Insecticides'),
             ),
           ),
@@ -238,7 +239,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           subtitle: 'Fungal Disease Control',
                           badgeIcon: Icons.shield_outlined,
                           badgeColor: const Color(0xFF15803D),
-                          imageUrl: '$_gcsBase/fungicides.png',
+                          imageUrl: '$_gcsBase/fungicides.png$_v',
                           gradient: const [
                             Color(0xFFF5FBF6),
                             Color(0xFFE0F3E3),
@@ -254,7 +255,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           subtitle: 'Crop Nutrition',
                           badgeIcon: Icons.wb_sunny_outlined,
                           badgeColor: const Color(0xFFB45309),
-                          imageUrl: '$_gcsBase/bio-pesticide.png',
+                          imageUrl: '$_gcsBase/bio-pesticide.png$_v',
                           gradient: const [
                             Color(0xFFFFFAF2),
                             Color(0xFFF7E4C9),
@@ -279,7 +280,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           subtitle: 'Biological Solutions',
                           badgeIcon: Icons.eco_outlined,
                           badgeColor: const Color(0xFF15803D),
-                          imageUrl: '$_gcsBase/bio-products.png',
+                          imageUrl: '$_gcsBase/bio-products.png$_v',
                           gradient: const [
                             Color(0xFFF4FBF5),
                             Color(0xFFDEF2E1),
@@ -298,7 +299,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           subtitle: 'Plant Growth Support',
                           badgeIcon: Icons.trending_up_rounded,
                           badgeColor: const Color(0xFF9F1239),
-                          imageUrl: '$_gcsBase/pgrs.png',
+                          imageUrl: '$_gcsBase/pgrs.png$_v',
                           gradient: const [
                             Color(0xFFFEF4F5),
                             Color(0xFFF9DFE3),
@@ -318,7 +319,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 SizedBox(
                   height: 164,
                   child: _DesktopWideBottomCard(
-                    imageUrl: '$_gcsBase/npk.png',
+                    imageUrl: '$_gcsBase/npk.png$_v',
                     onTap: () =>
                         _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
                   ),
@@ -425,9 +426,9 @@ class ShopProductsByCategorySection extends StatelessWidget {
             Expanded(
               flex: 6,
               child: SizedBox(
-                height: 164,
+                height: 112,
                 child: AppProductImage(
-                  imageUrl: '$_gcsBase/insecticides.png',
+                  imageUrl: '$_gcsBase/insecticides.png$_v',
                   fit: BoxFit.contain,
                 ),
               ),
@@ -1152,7 +1153,7 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
                       scale: _hovered ? 1.05 : 1.0,
                       duration: const Duration(milliseconds: 160),
                       child: SizedBox(
-                        height: 124,
+                        height: 92,
                         width: double.infinity,
                         child: AppProductImage(
                           imageUrl: widget.imageUrl,
@@ -1273,8 +1274,8 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
                 scale: _hovered ? 1.05 : 1.0,
                 duration: const Duration(milliseconds: 160),
                 child: SizedBox(
-                  width: 150,
-                  height: 108,
+                  width: 132,
+                  height: 74,
                   child: AppProductImage(
                     imageUrl: widget.imageUrl,
                     fit: BoxFit.contain,
