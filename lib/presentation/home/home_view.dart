@@ -679,6 +679,7 @@ class _HomeViewState extends State<HomeView> {
                 ),
                 child: ShopProductsByCategorySection(
                   categories: categories,
+                  allProducts: allProducts,
                   isMobile: MediaQuery.of(context).size.width < 600,
                   onSelectCategory: _openCategoryDetail,
                   onViewAllCategories: () => _openCategoryDetail('all', null),

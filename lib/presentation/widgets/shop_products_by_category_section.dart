@@ -6,6 +6,7 @@ import 'view_all_pill_button.dart';
 
 class ShopProductsByCategorySection extends StatelessWidget {
   final List<CategoryItem> categories;
+  final List<ProductItem> allProducts;
   final bool isMobile;
   final void Function(String categoryId, String? subcategory) onSelectCategory;
   final VoidCallback onViewAllCategories;
@@ -13,6 +14,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
   const ShopProductsByCategorySection({
     super.key,
     required this.categories,
+    this.allProducts = const [],
     required this.isMobile,
     required this.onSelectCategory,
     required this.onViewAllCategories,
@@ -23,23 +25,96 @@ class ShopProductsByCategorySection extends StatelessWidget {
   static const String _v = '?v=3';
   static const Color _brandRed = Color(0xFFC81E1E);
 
-  void _openTarget(List<String> keywords, String fallbackName) {
-    for (final cat in categories) {
-      final catLower = cat.name.toLowerCase();
-      if (keywords.any(catLower.contains)) {
-        onSelectCategory(cat.id, null);
-        return;
-      }
-      for (final sub in cat.subcategories) {
-        final subLower = sub.toLowerCase();
-        if (keywords.any(subLower.contains)) {
-          onSelectCategory(cat.id, sub);
+  bool _groupHasProducts(CategoryGroup g) {
+    if (allProducts.isEmpty) return true;
+    final gId = g.id?.trim().toLowerCase() ?? '';
+    final gName = g.name.trim().toLowerCase();
+    return allProducts.any((p) {
+      final byId = gId.isNotEmpty &&
+          (p.categoryId?.trim().toLowerCase() == gId ||
+              p.subCategoryIds.any((id) => id.trim().toLowerCase() == gId));
+      final byName = p.category.trim().toLowerCase() == gName;
+      return byId || byName;
+    });
+  }
+
+  void _openMatched(
+    bool Function(String lowerName) match,
+    String fallbackName, {
+    bool preferRoot = false,
+  }) {
+    if (preferRoot) {
+      for (final cat in categories) {
+        if (match(cat.name.trim().toLowerCase())) {
+          onSelectCategory(cat.id, null);
           return;
         }
       }
     }
+
+    CategoryItem? firstCat;
+    CategoryGroup? firstGroup;
+    for (final cat in categories) {
+      for (final g in cat.groups) {
+        if (!match(g.name.trim().toLowerCase())) continue;
+        firstCat ??= cat;
+        firstGroup ??= g;
+        if (_groupHasProducts(g)) {
+          onSelectCategory(cat.id, g.name);
+          return;
+        }
+      }
+    }
+
+    if (firstCat != null && firstGroup != null) {
+      onSelectCategory(firstCat.id, firstGroup.name);
+      return;
+    }
+
+    for (final cat in categories) {
+      if (match(cat.name.trim().toLowerCase())) {
+        onSelectCategory(cat.id, null);
+        return;
+      }
+    }
     onSelectCategory(fallbackName, null);
   }
+
+  void _openInsecticides() => _openMatched(
+        (n) => n.contains('insecticid') && !n.contains('bio'),
+        'Insecticides',
+      );
+
+  void _openFungicides() => _openMatched(
+        (n) => n.contains('fungicid') && !n.contains('bio'),
+        'Fungicides',
+      );
+
+  void _openBioProducts() => _openMatched(
+        (n) =>
+            n.contains('bio pesticide') ||
+            n.contains('bio fertilizer') ||
+            n.contains('bio fertlizer') ||
+            n.contains('bio fungicide') ||
+            n.contains('bio product'),
+        'Bio Products',
+      );
+
+  void _openPgr() => _openMatched(
+        (n) => n.contains('plant growth') || n.contains('pgr'),
+        'Plant Growth Regulators',
+      );
+
+  void _openFertilizers() => _openMatched(
+        (n) => n == 'fertilizers' || n == 'fertilizer',
+        'Fertilizers',
+        preferRoot: true,
+      );
+
+  void _openNpk() => _openMatched(
+        (n) => n.contains('water soluble') || n.contains('npk'),
+        'Water Soluble Fertilizers',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +212,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
       children: [
         _MobileFeaturedCard(
           imageUrl: '$_gcsBase/insecticides.png$_v',
-          onTap: () => _openTarget(['insecticide'], 'Insecticides'),
+          onTap: _openInsecticides,
         ),
         const SizedBox(height: 8),
         IntrinsicHeight(
@@ -151,7 +226,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   imageUrl: '$_gcsBase/fungicides.png$_v',
                   gradient: const [Color(0xFFF3F8FF), Color(0xFFDCEBFC)],
                   borderColor: const Color(0xFFCDE0FA),
-                  onTap: () => _openTarget(['fungicide'], 'Fungicides'),
+                  onTap: _openFungicides,
                 ),
               ),
               const SizedBox(width: 8),
@@ -162,10 +237,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   imageUrl: '$_gcsBase/bio-products.png$_v',
                   gradient: const [Color(0xFFF3FBF4), Color(0xFFDDF3E0)],
                   borderColor: const Color(0xFFCBEAD0),
-                  onTap: () => _openTarget(
-                    ['bio product', 'bio-product', 'bio'],
-                    'Bio Products',
-                  ),
+                  onTap: _openBioProducts,
                 ),
               ),
             ],
@@ -183,10 +255,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   imageUrl: '$_gcsBase/pgrs.png$_v',
                   gradient: const [Color(0xFFFAF3FD), Color(0xFFEDE0F7)],
                   borderColor: const Color(0xFFE2CEEF),
-                  onTap: () => _openTarget(
-                    ['plant growth', 'pgr'],
-                    'Plant Growth Regulators',
-                  ),
+                  onTap: _openPgr,
                 ),
               ),
               const SizedBox(width: 8),
@@ -197,7 +266,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   imageUrl: '$_gcsBase/bio-pesticide.png$_v',
                   gradient: const [Color(0xFFF6FBEF), Color(0xFFE6F4D7)],
                   borderColor: const Color(0xFFD5EBC0),
-                  onTap: () => _openTarget(['fertilizer'], 'Fertilizers'),
+                  onTap: _openFertilizers,
                 ),
               ),
             ],
@@ -206,7 +275,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
         const SizedBox(height: 8),
         _HoverWideBottomTile(
           imageUrl: '$_gcsBase/npk.png$_v',
-          onTap: () => _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
+          onTap: _openNpk,
         ),
       ],
     );
@@ -222,7 +291,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
             flex: 38,
             child: _DesktopFeaturedInsecticidesCard(
               imageUrl: '$_gcsBase/insecticides.png$_v',
-              onTap: () => _openTarget(['insecticide'], 'Insecticides'),
+              onTap: _openInsecticides,
             ),
           ),
           const SizedBox(width: 16),
@@ -248,7 +317,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                             Color(0xFFE0F3E3),
                           ],
                           borderColor: const Color(0xFFCDE8D1),
-                          onTap: () => _openTarget(['fungicide'], 'Fungicides'),
+                          onTap: _openFungicides,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -264,8 +333,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                             Color(0xFFF7E4C9),
                           ],
                           borderColor: const Color(0xFFEFD6B5),
-                          onTap: () =>
-                              _openTarget(['fertilizer'], 'Fertilizers'),
+                          onTap: _openFertilizers,
                         ),
                       ),
                     ],
@@ -289,10 +357,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                             Color(0xFFDEF2E1),
                           ],
                           borderColor: const Color(0xFFCBE7CF),
-                          onTap: () => _openTarget(
-                            ['bio product', 'bio-product', 'bio'],
-                            'Bio Products',
-                          ),
+                          onTap: _openBioProducts,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -308,10 +373,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                             Color(0xFFF9DFE3),
                           ],
                           borderColor: const Color(0xFFF1CDD3),
-                          onTap: () => _openTarget(
-                            ['plant growth', 'pgr'],
-                            'Plant Growth Regulators',
-                          ),
+                          onTap: _openPgr,
                         ),
                       ),
                     ],
@@ -323,8 +385,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   height: 164,
                   child: _DesktopWideBottomCard(
                     imageUrl: '$_gcsBase/npk.png$_v',
-                    onTap: () =>
-                        _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
+                    onTap: _openNpk,
                   ),
                 ),
               ],
