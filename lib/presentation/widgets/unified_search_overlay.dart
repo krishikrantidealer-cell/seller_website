@@ -114,13 +114,13 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                   Expanded(
                     child: Container(
                       height: 44,
+                      padding: const EdgeInsets.fromLTRB(12, 4, 5, 4),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
                         children: [
-                          const SizedBox(width: 10),
                           const Icon(Icons.search_rounded,
                               color: _brandRed, size: 20),
                           const SizedBox(width: 8),
@@ -156,43 +156,30 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                                   size: 17, color: Color(0xFF78716C)),
                               onPressed: () => setState(() => _ctrl.clear()),
                             ),
-                          IconButton(
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                                minWidth: 32, minHeight: 32),
-                            tooltip: 'Voice Search',
-                            icon: const Icon(Icons.mic_none_rounded,
-                                size: 19, color: _brandRed),
-                            onPressed: () async {
-                              final spoken =
-                                  await showVoiceSearchDialog(context);
-                              if (spoken != null &&
-                                  spoken.isNotEmpty &&
-                                  mounted) {
-                                setState(() => _ctrl.text = spoken);
-                              }
-                            },
-                          ),
-                          GestureDetector(
-                            onTap: () => _submit(_ctrl.text),
-                            child: Container(
-                              height: 44,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 14),
-                              decoration: const BoxDecoration(
-                                color: _brandRed,
-                                borderRadius: BorderRadius.only(
-                                  topRight: Radius.circular(10),
-                                  bottomRight: Radius.circular(10),
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                'Search',
-                                style: GoogleFonts.mukta(
-                                  color: Colors.white,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
+                          Material(
+                            color: _brandRed,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () async {
+                                final spoken =
+                                    await showVoiceSearchDialog(context);
+                                if (spoken != null &&
+                                    spoken.isNotEmpty &&
+                                    mounted) {
+                                  setState(() => _ctrl.text = spoken);
+                                }
+                              },
+                              child: const Tooltip(
+                                message: 'Voice Search',
+                                child: SizedBox(
+                                  width: 34,
+                                  height: 34,
+                                  child: Icon(
+                                    Icons.mic_none_rounded,
+                                    size: 19,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1374,7 +1361,7 @@ class _ModeTabButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -1384,14 +1371,16 @@ class _ModeTabButton extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.mukta(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: selected ? _brandRed : const Color(0xFF44403C),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: GoogleFonts.mukta(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: selected ? _brandRed : const Color(0xFF44403C),
+            ),
           ),
         ),
       ),

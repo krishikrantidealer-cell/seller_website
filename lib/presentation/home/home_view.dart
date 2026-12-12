@@ -266,7 +266,8 @@ class _HomeViewState extends State<HomeView> {
 
     final isCatalogLoading = (categories.isEmpty ||
             (allProducts.isEmpty &&
-                productBloc?.state.status == ProductStatus.loading)) &&
+                (productBloc?.state.status == ProductStatus.loading ||
+                    ProductController.instance.isLoading))) &&
         !isCatalogError;
 
     if (!CollectionController.instance.hasFetched &&
