@@ -608,68 +608,53 @@ class MobileNavigationDrawer extends StatelessWidget {
     final topBrands = brands.take(10).toList();
     if (topBrands.isEmpty) return const SizedBox.shrink();
 
-    return Container(
+    return Card(
+      elevation: 0,
       margin: const EdgeInsets.only(bottom: 5),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.0),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          key: const PageStorageKey('drawer_shop_by_brands'),
           initiallyExpanded: false,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+          dense: true,
+          minTileHeight: 38,
           childrenPadding: EdgeInsets.zero,
           visualDensity: VisualDensity.compact,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
           leading: Container(
-            width: 26,
-            height: 26,
+            width: 28,
+            height: 28,
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF2F2),
+              color: const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
+            alignment: Alignment.center,
             child: const Icon(
-              Icons.verified_outlined,
-              size: 15,
-              color: Color(0xFFC81E1E),
+              Icons.storefront_outlined,
+              size: 14,
+              color: AppColors.textSecondary,
             ),
           ),
-          title: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Shop by Brands',
-                  style: GoogleFonts.mukta(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12.5,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${topBrands.length}',
-                  style: GoogleFonts.mukta(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF991B1B),
-                  ),
-                ),
-              ),
-            ],
+          title: TrText(
+            'Shop by Brands',
+            style: GoogleFonts.mukta(
+              fontWeight: FontWeight.w600,
+              fontSize: 12.5,
+              color: AppColors.textPrimary,
+            ),
           ),
           children: [
             Material(
               color: const Color(0xFFF8FAFC),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Column(
                   children: topBrands.map((brand) {
                     return InkWell(
@@ -685,7 +670,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                       },
                       borderRadius: BorderRadius.circular(5),
                       child: Container(
-                        margin: const EdgeInsets.only(bottom: 3),
+                        margin: const EdgeInsets.only(bottom: 2),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 6),
                         decoration: BoxDecoration(
@@ -694,6 +679,7 @@ class MobileNavigationDrawer extends StatelessWidget {
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
                               child: Text(
@@ -702,23 +688,14 @@ class MobileNavigationDrawer extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.mukta(
                                   fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
-                            Text(
-                              '${brand.count}',
-                              style: GoogleFonts.mukta(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
                             const Icon(
                               Icons.chevron_right_rounded,
-                              size: 14,
+                              size: 13,
                               color: Color(0xFFCBD5E1),
                             ),
                           ],
