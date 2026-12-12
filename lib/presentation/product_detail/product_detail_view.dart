@@ -82,6 +82,19 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   int get _totalReviewsCount =>
       _reviews.isNotEmpty ? _reviews.length : _product.reviewsCount;
 
+  String _productRoute(ProductItem p) {
+    final id = Uri.encodeComponent(p.id.trim());
+    final slug = p.title
+        .trim()
+        .toLowerCase()
+        .replaceAll('&', 'and')
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    if (slug.isEmpty) return '/product/$id';
+    final capped = slug.length > 70 ? slug.substring(0, 70).replaceAll(RegExp(r'-+$'), '') : slug;
+    return '/product/$capped-$id';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -90,7 +103,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     _initReviews();
     ProductController.instance.addListener(_onCatalogUpdated);
     if (widget.product.id.trim().isNotEmpty) {
-      WebUrlHelper.pushRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+      WebUrlHelper.pushRoute(_productRoute(widget.product));
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       RecentlyViewedController.instance.recordView(widget.product);
@@ -115,10 +128,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.product.id != widget.product.id) {
       if (oldWidget.product.id.trim().isNotEmpty) {
-        WebUrlHelper.popRoute('/product/${Uri.encodeComponent(oldWidget.product.id)}');
+        WebUrlHelper.popRoute(_productRoute(oldWidget.product));
       }
       if (widget.product.id.trim().isNotEmpty) {
-        WebUrlHelper.pushRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+        WebUrlHelper.pushRoute(_productRoute(widget.product));
         final v = widget.product.defaultVariant;
         AttributionService.instance.trackViewContent(
           contentId: (v.sku != null && v.sku!.isNotEmpty) ? v.sku! : widget.product.id,
@@ -148,7 +161,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   @override
   void dispose() {
     if (widget.product.id.trim().isNotEmpty) {
-      WebUrlHelper.popRoute('/product/${Uri.encodeComponent(widget.product.id)}');
+      WebUrlHelper.popRoute(_productRoute(widget.product));
     }
     ProductController.instance.removeListener(_onCatalogUpdated);
     _tabsScrollController.dispose();

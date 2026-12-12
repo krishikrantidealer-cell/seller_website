@@ -77,7 +77,9 @@ class _MainShellViewState extends State<MainShellView> {
     }
 
     if (initialPath.startsWith('/product/')) {
-      final productId = Uri.decodeComponent(initialPath.substring('/product/'.length).split('?').first.trim());
+      final rawSeg = Uri.decodeComponent(initialPath.substring('/product/'.length).split('?').first.trim());
+      final hexMatch = RegExp(r'([a-fA-F0-9]{24})$').firstMatch(rawSeg);
+      final productId = hexMatch != null ? hexMatch.group(1)! : rawSeg;
       if (productId.isNotEmpty) {
         try {
           final product = await InjectionContainer.instance.productRepository.getProductById(productId);

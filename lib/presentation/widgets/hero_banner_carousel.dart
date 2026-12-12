@@ -420,7 +420,9 @@ class _HeroBannerCarouselState extends State<HeroBannerCarousel>
       return;
     }
     if (normalized.startsWith('/product/')) {
-      final prodId = Uri.decodeComponent(normalized.substring('/product/'.length).split('?').first.trim());
+      final rawSeg = Uri.decodeComponent(normalized.substring('/product/'.length).split('?').first.trim());
+      final hexMatch = RegExp(r'([a-fA-F0-9]{24})$').firstMatch(rawSeg);
+      final prodId = hexMatch != null ? hexMatch.group(1)! : rawSeg;
       if (prodId.isNotEmpty) {
         try {
           final product = await InjectionContainer.instance.productRepository.getProductById(prodId);
