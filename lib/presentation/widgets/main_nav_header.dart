@@ -324,14 +324,14 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                     // Mobile Pill Search Bar matching Figma (`media_1797078817343_5f51c8e6.jpg`)
                     InkWell(
                       onTap: () => _openMobileSearchScreen(),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(12),
                       child: Container(
                         key: _searchBarKey,
                         height: 44,
-                        padding: const EdgeInsets.fromLTRB(14, 4, 5, 4),
+                        padding: const EdgeInsets.fromLTRB(12, 4, 5, 4),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: const Color(0xFFE5E1DA),
                             width: 1.2,
@@ -409,9 +409,9 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                               ),
                             Material(
                               color: const Color(0xFFC81E1E),
-                              shape: const CircleBorder(),
+                              borderRadius: BorderRadius.circular(8),
                               child: InkWell(
-                                customBorder: const CircleBorder(),
+                                borderRadius: BorderRadius.circular(8),
                                 onTap: () async {
                                   final spoken =
                                       await showVoiceSearchDialog(context);
@@ -463,7 +463,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                           height: 48,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: const Color(0xFFE5E1DA), width: 1.2),
                             boxShadow: [
                               BoxShadow(
@@ -547,7 +547,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                   padding:
                                       const EdgeInsets.symmetric(horizontal: 22),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(9),
+                                    borderRadius: BorderRadius.circular(7),
                                   ),
                                 ),
                                 child: Text(

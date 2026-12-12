@@ -117,7 +117,7 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                       padding: const EdgeInsets.fromLTRB(12, 4, 5, 4),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
@@ -158,9 +158,9 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                             ),
                           Material(
                             color: _brandRed,
-                            shape: const CircleBorder(),
+                            borderRadius: BorderRadius.circular(8),
                             child: InkWell(
-                              customBorder: const CircleBorder(),
+                              borderRadius: BorderRadius.circular(8),
                               onTap: () async {
                                 final spoken =
                                     await showVoiceSearchDialog(context);
@@ -582,7 +582,7 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                           height: 48,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: _brandRed, width: 1.8),
                             boxShadow: [
                               BoxShadow(
@@ -653,7 +653,7 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 20),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(7),
                                     ),
                                   ),
                                   child: Text(
