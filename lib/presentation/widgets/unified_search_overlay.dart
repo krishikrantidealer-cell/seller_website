@@ -219,7 +219,14 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                   ),
                   const SizedBox(height: 18),
 
-                  if (query.isEmpty) ...[
+                  if (query.isEmpty && _isTechnical) ...[
+                    _TechnicalNamesAZList(
+                      allProducts: widget.allProducts,
+                      onSelectTechnicalName: (tech) {
+                        setState(() => _ctrl.text = tech);
+                      },
+                    ),
+                  ] else if (query.isEmpty) ...[
                     if (_recentSearches.isNotEmpty) ...[
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -787,6 +794,14 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  if (query.isEmpty && _isTechnical) ...[
+                                    _TechnicalNamesAZList(
+                                      allProducts: widget.allProducts,
+                                      onSelectTechnicalName: (tech) {
+                                        setState(() => _ctrl.text = tech);
+                                      },
+                                    ),
+                                  ] else ...[
                                   if (query.isEmpty &&
                                       _recentSearches.isNotEmpty) ...[
                                     Row(
@@ -899,7 +914,14 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                     const SizedBox(height: 20),
                                   ],
 
-                                  if (query.isEmpty) ...[
+                                  if (query.isEmpty && _isTechnical) ...[
+                    _TechnicalNamesAZList(
+                      allProducts: widget.allProducts,
+                      onSelectTechnicalName: (tech) {
+                        setState(() => _ctrl.text = tech);
+                      },
+                    ),
+                  ] else if (query.isEmpty) ...[
                                     RichText(
                                       text: TextSpan(
                                         children: [
@@ -1066,6 +1088,7 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                         );
                                       },
                                     ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -1337,6 +1360,257 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TechnicalNamesAZList extends StatefulWidget {
+  final List<ProductItem> allProducts;
+  final ValueChanged<String> onSelectTechnicalName;
+
+  const _TechnicalNamesAZList({
+    required this.allProducts,
+    required this.onSelectTechnicalName,
+  });
+
+  @override
+  State<_TechnicalNamesAZList> createState() => _TechnicalNamesAZListState();
+}
+
+class _TechnicalNamesAZListState extends State<_TechnicalNamesAZList> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  String? _expandedLetter;
+
+  Map<String, List<({String techName, List<String> productTitles})>>
+      _buildGrouped() {
+    final byTech = <String, ({String display, List<String> titles})>{};
+    for (final p in widget.allProducts) {
+      final tech = p.technicalName.trim();
+      if (tech.isEmpty) continue;
+      final key = tech.toLowerCase();
+      final entry = byTech.putIfAbsent(
+        key,
+        () => (display: tech, titles: <String>[]),
+      );
+      if (p.title.trim().isNotEmpty &&
+          !entry.titles.contains(p.title.trim())) {
+        entry.titles.add(p.title.trim());
+      }
+    }
+
+    final grouped =
+        <String, List<({String techName, List<String> productTitles})>>{};
+    for (final item in byTech.values) {
+      final first = item.display[0].toUpperCase();
+      final letter = RegExp(r'[A-Z]').hasMatch(first) ? first : '#';
+      grouped
+          .putIfAbsent(letter, () => [])
+          .add((techName: item.display, productTitles: item.titles));
+    }
+
+    final sortedKeys = grouped.keys.toList()..sort();
+    final result =
+        <String, List<({String techName, List<String> productTitles})>>{};
+    for (final k in sortedKeys) {
+      final list = grouped[k]!
+        ..sort((a, b) =>
+            a.techName.toLowerCase().compareTo(b.techName.toLowerCase()));
+      result[k] = list;
+    }
+    return result;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final grouped = _buildGrouped();
+    final letters = grouped.keys.toList();
+    if (letters.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFECE6DE)),
+        ),
+        child: Text(
+          'No technical names available yet.',
+          style: GoogleFonts.mukta(
+            fontSize: 13.5,
+            color: const Color(0xFF57534E),
+          ),
+        ),
+      );
+    }
+
+    final activeLetter =
+        (_expandedLetter != null && grouped.containsKey(_expandedLetter))
+            ? _expandedLetter
+            : (_expandedLetter == '' ? null : letters.first);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Technical names A–Z',
+          style: GoogleFonts.mukta(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF1C1917),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Tap a letter to see matching technical names.',
+          style: GoogleFonts.mukta(
+            fontSize: 12.5,
+            color: const Color(0xFF78716C),
+          ),
+        ),
+        const SizedBox(height: 12),
+        ...letters.map((letter) {
+          final items = grouped[letter]!;
+          final isExpanded = activeLetter == letter;
+          final countLabel = items.length == 1
+              ? '1 technical name'
+              : '${items.length} technical names';
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isExpanded
+                    ? _brandRed.withValues(alpha: 0.28)
+                    : const Color(0xFFECE6DE),
+              ),
+            ),
+            child: Column(
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    setState(() {
+                      _expandedLetter = isExpanded ? '' : letter;
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 11),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: isExpanded
+                                ? _brandRed
+                                : const Color(0xFFF3F0EA),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            letter,
+                            style: GoogleFonts.mukta(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: isExpanded
+                                  ? Colors.white
+                                  : const Color(0xFF1C1917),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            countLabel,
+                            style: GoogleFonts.mukta(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF1C1917),
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          isExpanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: isExpanded
+                              ? _brandRed
+                              : const Color(0xFF78716C),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (isExpanded) ...[
+                  const Divider(height: 1, color: Color(0xFFF3EFE9)),
+                  ...List.generate(items.length, (idx) {
+                    final item = items[idx];
+                    final subtitle = item.productTitles.length == 1
+                        ? item.productTitles.first
+                        : '${item.productTitles.take(2).join(', ')}${item.productTitles.length > 2 ? ' +${item.productTitles.length - 2} more' : ''}';
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () =>
+                              widget.onSelectTechnicalName(item.techName),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.techName,
+                                        style: GoogleFonts.mukta(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF1C1917),
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      if (subtitle.isNotEmpty)
+                                        Text(
+                                          subtitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.mukta(
+                                            fontSize: 11.5,
+                                            color: const Color(0xFF78716C),
+                                            height: 1.2,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 18,
+                                  color: Color(0xFF78716C),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (idx < items.length - 1)
+                          const Divider(
+                              height: 1, color: Color(0xFFF3EFE9)),
+                      ],
+                    );
+                  }),
+                ],
+              ],
+            ),
+          );
+        }),
+      ],
     );
   }
 }
