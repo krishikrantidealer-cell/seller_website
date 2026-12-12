@@ -46,10 +46,17 @@ class MainShellView extends StatefulWidget {
 class _MainShellViewState extends State<MainShellView> {
   bool _pendingProfileAfterLogin = false;
   bool _initialDeepLinkHandled = false;
+  bool _resolvingInitialDeepLink = false;
 
   @override
   void initState() {
     super.initState();
+    final initialPath = WebUrlHelper.initialRoutePath;
+    _resolvingInitialDeepLink = initialPath != '/' &&
+        initialPath != '/cart' &&
+        initialPath != '/wishlist' &&
+        initialPath != '/profile' &&
+        !WebUrlHelper.hasFastrrRedirect;
     MainShellController.instance.addListener(_onTabChanged);
     AuthController.instance.addListener(_onAuthChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -60,6 +67,7 @@ class _MainShellViewState extends State<MainShellView> {
   Future<void> _handleInitialUrlAndRedirect() async {
     if (_initialDeepLinkHandled || !mounted) return;
     _initialDeepLinkHandled = true;
+    try {
 
     final hadFastrrRedirect = WebUrlHelper.hasFastrrRedirect;
     final isFastrrSuccess = WebUrlHelper.isFastrrSuccess;
@@ -86,7 +94,11 @@ class _MainShellViewState extends State<MainShellView> {
           if (mounted) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => ProductDetailView(product: product)),
+              PageRouteBuilder(
+                pageBuilder: (_, _, _) => ProductDetailView(product: product),
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: const Duration(milliseconds: 200),
+              ),
             );
           }
         } catch (_) {
@@ -268,6 +280,11 @@ class _MainShellViewState extends State<MainShellView> {
         WebUrlHelper.setBaseRoute('/');
       }
     }
+    } finally {
+      if (mounted && _resolvingInitialDeepLink) {
+        setState(() => _resolvingInitialDeepLink = false);
+      }
+    }
   }
 
   @override
@@ -312,6 +329,14 @@ class _MainShellViewState extends State<MainShellView> {
 
   @override
   Widget build(BuildContext context) {
+    if (_resolvingInitialDeepLink) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFFDFBF7),
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
     final isDesktop = MediaQuery.sizeOf(context).width >= 768;
     if (isDesktop) {
       return const HomeView();
