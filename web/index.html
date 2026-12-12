@@ -3,6 +3,8 @@
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <link rel="preconnect" href="https://ebs-biocrop-backend-925275374871.asia-south1.run.app" crossorigin>
+  <link rel="preload" href="/flutter_bootstrap.js" as="script">
+  <link rel="preload" href="/main.dart.js" as="script">
   <link rel="preload" href="/canvaskit/canvaskit.wasm" as="fetch" crossorigin>
 
   <!-- Pre-boot Attribution Capture (must run before Flutter/history.replaceState) -->
@@ -207,17 +209,63 @@
   <title>EBS Krishi Dukaan | Essential BioCrop Science</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Razorpay Web Checkout SDK -->
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <!-- Razorpay Web Checkout SDK (deferred so it never blocks Flutter boot) -->
+  <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-  <!-- Fastrr (Shiprocket 1-Click Checkout) Web SDK -->
-  <link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css">
+  <!-- Fastrr (Shiprocket 1-Click Checkout) Web SDK (non-blocking) -->
+  <link rel="preload" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css"></noscript>
   <style>
     #fastrr-main-container, #headless-container, .headless-modal {
       z-index: 2147483647 !important;
     }
+    #ebs-boot-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: #FDFBF7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity 0.2s ease-out;
+    }
+    .ebs-boot-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: contain;
+      margin-bottom: 14px;
+    }
+    .ebs-boot-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1B4332;
+      margin-bottom: 14px;
+    }
+    .ebs-boot-bar {
+      width: 160px;
+      height: 4px;
+      background: #E6EFEA;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ebs-boot-bar::after {
+      content: "";
+      display: block;
+      width: 45%;
+      height: 100%;
+      background: #2D6A4F;
+      border-radius: 999px;
+      animation: ebsSlide 1s ease-in-out infinite;
+    }
+    @keyframes ebsSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(320%); }
+    }
   </style>
-  <script id="fastrr-checkout-sdk" src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/custom.js"></script>
+  <script defer id="fastrr-checkout-sdk" src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/custom.js"></script>
   <script>
     window.launchFastrrCheckout = function(optionsJson, onOrderSuccess, onDismiss, onFailure) {
       try {
@@ -366,6 +414,20 @@
   </script>
 </head>
 <body>
+  <div id="ebs-boot-loader" aria-label="Loading EBS Krishi Dukaan">
+    <img class="ebs-boot-logo" src="/icons/Icon-192.png" alt="EBS Krishi Dukaan">
+    <div class="ebs-boot-title">EBS Krishi Dukaan</div>
+    <div class="ebs-boot-bar"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('ebs-boot-loader');
+      if (el) {
+        el.style.opacity = '0';
+        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 200);
+      }
+    });
+  </script>
   <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=29141587538874409&ev=PageView&noscript=1"
   /></noscript>
