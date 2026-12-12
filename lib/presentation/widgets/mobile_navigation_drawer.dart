@@ -7,6 +7,7 @@ import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
+import '../../data/services/product_api_service.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/wishlist_state.dart';
 import '../../logic/category/category_bloc.dart';
@@ -15,6 +16,7 @@ import 'app_product_image.dart';
 import 'auth_modal.dart';
 import '../profile/farmer_profile_view.dart';
 import '../orders/my_orders_view.dart';
+import '../search/search_results_view.dart';
 import '../technical/technical_search_view.dart';
 import '../wishlist/wishlist_view.dart';
 import '../sell_with_us/sell_with_us_view.dart';
@@ -578,9 +580,143 @@ class MobileNavigationDrawer extends StatelessWidget {
                         );
                       }),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
+                      _buildShopByBrandsSection(context),
+                      const SizedBox(height: 16),
                     ],
                   );
+  }
+
+  Widget _buildShopByBrandsSection(BuildContext context) {
+    final byKey = <String, ({String display, int count})>{};
+    for (final p in ProductController.instance.products) {
+      final b = (p.brandName.isNotEmpty ? p.brandName : p.vendor).trim();
+      if (b.isEmpty) continue;
+      final key = b.toLowerCase();
+      final prev = byKey[key];
+      if (prev == null) {
+        byKey[key] = (display: b, count: 1);
+      } else {
+        final prevIsUpper = prev.display == prev.display.toUpperCase();
+        final currIsUpper = b == b.toUpperCase();
+        final bestDisplay = (prevIsUpper && !currIsUpper) ? b : prev.display;
+        byKey[key] = (display: bestDisplay, count: prev.count + 1);
+      }
+    }
+    final brands = byKey.values.toList()
+      ..sort((a, b) => b.count.compareTo(a.count));
+    final topBrands = brands.take(10).toList();
+    if (topBrands.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'SHOP BY BRANDS',
+                style: GoogleFonts.mukta(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textMuted,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${topBrands.length} Brands',
+                  style: GoogleFonts.mukta(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF991B1B),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        ...topBrands.map((brand) {
+          return Container(
+            margin: const EdgeInsets.only(bottom: 5),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => SearchResultsView(
+                      initialQuery: 'brand:${brand.display}',
+                    ),
+                  ),
+                );
+              },
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.verified_outlined,
+                        size: 14,
+                        color: Color(0xFFC81E1E),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        brand.display,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${brand.count}',
+                      style: GoogleFonts.mukta(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      ],
+    );
   }
 
   Widget _buildDrawerHeader(BuildContext context) {
