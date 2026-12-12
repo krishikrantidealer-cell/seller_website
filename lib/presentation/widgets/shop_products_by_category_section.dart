@@ -20,7 +20,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
 
   static const String _gcsBase =
       'https://storage.googleapis.com/sellerhub-prod-media-us/shop-by-category';
-  static const String _v = '?v=2';
+  static const String _v = '?v=3';
   static const Color _brandRed = Color(0xFFC81E1E);
 
   void _openTarget(List<String> keywords, String fallbackName) {
@@ -149,7 +149,6 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   title: 'Fungicides',
                   subtitle: 'Fungal Disease Control',
                   imageUrl: '$_gcsBase/fungicides.png$_v',
-                  imageScale: 1.12,
                   gradient: const [Color(0xFFF3F8FF), Color(0xFFDCEBFC)],
                   borderColor: const Color(0xFFCDE0FA),
                   onTap: () => _openTarget(['fungicide'], 'Fungicides'),
@@ -244,7 +243,6 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           badgeIcon: Icons.shield_outlined,
                           badgeColor: const Color(0xFF15803D),
                           imageUrl: '$_gcsBase/fungicides.png$_v',
-                          imageScale: 1.18,
                           gradient: const [
                             Color(0xFFF5FBF6),
                             Color(0xFFE0F3E3),
@@ -900,12 +898,12 @@ class _DesktopFeaturedInsecticidesCardState
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
                           child: AnimatedScale(
-                            scale: (_hovered ? 1.06 : 1.0) * 1.15,
+                            scale: _hovered ? 1.06 : 1.0,
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutCubic,
                             child: SizedBox(
                               width: double.infinity,
-                              height: 280,
+                              height: 270,
                               child: AppProductImage(
                                 imageUrl: widget.imageUrl,
                                 fit: BoxFit.contain,
@@ -932,7 +930,6 @@ class _DesktopCategoryCard extends StatefulWidget {
   final IconData badgeIcon;
   final Color badgeColor;
   final String imageUrl;
-  final double imageScale;
   final List<Color> gradient;
   final Color borderColor;
   final VoidCallback onTap;
@@ -943,7 +940,6 @@ class _DesktopCategoryCard extends StatefulWidget {
     required this.badgeIcon,
     required this.badgeColor,
     required this.imageUrl,
-    this.imageScale = 1.0,
     required this.gradient,
     required this.borderColor,
     required this.onTap,
@@ -1132,7 +1128,7 @@ class _DesktopCategoryCardState extends State<_DesktopCategoryCard> {
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
                   child: AnimatedScale(
-                    scale: (_hovered ? 1.08 : 1.0) * widget.imageScale,
+                    scale: _hovered ? 1.08 : 1.0,
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     child: SizedBox(
@@ -1392,7 +1388,6 @@ class _HoverCategoryTile extends StatefulWidget {
   final String title;
   final String subtitle;
   final String imageUrl;
-  final double imageScale;
   final List<Color> gradient;
   final Color borderColor;
   final VoidCallback onTap;
@@ -1401,7 +1396,6 @@ class _HoverCategoryTile extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.imageUrl,
-    this.imageScale = 1.0,
     required this.gradient,
     required this.borderColor,
     required this.onTap,
@@ -1494,10 +1488,9 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
                           child: Align(
-                            alignment: Alignment.bottomCenter,
+                            alignment: Alignment.center,
                             child: AnimatedScale(
-                              scale: (_hovered ? 1.05 : 1.0) * widget.imageScale,
-                              alignment: Alignment.bottomCenter,
+                              scale: _hovered ? 1.05 : 1.0,
                               duration: const Duration(milliseconds: 160),
                               child: SizedBox(
                                 height: 84,
