@@ -166,6 +166,39 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
     }
   }
 
+  bool _matchesAnyBioProduct(ProductItem p) {
+    bool isBioLabel(String s) {
+      final n = s.trim().toLowerCase();
+      return n.contains('bio pesticide') ||
+          n.contains('bio fertilizer') ||
+          n.contains('bio fertlizer') ||
+          n.contains('bio fungicide') ||
+          n.contains('bio insecticide') ||
+          n.contains('bio product');
+    }
+
+    if (isBioLabel(p.category)) return true;
+    final pCatIds = <String>{
+      if (p.categoryId != null && p.categoryId!.trim().isNotEmpty)
+        p.categoryId!.trim().toLowerCase(),
+      ...p.subCategoryIds
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => e.isNotEmpty),
+    };
+    for (final cat in CategoryController.instance.categories) {
+      for (final g in cat.groups) {
+        if (!isBioLabel(g.name)) continue;
+        final gId = g.id?.trim().toLowerCase() ?? '';
+        final gSlug = g.slug?.trim().toLowerCase() ?? '';
+        if ((gId.isNotEmpty && pCatIds.contains(gId)) ||
+            (gSlug.isNotEmpty && pCatIds.contains(gSlug))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   List<ProductItem> get _filteredProducts {
     final currentCategoryItem = CategoryController.instance.findCategory(_selectedCategory);
     final hasAnyBestSeller = _allProducts.any((p) => p.isBestSeller);
@@ -176,12 +209,17 @@ class _CategoryDetailViewState extends State<CategoryDetailView> {
           (currentCategoryItem != null && currentCategoryItem.matchesProduct(p)) ||
           p.category.toLowerCase().contains(_selectedCategory.toLowerCase());
 
+      final subLower = _selectedSubcategory?.trim().toLowerCase() ?? '';
+      final isBioProductsAll =
+          subLower == 'bio products' || subLower == 'bio-products';
       final matchesSubcategory = _selectedSubcategory == null ||
-          (currentCategoryItem != null
-              ? currentCategoryItem.matchesSubcategory(p, _selectedSubcategory!)
-              : (p.category.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
-                  p.title.toLowerCase().contains(_selectedSubcategory!.toLowerCase()) ||
-                  p.technicalName.toLowerCase().contains(_selectedSubcategory!.toLowerCase())));
+          (isBioProductsAll
+              ? _matchesAnyBioProduct(p)
+              : (currentCategoryItem != null
+                  ? currentCategoryItem.matchesSubcategory(p, _selectedSubcategory!)
+                  : (p.category.toLowerCase().contains(subLower) ||
+                      p.title.toLowerCase().contains(subLower) ||
+                      p.technicalName.toLowerCase().contains(subLower))));
 
       final matchesTechnical = _selectedTechnicalName == null ||
           (p.technicalName.trim().isNotEmpty &&

@@ -1461,6 +1461,7 @@ class _HomeViewState extends State<HomeView> {
               n.contains('bio fertilizer') ||
               n.contains('bio fertlizer') ||
               n.contains('bio fungicide') ||
+              n.contains('bio insecticide') ||
               n.contains('bio product');
         },
       ),
@@ -1532,8 +1533,12 @@ class _HomeViewState extends State<HomeView> {
         allCatalog: allProducts,
       );
 
-      final parentId = primaryParent.id;
-      final subName = primaryGroup.name;
+      final parentId = spec.displayTitle == 'Bio Products'
+          ? 'all'
+          : primaryParent.id;
+      final subName = spec.displayTitle == 'Bio Products'
+          ? 'Bio Products'
+          : primaryGroup.name;
 
       sections.add(
         Padding(

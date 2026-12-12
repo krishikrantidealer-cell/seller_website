@@ -90,15 +90,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
         'Fungicides',
       );
 
-  void _openBioProducts() => _openMatched(
-        (n) =>
-            n.contains('bio pesticide') ||
-            n.contains('bio fertilizer') ||
-            n.contains('bio fertlizer') ||
-            n.contains('bio fungicide') ||
-            n.contains('bio product'),
-        'Bio Products',
-      );
+  void _openBioProducts() => onSelectCategory('all', 'Bio Products');
 
   void _openPgr() => _openMatched(
         (n) => n.contains('plant growth') || n.contains('pgr'),
