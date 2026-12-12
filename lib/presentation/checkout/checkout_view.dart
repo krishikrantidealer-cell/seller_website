@@ -137,6 +137,9 @@ class _CheckoutViewState extends State<CheckoutView> {
   }
 
   Future<void> _handlePlaceOrderAndPay() async {
+    if (_isProcessingPayment) {
+      return;
+    }
     if (!_formKey.currentState!.validate()) {
       return;
     }
