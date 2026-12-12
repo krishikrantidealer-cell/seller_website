@@ -608,21 +608,43 @@ class MobileNavigationDrawer extends StatelessWidget {
     final topBrands = brands.take(10).toList();
     if (topBrands.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: false,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+          childrenPadding: EdgeInsets.zero,
+          visualDensity: VisualDensity.compact,
+          leading: Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF2F2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Icon(
+              Icons.verified_outlined,
+              size: 15,
+              color: Color(0xFFC81E1E),
+            ),
+          ),
+          title: Row(
             children: [
-              Text(
-                'SHOP BY BRANDS',
-                style: GoogleFonts.mukta(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textMuted,
-                  letterSpacing: 1.0,
+              Expanded(
+                child: Text(
+                  'Shop by Brands',
+                  style: GoogleFonts.mukta(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
               Container(
@@ -633,9 +655,9 @@ class MobileNavigationDrawer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  '${topBrands.length} Brands',
+                  '${topBrands.length}',
                   style: GoogleFonts.mukta(
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF991B1B),
                   ),
@@ -643,79 +665,73 @@ class MobileNavigationDrawer extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        ...topBrands.map((brand) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 5),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => SearchResultsView(
-                      initialQuery: 'brand:${brand.display}',
-                    ),
-                  ),
-                );
-              },
+          children: [
+            Material(
+              color: const Color(0xFFF8FAFC),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Icon(
-                        Icons.verified_outlined,
-                        size: 14,
-                        color: Color(0xFFC81E1E),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        brand.display,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.mukta(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Column(
+                  children: topBrands.map((brand) {
+                    return InkWell(
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SearchResultsView(
+                              initialQuery: 'brand:${brand.display}',
+                            ),
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(5),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                brand.display,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.mukta(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${brand.count}',
+                              style: GoogleFonts.mukta(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 14,
+                              color: Color(0xFFCBD5E1),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    Text(
-                      '${brand.count}',
-                      style: GoogleFonts.mukta(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      size: 16,
-                      color: AppColors.textMuted,
-                    ),
-                  ],
+                    );
+                  }).toList(),
                 ),
               ),
             ),
-          );
-        }),
-      ],
+          ],
+        ),
+      ),
     );
   }
 
