@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../data/models/catalog_models.dart';
 import 'app_product_image.dart';
+import 'view_all_pill_button.dart';
 
 class ShopProductsByCategorySection extends StatelessWidget {
   final List<CategoryItem> categories;
@@ -115,40 +116,11 @@ class ShopProductsByCategorySection extends StatelessWidget {
 
               if (isMobile) ...[
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 44,
-                  child: OutlinedButton(
-                    onPressed: onViewAllCategories,
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(
-                        color: Color(0xFFE7D8D5),
-                        width: 1.2,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'View All Categories',
-                          style: GoogleFonts.mukta(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFFA61E22),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 17,
-                          color: Color(0xFFA61E22),
-                        ),
-                      ],
-                    ),
+                Center(
+                  child: ViewAllPillButton(
+                    label: 'View All Categories',
+                    isMobile: true,
+                    onTap: onViewAllCategories,
                   ),
                 ),
               ],
@@ -163,7 +135,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
     return Column(
       children: [
         _buildMobileFeaturedCard(),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,7 +150,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   onTap: () => _openTarget(['fungicide'], 'Fungicides'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _HoverCategoryTile(
                   title: 'Bio Products',
@@ -195,7 +167,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,7 +185,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _HoverCategoryTile(
                   title: 'Fertilizers',
@@ -227,7 +199,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _HoverWideBottomTile(
           imageUrl: '$_gcsBase/npk.png',
           onTap: () => _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
@@ -362,11 +334,11 @@ class ShopProductsByCategorySection extends StatelessWidget {
   Widget _buildMobileFeaturedCard() {
     return InkWell(
       onTap: () => _openTarget(['insecticide'], 'Insecticides'),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0xFFF3CAC5)),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -384,7 +356,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 children: [
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: _brandRed,
                       borderRadius: BorderRadius.circular(999),
@@ -393,35 +365,35 @@ class ShopProductsByCategorySection extends StatelessWidget {
                       'FEATURED CATEGORY',
                       style: GoogleFonts.mukta(
                         color: Colors.white,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.6,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     'Insecticides',
                     style: GoogleFonts.mukta(
-                      fontSize: 19,
+                      fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF1C1917),
-                      height: 1.15,
+                      height: 1.12,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     'Insect Pest Control',
                     style: GoogleFonts.mukta(
-                      fontSize: 12.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFF57534E),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                     decoration: BoxDecoration(
                       color: _brandRed,
                       borderRadius: BorderRadius.circular(999),
@@ -433,14 +405,14 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           'Shop Insecticides',
                           style: GoogleFonts.mukta(
                             color: Colors.white,
-                            fontSize: 12.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        const SizedBox(width: 4),
                         const Icon(
                           Icons.arrow_forward_rounded,
-                          size: 14,
+                          size: 13.5,
                           color: Colors.white,
                         ),
                       ],
@@ -449,11 +421,11 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 4),
             Expanded(
               flex: 6,
               child: SizedBox(
-                height: 148,
+                height: 164,
                 child: AppProductImage(
                   imageUrl: '$_gcsBase/insecticides.png',
                   fit: BoxFit.contain,
@@ -1154,9 +1126,9 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hovered
                   ? _brandRed.withValues(alpha: 0.45)
@@ -1180,7 +1152,7 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
                       scale: _hovered ? 1.05 : 1.0,
                       duration: const Duration(milliseconds: 160),
                       child: SizedBox(
-                        height: 112,
+                        height: 124,
                         width: double.infinity,
                         child: AppProductImage(
                           imageUrl: widget.imageUrl,
@@ -1189,7 +1161,7 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1280,9 +1252,9 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hovered
                   ? _brandRed.withValues(alpha: 0.45)
@@ -1301,8 +1273,8 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
                 scale: _hovered ? 1.05 : 1.0,
                 duration: const Duration(milliseconds: 160),
                 child: SizedBox(
-                  width: 136,
-                  height: 102,
+                  width: 150,
+                  height: 108,
                   child: AppProductImage(
                     imageUrl: widget.imageUrl,
                     fit: BoxFit.contain,
