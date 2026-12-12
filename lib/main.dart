@@ -94,17 +94,11 @@ class SellerWebsiteApp extends StatelessWidget {
               ],
               home: const MainShellView(),
               builder: (context, child) {
-                return Overlay(
-                  initialEntries: [
-                    OverlayEntry(
-                      builder: (context) => Stack(
-                        children: [
-                          if (child != null) SelectionArea(child: child),
-                          const FloatingWhatsAppButton(),
-                          const _TranslationProgressOverlay(),
-                        ],
-                      ),
-                    ),
+                return Stack(
+                  children: [
+                    if (child != null) SelectionArea(child: child),
+                    const FloatingWhatsAppButton(),
+                    const _TranslationProgressOverlay(),
                   ],
                 );
               },
@@ -201,7 +195,6 @@ class AppScrollBehavior extends MaterialScrollBehavior {
   @override
   Set<PointerDeviceKind> get dragDevices => {
         PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
         PointerDeviceKind.trackpad,
         PointerDeviceKind.stylus,
       };
