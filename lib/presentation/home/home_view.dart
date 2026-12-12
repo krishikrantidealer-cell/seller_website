@@ -38,6 +38,7 @@ import '../widgets/seasonal_offers_section.dart';
 import '../widgets/why_shop_with_ebs_section.dart';
 import '../widgets/buy_one_get_one_section.dart';
 import '../widgets/partner_brands_section.dart';
+import '../widgets/shop_products_by_category_section.dart';
 import '../widgets/shimmer_skeleton.dart';
 import '../widgets/cart_drawer.dart';
 import '../widgets/cart_toast.dart';
@@ -662,6 +663,25 @@ class _HomeViewState extends State<HomeView> {
                   onSelectBrand: (brandQuery) {
                     MainNavHeader.globalSearchNotifier.value = brandQuery;
                   },
+                ),
+              ),
+
+            // 4b. Shop Products by Category Bento Section
+            if (!isCatalogLoading &&
+                !isCatalogError &&
+                _selectedCategory == 'all' &&
+                _selectedCollectionId == null &&
+                _searchFilter.isEmpty &&
+                categories.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).size.width < 600 ? 18 : 28,
+                ),
+                child: ShopProductsByCategorySection(
+                  categories: categories,
+                  isMobile: MediaQuery.of(context).size.width < 600,
+                  onSelectCategory: _openCategoryDetail,
+                  onViewAllCategories: () => _openCategoryDetail('all', null),
                 ),
               ),
 
