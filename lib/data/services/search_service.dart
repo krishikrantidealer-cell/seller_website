@@ -52,6 +52,47 @@ class ProductSearchService {
     } catch (_) {}
   }
 
+  static Future<void> removeRecentSearch(String query) async {
+    final target = query.trim().toLowerCase();
+    if (target.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final existing = List<String>.from(prefs.getStringList(_recentKey) ?? const []);
+      existing.removeWhere((e) => e.trim().toLowerCase() == target);
+      await prefs.setStringList(_recentKey, existing);
+    } catch (_) {}
+  }
+
+  /// Searches [allProducts] primarily by [ProductItem.technicalName] (active ingredient).
+  static List<ProductItem> searchByTechnical(
+    List<ProductItem> allProducts,
+    String query,
+  ) {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty) return const [];
+    final tokens =
+        trimmed.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+    if (tokens.isEmpty) return const [];
+
+    final scored = <({ProductItem product, int score})>[];
+    for (final p in allProducts) {
+      final tech = p.technicalName.toLowerCase();
+      final title = p.title.toLowerCase();
+      final combined = '$tech $title';
+      if (!tokens.every(combined.contains)) continue;
+      int score = 0;
+      if (tech.startsWith(trimmed)) score += 140;
+      if (tech.contains(trimmed)) score += 90;
+      for (final tok in tokens) {
+        if (tech.contains(tok)) score += 35;
+        if (title.contains(tok)) score += 8;
+      }
+      scored.add((product: p, score: score));
+    }
+    scored.sort((a, b) => b.score.compareTo(a.score));
+    return scored.map((e) => e.product).toList();
+  }
+
   /// Ranks and filters [allProducts] by relevance to [query].
   ///
   /// Strips HTML tags from descriptions before matching so HTML markup never

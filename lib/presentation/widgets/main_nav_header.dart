@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,18 +8,17 @@ import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 
 import '../../data/models/cart_state.dart';
+import '../../data/models/catalog_models.dart';
 import '../../data/models/auth_state.dart';
 import '../../data/models/wishlist_state.dart';
+import '../../data/services/product_api_service.dart';
 import '../../data/services/search_service.dart';
-import '../../logic/product/product_bloc.dart';
-import 'app_product_image.dart';
 import 'auth_modal.dart';
+import 'unified_search_overlay.dart';
 import '../profile/farmer_profile_view.dart';
 import '../orders/my_orders_view.dart';
-import '../product_detail/product_detail_view.dart';
 import '../search/search_results_view.dart';
 import '../shell/main_shell_view.dart';
-import '../technical/technical_search_view.dart';
 import '../wishlist/wishlist_view.dart';
 
 class MainNavHeader extends StatefulWidget {
@@ -57,7 +55,6 @@ class _MainNavHeaderState extends State<MainNavHeader> {
   final GlobalKey _searchBarKey = GlobalKey();
   final Object _searchTapGroup = Object();
   OverlayEntry? _searchOverlay;
-  List<String> _recentSearches = const [];
 
   @override
   void initState() {
@@ -66,20 +63,10 @@ class _MainNavHeaderState extends State<MainNavHeader> {
       _searchController.text = widget.searchQuery!;
     }
     _searchFocusNode.addListener(_onSearchFocusChanged);
-    _loadRecentSearches();
-  }
-
-  Future<void> _loadRecentSearches() async {
-    final recent = await ProductSearchService.getRecentSearches();
-    if (mounted) {
-      _recentSearches = recent;
-      _searchOverlay?.markNeedsBuild();
-    }
   }
 
   void _onSearchFocusChanged() {
     if (_searchFocusNode.hasFocus) {
-      _loadRecentSearches();
       _showSearchOverlay();
     }
   }
@@ -109,7 +96,7 @@ class _MainNavHeaderState extends State<MainNavHeader> {
     _searchFocusNode.unfocus();
     if (trimmed.isEmpty) return;
 
-    ProductSearchService.addRecentSearch(trimmed).then((_) => _loadRecentSearches());
+    ProductSearchService.addRecentSearch(trimmed);
 
     if (widget.onSearch != null) {
       widget.onSearch!(trimmed);
@@ -133,405 +120,60 @@ class _MainNavHeaderState extends State<MainNavHeader> {
     }
   }
 
+  List<ProductItem> _currentCatalogProducts() {
+    return ProductController.instance.products;
+  }
+
+  void _openMobileSearchScreen({bool technicalMode = false}) {
+    _removeSearchOverlay();
+    _searchFocusNode.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MobileSearchScreen(
+          allProducts: _currentCatalogProducts(),
+          initialQuery: _searchController.text.trim(),
+          initialTechnicalMode: technicalMode,
+          onSubmitQuery: widget.onSearch,
+        ),
+      ),
+    );
+  }
+
+  void _openDesktopSearchOverlay({bool technicalMode = false}) {
+    _removeSearchOverlay();
+    _searchFocusNode.unfocus();
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close search',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (ctx, _, _) => DesktopSearchOverlay(
+        allProducts: _currentCatalogProducts(),
+        logoWidget: _buildLogo(),
+        initialQuery: _searchController.text.trim(),
+        initialTechnicalMode: technicalMode,
+        onSubmitQuery: widget.onSearch,
+      ),
+      transitionBuilder: (ctx, anim, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+        child: child,
+      ),
+    );
+  }
+
   void _showSearchOverlay() {
     if (!mounted) return;
-    if (_searchOverlay != null) {
-      _searchOverlay!.markNeedsBuild();
-      return;
+    if (MediaQuery.sizeOf(context).width < 1100) {
+      _openMobileSearchScreen();
+    } else {
+      _openDesktopSearchOverlay();
     }
-    final overlay = Overlay.maybeOf(context);
-    if (overlay == null) return;
-
-    _searchOverlay = OverlayEntry(
-      builder: (ctx) {
-        final box =
-            _searchBarKey.currentContext?.findRenderObject() as RenderBox?;
-        final barWidth = box?.size.width ?? 420.0;
-        final screenW = MediaQuery.of(ctx).size.width;
-        final dropdownW =
-            screenW < 600 ? (screenW - 24).clamp(280.0, 560.0) : barWidth.clamp(360.0, 680.0);
-
-        return Positioned(
-          width: dropdownW,
-          child: CompositedTransformFollower(
-            link: _searchLayerLink,
-            showWhenUnlinked: false,
-            offset: Offset(0, (box?.size.height ?? 44) + 6),
-            child: TapRegion(
-              groupId: _searchTapGroup,
-              onTapOutside: (_) {
-                _removeSearchOverlay();
-                _searchFocusNode.unfocus();
-              },
-              child: Material(
-                elevation: 14,
-                shadowColor: Colors.black.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(14),
-                color: Colors.white,
-                child: Container(
-                  constraints: const BoxConstraints(maxHeight: 430),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5E1DA)),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: _buildSearchDropdownContent(),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    overlay.insert(_searchOverlay!);
   }
 
   void _removeSearchOverlay() {
     _searchOverlay?.remove();
     _searchOverlay = null;
-  }
-
-  String _formatInr(int amount) {
-    final s = amount.toString();
-    if (s.length <= 3) return s;
-    final last3 = s.substring(s.length - 3);
-    final rest = s.substring(0, s.length - 3);
-    final formattedRest = rest.replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{2})+(?!\d))'),
-      (m) => '${m[1]},',
-    );
-    return '$formattedRest,$last3';
-  }
-
-  Widget _buildSearchDropdownContent() {
-    final query = _searchController.text.trim();
-    if (query.isEmpty) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_recentSearches.isNotEmpty) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Recent Searches',
-                    style: GoogleFonts.mukta(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF111827),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () async {
-                      await ProductSearchService.clearRecentSearches();
-                      if (mounted) {
-                        setState(() => _recentSearches = const []);
-                        _searchOverlay?.markNeedsBuild();
-                      }
-                    },
-                    child: Text(
-                      'Clear All',
-                      style: GoogleFonts.mukta(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF2563EB),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ..._recentSearches.map(
-                (term) => InkWell(
-                  onTap: () {
-                    _searchController.text = term;
-                    _handleSearchSubmitted(term);
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.history_rounded,
-                          size: 16,
-                          color: Color(0xFF94A3B8),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            term,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.mukta(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF334155),
-                            ),
-                          ),
-                        ),
-                        const Icon(
-                          Icons.north_west_rounded,
-                          size: 14,
-                          color: Color(0xFFCBD5E1),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const Divider(height: 18, color: Color(0xFFF1ECE4)),
-            ],
-            Text(
-              'Popular Searches',
-              style: GoogleFonts.mukta(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF111827),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: ProductSearchService.popularSearches.map((term) {
-                return InkWell(
-                  onTap: () {
-                    _searchController.text = term;
-                    _handleSearchSubmitted(term);
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Text(
-                      term,
-                      style: GoogleFonts.mukta(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF334155),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final allProducts = context.read<ProductBloc>().state.products;
-    final matches = ProductSearchService.search(allProducts, query);
-    final preview = matches.take(5).toList();
-
-    if (preview.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.search_off_rounded,
-                size: 32, color: Color(0xFF94A3B8)),
-            const SizedBox(height: 8),
-            Text(
-              'No products matching "$query"',
-              style: GoogleFonts.mukta(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF111827),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Press Search to view all suggestions or try another keyword.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.mukta(
-                fontSize: 12,
-                color: const Color(0xFF64748B),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: ListView.separated(
-            shrinkWrap: true,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            itemCount: preview.length,
-            separatorBuilder: (_, _) =>
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
-            itemBuilder: (_, idx) {
-              final p = preview[idx];
-              final v = p.defaultVariant;
-              final price = v.displayRate.round();
-              final mrp = v.printedMrp.round();
-              final save = (mrp - price).clamp(0, 999999);
-              final pct =
-                  mrp > price ? (((mrp - price) * 100) / mrp).round() : 0;
-              final imgUrl =
-                  p.imageUrls.isNotEmpty ? p.imageUrls.first.trim() : '';
-
-              return InkWell(
-                onTap: () {
-                  _removeSearchOverlay();
-                  _searchFocusNode.unfocus();
-                  ProductSearchService.addRecentSearch(query);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ProductDetailView(product: p),
-                    ),
-                  );
-                },
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF0EE),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFEDE7DE)),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(7),
-                          child: imgUrl.isNotEmpty
-                              ? AppProductImage(
-                                  imageUrl: imgUrl,
-                                  fit: BoxFit.contain,
-                                )
-                              : const Icon(Icons.eco_rounded,
-                                  size: 20, color: Color(0xFFC81E1E)),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TrText(
-                              p.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.mukta(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF111827),
-                                height: 1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Wrap(
-                              spacing: 6,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  '₹${_formatInr(price)}',
-                                  style: GoogleFonts.mukta(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF111827),
-                                  ),
-                                ),
-                                if (mrp > price)
-                                  Text(
-                                    '₹${_formatInr(mrp)}',
-                                    style: GoogleFonts.mukta(
-                                      fontSize: 11.5,
-                                      color: const Color(0xFF94A3B8),
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                  ),
-                                if (pct > 0)
-                                  Text(
-                                    '$pct% ${LanguageController.instance.tr('off')}',
-                                    style: GoogleFonts.mukta(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFFC81E1E),
-                                    ),
-                                  ),
-                                if (save > 0)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFECFDF5),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      '${LanguageController.instance.tr('save_rs')} ₹${_formatInr(save)}',
-                                      style: GoogleFonts.mukta(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF801417),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(
-            color: Color(0xFFFDFBF7),
-            border: Border(top: BorderSide(color: Color(0xFFEDE7DE))),
-          ),
-          child: SizedBox(
-            height: 38,
-            child: ElevatedButton(
-              onPressed: () => _handleSearchSubmitted(query),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFC81E1E),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                "${LanguageController.instance.tr('show_all')} ${matches.length} ${LanguageController.instance.tr('results_for')} '$query'",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.mukta(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   @override
@@ -543,16 +185,6 @@ class _MainNavHeaderState extends State<MainNavHeader> {
     super.dispose();
   }
 
-  void _openTechnicalSearch() {
-    if (widget.onTechnicalSearchTap != null) {
-      widget.onTechnicalSearchTap!();
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const TechnicalSearchView()),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -686,115 +318,108 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                     ),
                     const SizedBox(height: 8),
 
-                    // Search row
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TapRegion(
-                            groupId: _searchTapGroup,
-                            child: CompositedTransformTarget(
-                              link: _searchLayerLink,
-                              child: Container(
-                                key: _searchBarKey,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: AppColors.border),
-                                ),
-                                child: TextField(
-                                  controller: _searchController,
-                                  focusNode: _searchFocusNode,
-                                  onTap: _showSearchOverlay,
-                                  onChanged: _handleSearchChanged,
-                                  onSubmitted: _handleSearchSubmitted,
-                              textAlignVertical: TextAlignVertical.center,
-                              style: GoogleFonts.mukta(
-                                color: AppColors.textPrimary,
-                                fontSize: 13,
-                              ),
-                              decoration: InputDecoration(
-                                isDense: true,
-                                filled: true,
-                                fillColor: Colors.white,
-                                hoverColor: Colors.white,
-                                hintText: LanguageController.instance.tr('search_placeholder'),
-                                hintStyle: GoogleFonts.mukta(
-                                  color: AppColors.textMuted,
-                                  fontSize: 12,
-                                ),
-                                prefixIcon: const Icon(Icons.search, color: AppColors.textMuted, size: 18),
-                                prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 40),
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: EdgeInsets.zero,
-                                suffixIconConstraints: BoxConstraints(
-                                  minWidth: _searchController.text.isNotEmpty ? 68 : 36,
-                                  minHeight: 40,
-                                ),
-                                suffixIcon: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (_searchController.text.isNotEmpty)
-                                      IconButton(
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(minWidth: 28, minHeight: 32),
-                                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 16),
-                                        tooltip: 'Clear search',
-                                        onPressed: _clearSearch,
+                    // Mobile Pill Search Bar matching Figma (`media_1797078817343_5f51c8e6.jpg`)
+                    InkWell(
+                      onTap: () => _openMobileSearchScreen(),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        key: _searchBarKey,
+                        height: 44,
+                        padding: const EdgeInsets.fromLTRB(14, 4, 5, 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: const Color(0xFFE5E1DA),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.search_rounded,
+                              color: Color(0xFFC81E1E),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _searchController.text.trim().isNotEmpty
+                                  ? Text(
+                                      _searchController.text.trim(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.mukta(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textPrimary,
                                       ),
-                                    Container(
-                                      margin: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primaryCrimson,
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: IconButton(
-                                        padding: EdgeInsets.zero,
-                                        icon: const Icon(Icons.search, color: Colors.white, size: 16),
-                                        onPressed: () =>
-                                            _handleSearchSubmitted(_searchController.text),
-                                      ),
+                                    )
+                                  : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          'Search products, brands, crops...',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.mukta(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: const Color(0xFF44403C),
+                                            height: 1.15,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Try: Azolex, Paddy, Imidacloprid',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.mukta(
+                                            fontSize: 10.5,
+                                            color: const Color(0xFF78716C),
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                            ),
+                            if (_searchController.text.isNotEmpty)
+                              IconButton(
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                    minWidth: 28, minHeight: 28),
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: AppColors.textMuted,
+                                  size: 16,
                                 ),
+                                tooltip: 'Clear search',
+                                onPressed: _clearSearch,
+                              ),
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFC81E1E),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.search_rounded,
+                                color: Colors.white,
+                                size: 18,
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
-                    ),
-                        const SizedBox(width: 8),
-                        InkWell(
-                          onTap: _openTechnicalSearch,
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.softRose,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.primaryCrimson),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.science_outlined, size: 16, color: AppColors.primaryDarkCrimson),
-                                const SizedBox(width: 4),
-                                Text(
-                                  LanguageController.instance.tr('technical'),
-                                  style: GoogleFonts.mukta(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primaryDarkCrimson,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 );
