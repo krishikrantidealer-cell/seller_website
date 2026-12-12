@@ -4,7 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/voice_search_helper.dart';
 import '../../data/models/catalog_models.dart';
 import '../../data/services/category_api_service.dart';
 import '../../data/services/search_service.dart';
@@ -154,6 +156,23 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                                   size: 17, color: Color(0xFF78716C)),
                               onPressed: () => setState(() => _ctrl.clear()),
                             ),
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                                minWidth: 32, minHeight: 32),
+                            tooltip: 'Voice Search',
+                            icon: const Icon(Icons.mic_none_rounded,
+                                size: 19, color: _brandRed),
+                            onPressed: () async {
+                              final spoken =
+                                  await showVoiceSearchDialog(context);
+                              if (spoken != null &&
+                                  spoken.isNotEmpty &&
+                                  mounted) {
+                                setState(() => _ctrl.text = spoken);
+                              }
+                            },
+                          ),
                           GestureDetector(
                             onTap: () => _submit(_ctrl.text),
                             child: Container(
@@ -622,6 +641,20 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                   onPressed: () =>
                                       setState(() => _ctrl.clear()),
                                 ),
+                              IconButton(
+                                tooltip: 'Voice Search',
+                                icon: const Icon(Icons.mic_none_rounded,
+                                    size: 20, color: _brandRed),
+                                onPressed: () async {
+                                  final spoken =
+                                      await showVoiceSearchDialog(context);
+                                  if (spoken != null &&
+                                      spoken.isNotEmpty &&
+                                      mounted) {
+                                    setState(() => _ctrl.text = spoken);
+                                  }
+                                },
+                              ),
                               Padding(
                                 padding: const EdgeInsets.all(4),
                                 child: ElevatedButton(
@@ -1540,6 +1573,182 @@ class _SearchProductTile extends StatelessWidget {
               color: Color(0xFF78716C),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens a browser Web Speech API voice search dialog and returns the spoken transcript.
+Future<String?> showVoiceSearchDialog(BuildContext context) {
+  final langCode = LanguageController.instance.current.code;
+  final speechLang = langCode == 'hi' ? 'hi-IN' : 'en-IN';
+  return showDialog<String>(
+    context: context,
+    barrierDismissible: true,
+    builder: (ctx) => _VoiceListeningDialog(speechLang: speechLang),
+  );
+}
+
+class _VoiceListeningDialog extends StatefulWidget {
+  final String speechLang;
+
+  const _VoiceListeningDialog({required this.speechLang});
+
+  @override
+  State<_VoiceListeningDialog> createState() => _VoiceListeningDialogState();
+}
+
+class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
+    with SingleTickerProviderStateMixin {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  late final AnimationController _pulse;
+  VoiceSearchSession? _session;
+  String? _errorText;
+  bool _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+    _start();
+  }
+
+  void _start() {
+    setState(() => _errorText = null);
+    _session = VoiceSearchHelper.startListening(
+      lang: widget.speechLang,
+      onResult: (transcript) {
+        if (!mounted || _closed) return;
+        _closed = true;
+        Navigator.of(context).pop(transcript);
+      },
+      onError: (msg) {
+        if (!mounted || _closed) return;
+        setState(() => _errorText = msg);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _closed = true;
+    _session?.stop();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.white,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBuilder(
+                animation: _pulse,
+                builder: (context, _) {
+                  final s = _errorText == null ? (1.0 + _pulse.value * 0.16) : 1.0;
+                  return Transform.scale(
+                    scale: s,
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: _errorText == null
+                            ? _brandRed
+                            : const Color(0xFFFEE2E2),
+                        shape: BoxShape.circle,
+                        boxShadow: _errorText == null
+                            ? [
+                                BoxShadow(
+                                  color: _brandRed.withValues(alpha: 0.32),
+                                  blurRadius: 18,
+                                  spreadRadius: 2,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Icon(
+                        _errorText == null
+                            ? Icons.mic_rounded
+                            : Icons.mic_off_rounded,
+                        color: _errorText == null ? Colors.white : _brandRed,
+                        size: 32,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              Text(
+                _errorText == null ? 'Listening...' : 'Voice Search',
+                style: GoogleFonts.mukta(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1C1917),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _errorText ??
+                    'Speak a product, brand, crop, or technical name (e.g. "Azolex" or "Imidacloprid")',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.mukta(
+                  fontSize: 13,
+                  color: const Color(0xFF57534E),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      _closed = true;
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      'Cancel',
+                      style: GoogleFonts.mukta(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF57534E),
+                      ),
+                    ),
+                  ),
+                  if (_errorText != null) ...[
+                    const SizedBox(width: 10),
+                    ElevatedButton(
+                      onPressed: _start,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _brandRed,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                      child: Text(
+                        'Try Again',
+                        style: GoogleFonts.mukta(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

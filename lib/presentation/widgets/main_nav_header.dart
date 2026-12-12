@@ -124,14 +124,17 @@ class _MainNavHeaderState extends State<MainNavHeader> {
     return ProductController.instance.products;
   }
 
-  void _openMobileSearchScreen({bool technicalMode = false}) {
+  void _openMobileSearchScreen({
+    bool technicalMode = false,
+    String? initialQueryOverride,
+  }) {
     _removeSearchOverlay();
     _searchFocusNode.unfocus();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => MobileSearchScreen(
           allProducts: _currentCatalogProducts(),
-          initialQuery: _searchController.text.trim(),
+          initialQuery: initialQueryOverride ?? _searchController.text.trim(),
           initialTechnicalMode: technicalMode,
           onSubmitQuery: widget.onSearch,
         ),
@@ -404,17 +407,34 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                                 tooltip: 'Clear search',
                                 onPressed: _clearSearch,
                               ),
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFC81E1E),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.search_rounded,
-                                color: Colors.white,
-                                size: 18,
+                            Material(
+                              color: const Color(0xFFC81E1E),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () async {
+                                  final spoken =
+                                      await showVoiceSearchDialog(context);
+                                  if (spoken != null &&
+                                      spoken.isNotEmpty &&
+                                      mounted) {
+                                    _openMobileSearchScreen(
+                                      initialQueryOverride: spoken,
+                                    );
+                                  }
+                                },
+                                child: const Tooltip(
+                                  message: 'Voice Search',
+                                  child: SizedBox(
+                                    width: 34,
+                                    height: 34,
+                                    child: Icon(
+                                      Icons.mic_none_rounded,
+                                      color: Colors.white,
+                                      size: 19,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
