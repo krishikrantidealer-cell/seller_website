@@ -44,8 +44,8 @@ class ShopProductsByCategorySection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 12 : 20,
-        vertical: isMobile ? 8 : 14,
+        horizontal: isMobile ? 12 : 24,
+        vertical: isMobile ? 8 : 20,
       ),
       child: Center(
         child: ConstrainedBox(
@@ -54,85 +54,104 @@ class ShopProductsByCategorySection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(width: 16, height: 2, color: _brandRed),
-                  const SizedBox(width: 8),
-                  Text(
-                    'SHOP BY CATEGORIES',
-                    style: GoogleFonts.mukta(
-                      color: _brandRed,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(width: 16, height: 2, color: _brandRed),
+                            const SizedBox(width: 8),
+                            Text(
+                              'SHOP BY CATEGORIES',
+                              style: GoogleFonts.mukta(
+                                color: _brandRed,
+                                fontSize: isMobile ? 11 : 12,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Shop Products by ',
+                                style: GoogleFonts.mukta(
+                                  fontSize: isMobile ? 21 : 32,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF111827),
+                                  height: 1.15,
+                                ),
+                              ),
+                              TextSpan(
+                                text: 'Category',
+                                style: GoogleFonts.mukta(
+                                  fontSize: isMobile ? 21 : 32,
+                                  fontWeight: FontWeight.w800,
+                                  color: _brandRed,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  if (!isMobile)
+                    _DesktopViewAllButton(onTap: onViewAllCategories),
                 ],
               ),
-              const SizedBox(height: 2),
-              RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'Shop Products by ',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 21 : 27,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF111827),
-                        height: 1.15,
-                      ),
-                    ),
-                    TextSpan(
-                      text: 'Category',
-                      style: GoogleFonts.mukta(
-                        fontSize: isMobile ? 21 : 27,
-                        fontWeight: FontWeight.w800,
-                        color: _brandRed,
-                        height: 1.15,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: isMobile ? 12 : 18),
+              SizedBox(height: isMobile ? 12 : 20),
 
               if (isMobile) _buildMobileLayout() else _buildDesktopLayout(),
 
-              SizedBox(height: isMobile ? 12 : 16),
-
-              SizedBox(
-                width: double.infinity,
-                height: isMobile ? 44 : 46,
-                child: OutlinedButton(
-                  onPressed: onViewAllCategories,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFFE7D8D5), width: 1.2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              if (isMobile) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: OutlinedButton(
+                    onPressed: onViewAllCategories,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(
+                        color: Color(0xFFE7D8D5),
+                        width: 1.2,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'View All Categories',
+                          style: GoogleFonts.mukta(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFFA61E22),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 17,
+                          color: Color(0xFFA61E22),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'View All Categories',
-                        style: GoogleFonts.mukta(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFFA61E22),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 17,
-                        color: Color(0xFFA61E22),
-                      ),
-                    ],
-                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -143,7 +162,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
   Widget _buildMobileLayout() {
     return Column(
       children: [
-        _buildFeaturedCard(compact: true),
+        _buildMobileFeaturedCard(),
         const SizedBox(height: 10),
         IntrinsicHeight(
           child: Row(
@@ -167,7 +186,10 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   imageUrl: '$_gcsBase/bio-products.png',
                   gradient: const [Color(0xFFF3FBF4), Color(0xFFDDF3E0)],
                   borderColor: const Color(0xFFCBEAD0),
-                  onTap: () => _openTarget(['bio product', 'bio-product', 'bio'], 'Bio Products'),
+                  onTap: () => _openTarget(
+                    ['bio product', 'bio-product', 'bio'],
+                    'Bio Products',
+                  ),
                 ),
               ),
             ],
@@ -185,7 +207,10 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   imageUrl: '$_gcsBase/pgrs.png',
                   gradient: const [Color(0xFFFAF3FD), Color(0xFFEDE0F7)],
                   borderColor: const Color(0xFFE2CEEF),
-                  onTap: () => _openTarget(['plant growth', 'pgr'], 'Plant Growth Regulators'),
+                  onTap: () => _openTarget(
+                    ['plant growth', 'pgr'],
+                    'Plant Growth Regulators',
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -212,98 +237,134 @@ class ShopProductsByCategorySection extends StatelessWidget {
   }
 
   Widget _buildDesktopLayout() {
-    return Column(
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 5, child: _buildFeaturedCard(compact: false)),
-              const SizedBox(width: 14),
-              Expanded(
-                flex: 7,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _HoverCategoryTile(
-                        title: 'Fungicides',
-                        subtitle: 'Fungal Disease Control',
-                        imageUrl: '$_gcsBase/fungicides.png',
-                        gradient: const [Color(0xFFF3F8FF), Color(0xFFDCEBFC)],
-                        borderColor: const Color(0xFFCDE0FA),
-                        onTap: () => _openTarget(['fungicide'], 'Fungicides'),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _HoverCategoryTile(
-                        title: 'Bio Products',
-                        subtitle: 'Biological Solutions',
-                        imageUrl: '$_gcsBase/bio-products.png',
-                        gradient: const [Color(0xFFF3FBF4), Color(0xFFDDF3E0)],
-                        borderColor: const Color(0xFFCBEAD0),
-                        onTap: () => _openTarget(['bio product', 'bio-product', 'bio'], 'Bio Products'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Left tall Featured Insecticides card (~38% width)
+          Expanded(
+            flex: 38,
+            child: _DesktopFeaturedInsecticidesCard(
+              imageUrl: '$_gcsBase/insecticides.png',
+              onTap: () => _openTarget(['insecticide'], 'Insecticides'),
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _HoverCategoryTile(
-                  title: 'Plant Growth Regulators',
-                  subtitle: 'Plant Growth Support',
-                  imageUrl: '$_gcsBase/pgrs.png',
-                  gradient: const [Color(0xFFFAF3FD), Color(0xFFEDE0F7)],
-                  borderColor: const Color(0xFFE2CEEF),
-                  onTap: () => _openTarget(['plant growth', 'pgr'], 'Plant Growth Regulators'),
+          const SizedBox(width: 16),
+          // Right 3-row Bento grid (~62% width)
+          Expanded(
+            flex: 62,
+            child: Column(
+              children: [
+                // Row 1: Fungicides + Fertilizers
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _DesktopCategoryCard(
+                          title: 'Fungicides',
+                          subtitle: 'Fungal Disease Control',
+                          badgeIcon: Icons.shield_outlined,
+                          badgeColor: const Color(0xFF15803D),
+                          imageUrl: '$_gcsBase/fungicides.png',
+                          gradient: const [
+                            Color(0xFFF5FBF6),
+                            Color(0xFFE0F3E3),
+                          ],
+                          borderColor: const Color(0xFFCDE8D1),
+                          onTap: () => _openTarget(['fungicide'], 'Fungicides'),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _DesktopCategoryCard(
+                          title: 'Fertilizers',
+                          subtitle: 'Crop Nutrition',
+                          badgeIcon: Icons.wb_sunny_outlined,
+                          badgeColor: const Color(0xFFB45309),
+                          imageUrl: '$_gcsBase/bio-pesticide.png',
+                          gradient: const [
+                            Color(0xFFFFFAF2),
+                            Color(0xFFF7E4C9),
+                          ],
+                          borderColor: const Color(0xFFEFD6B5),
+                          onTap: () =>
+                              _openTarget(['fertilizer'], 'Fertilizers'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: _HoverCategoryTile(
-                  title: 'Fertilizers',
-                  subtitle: 'Crop Nutrition',
-                  imageUrl: '$_gcsBase/bio-pesticide.png',
-                  gradient: const [Color(0xFFF6FBEF), Color(0xFFE6F4D7)],
-                  borderColor: const Color(0xFFD5EBC0),
-                  onTap: () => _openTarget(['fertilizer'], 'Fertilizers'),
+                const SizedBox(height: 16),
+                // Row 2: Bio Products + Plant Growth Regulators (PGR)
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _DesktopCategoryCard(
+                          title: 'Bio Products',
+                          subtitle: 'Biological Solutions',
+                          badgeIcon: Icons.eco_outlined,
+                          badgeColor: const Color(0xFF15803D),
+                          imageUrl: '$_gcsBase/bio-products.png',
+                          gradient: const [
+                            Color(0xFFF4FBF5),
+                            Color(0xFFDEF2E1),
+                          ],
+                          borderColor: const Color(0xFFCBE7CF),
+                          onTap: () => _openTarget(
+                            ['bio product', 'bio-product', 'bio'],
+                            'Bio Products',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _DesktopCategoryCard(
+                          title: 'Plant Growth\nRegulators (PGR)',
+                          subtitle: 'Plant Growth Support',
+                          badgeIcon: Icons.trending_up_rounded,
+                          badgeColor: const Color(0xFF9F1239),
+                          imageUrl: '$_gcsBase/pgrs.png',
+                          gradient: const [
+                            Color(0xFFFEF4F5),
+                            Color(0xFFF9DFE3),
+                          ],
+                          borderColor: const Color(0xFFF1CDD3),
+                          onTap: () => _openTarget(
+                            ['plant growth', 'pgr'],
+                            'Plant Growth Regulators',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                flex: 2,
-                child: _HoverWideBottomTile(
-                  imageUrl: '$_gcsBase/npk.png',
-                  onTap: () => _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
+                const SizedBox(height: 16),
+                // Row 3: Wide NPK Fertilizers card
+                SizedBox(
+                  height: 164,
+                  child: _DesktopWideBottomCard(
+                    imageUrl: '$_gcsBase/npk.png',
+                    onTap: () =>
+                        _openTarget(['npk', 'water soluble'], 'NPK Fertilizers'),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _buildFeaturedCard({required bool compact}) {
+  Widget _buildMobileFeaturedCard() {
     return InkWell(
       onTap: () => _openTarget(['insecticide'], 'Insecticides'),
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: EdgeInsets.fromLTRB(
-          compact ? 14 : 20,
-          compact ? 14 : 18,
-          compact ? 8 : 14,
-          compact ? 14 : 18,
-        ),
+        padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFF3CAC5)),
@@ -322,7 +383,8 @@ class ShopProductsByCategorySection extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(
                       color: _brandRed,
                       borderRadius: BorderRadius.circular(999),
@@ -341,7 +403,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   Text(
                     'Insecticides',
                     style: GoogleFonts.mukta(
-                      fontSize: compact ? 19 : 23,
+                      fontSize: 19,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF1C1917),
                       height: 1.15,
@@ -351,14 +413,15 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   Text(
                     'Insect Pest Control',
                     style: GoogleFonts.mukta(
-                      fontSize: compact ? 12.5 : 14,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFF57534E),
                     ),
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                     decoration: BoxDecoration(
                       color: _brandRed,
                       borderRadius: BorderRadius.circular(999),
@@ -390,7 +453,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
             Expanded(
               flex: 6,
               child: SizedBox(
-                height: compact ? 148 : 178,
+                height: 148,
                 child: AppProductImage(
                   imageUrl: '$_gcsBase/insecticides.png',
                   fit: BoxFit.contain,
@@ -398,6 +461,657 @@ class ShopProductsByCategorySection extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopViewAllButton extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _DesktopViewAllButton({required this.onTap});
+
+  @override
+  State<_DesktopViewAllButton> createState() => _DesktopViewAllButtonState();
+}
+
+class _DesktopViewAllButtonState extends State<_DesktopViewAllButton> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          decoration: BoxDecoration(
+            color: _hovered ? _brandRed : Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: _hovered ? _brandRed : const Color(0xFFD9B2B2),
+              width: 1.2,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'View All Categories',
+                style: GoogleFonts.mukta(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: _hovered ? Colors.white : _brandRed,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 16,
+                color: _hovered ? Colors.white : _brandRed,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopFeaturedInsecticidesCard extends StatefulWidget {
+  final String imageUrl;
+  final VoidCallback onTap;
+
+  const _DesktopFeaturedInsecticidesCard({
+    required this.imageUrl,
+    required this.onTap,
+  });
+
+  @override
+  State<_DesktopFeaturedInsecticidesCard> createState() =>
+      _DesktopFeaturedInsecticidesCardState();
+}
+
+class _DesktopFeaturedInsecticidesCardState
+    extends State<_DesktopFeaturedInsecticidesCard> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : const Color(0xFFEED3A5),
+              width: _hovered ? 1.5 : 1.0,
+            ),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFFCF6), Color(0xFFF3D5A3)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: _hovered ? 0.08 : 0.04),
+                blurRadius: _hovered ? 18 : 10,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              // Subtle concentric arc background accent matching Figma
+              Positioned(
+                right: -60,
+                bottom: 40,
+                child: Container(
+                  width: 320,
+                  height: 320,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      width: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(26, 24, 24, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.05),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: const BoxDecoration(
+                                  color: _brandRed,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'FEATURED CATEGORY',
+                                style: GoogleFonts.mukta(
+                                  color: const Color(0xFF44403C),
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.7,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.bug_report_outlined,
+                            color: _brandRed,
+                            size: 24,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Insecticides',
+                      style: GoogleFonts.mukta(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF1C1917),
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.pest_control_outlined,
+                            size: 14,
+                            color: _brandRed,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Insect Pest Control',
+                            style: GoogleFonts.mukta(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF44403C),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
+                      decoration: BoxDecoration(
+                        color: _hovered
+                            ? const Color(0xFFA61717)
+                            : _brandRed,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _brandRed.withValues(alpha: 0.28),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Explore Insecticides',
+                            style: GoogleFonts.mukta(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 15,
+                              color: _brandRed,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      child: Center(
+                        child: AnimatedScale(
+                          scale: _hovered ? 1.03 : 1.0,
+                          duration: const Duration(milliseconds: 180),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 265,
+                            child: AppProductImage(
+                              imageUrl: widget.imageUrl,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopCategoryCard extends StatefulWidget {
+  final String title;
+  final String subtitle;
+  final IconData badgeIcon;
+  final Color badgeColor;
+  final String imageUrl;
+  final List<Color> gradient;
+  final Color borderColor;
+  final VoidCallback onTap;
+
+  const _DesktopCategoryCard({
+    required this.title,
+    required this.subtitle,
+    required this.badgeIcon,
+    required this.badgeColor,
+    required this.imageUrl,
+    required this.gradient,
+    required this.borderColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_DesktopCategoryCard> createState() => _DesktopCategoryCardState();
+}
+
+class _DesktopCategoryCardState extends State<_DesktopCategoryCard> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.fromLTRB(22, 18, 16, 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : widget.borderColor,
+              width: _hovered ? 1.4 : 1.0,
+            ),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: widget.gradient,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: _hovered ? 0.07 : 0.03),
+                blurRadius: _hovered ? 14 : 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 11,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.mukta(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1C1917),
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                widget.badgeIcon,
+                                size: 13,
+                                color: widget.badgeColor,
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  widget.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.mukta(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF44403C),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Shop Now',
+                          style: GoogleFonts.mukta(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: _brandRed,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: _hovered ? _brandRed : Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.08),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
+                            color: _hovered ? Colors.white : _brandRed,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 9,
+                child: AnimatedScale(
+                  scale: _hovered ? 1.05 : 1.0,
+                  duration: const Duration(milliseconds: 160),
+                  child: SizedBox(
+                    height: 126,
+                    child: AppProductImage(
+                      imageUrl: widget.imageUrl,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopWideBottomCard extends StatefulWidget {
+  final String imageUrl;
+  final VoidCallback onTap;
+
+  const _DesktopWideBottomCard({
+    required this.imageUrl,
+    required this.onTap,
+  });
+
+  @override
+  State<_DesktopWideBottomCard> createState() => _DesktopWideBottomCardState();
+}
+
+class _DesktopWideBottomCardState extends State<_DesktopWideBottomCard> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : const Color(0xFFC9E0FA),
+              width: _hovered ? 1.4 : 1.0,
+            ),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF3F8FE), Color(0xFFDCEBFC)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: _hovered ? 0.07 : 0.03),
+                blurRadius: _hovered ? 14 : 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'NPK Fertilizers',
+                        style: GoogleFonts.mukta(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF1C1917),
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.science_outlined,
+                              size: 13,
+                              color: Color(0xFF1D4ED8),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Balanced NPK Nutrition',
+                              style: GoogleFonts.mukta(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF44403C),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Shop Now',
+                        style: GoogleFonts.mukta(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: _brandRed,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: _hovered ? _brandRed : Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 15,
+                          color: _hovered ? Colors.white : _brandRed,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              AnimatedScale(
+                scale: _hovered ? 1.04 : 1.0,
+                duration: const Duration(milliseconds: 160),
+                child: SizedBox(
+                  width: 260,
+                  height: 128,
+                  child: AppProductImage(
+                    imageUrl: widget.imageUrl,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -432,6 +1146,7 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: InkWell(
@@ -443,7 +1158,9 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: _hovered ? _brandRed.withValues(alpha: 0.45) : widget.borderColor,
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : widget.borderColor,
               width: _hovered ? 1.4 : 1.0,
             ),
             gradient: LinearGradient(
@@ -555,6 +1272,7 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: InkWell(
@@ -566,7 +1284,9 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: _hovered ? _brandRed.withValues(alpha: 0.45) : const Color(0xFFF3DEC6),
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : const Color(0xFFF3DEC6),
               width: _hovered ? 1.4 : 1.0,
             ),
             gradient: const LinearGradient(
