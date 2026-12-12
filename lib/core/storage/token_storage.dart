@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TokenStorage {
@@ -59,7 +60,23 @@ class TokenStorage {
 
   Future<bool> hasValidToken() async {
     final token = await getAccessToken();
-    return token != null && token.isNotEmpty;
+    if (token == null || token.isEmpty) return false;
+    return !isJwtExpired(token);
+  }
+
+  static bool isJwtExpired(String token, {Duration clockSkew = const Duration(seconds: 30)}) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
+      final normalized = base64Url.normalize(parts[1]);
+      final payload = jsonDecode(utf8.decode(base64Url.decode(normalized))) as Map<String, dynamic>;
+      final exp = payload['exp'];
+      if (exp is! num) return false;
+      final expiry = DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000, isUtc: true);
+      return DateTime.now().toUtc().isAfter(expiry.subtract(clockSkew));
+    } catch (_) {
+      return true;
+    }
   }
 
   Future<void> clearSession() async {

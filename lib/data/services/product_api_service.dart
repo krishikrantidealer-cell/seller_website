@@ -18,6 +18,7 @@ class ProductController extends ChangeNotifier {
   bool _isLoading = false;
   bool _hasLoadedFromApi = false;
   bool _pendingForceRefresh = false;
+  Future<List<ProductItem>>? _inFlightFetch;
   String? _errorMessage;
 
   /// Current active catalog products loaded from `GET /api/v1/products`.
@@ -58,12 +59,18 @@ class ProductController extends ChangeNotifier {
   }) async {
     if (_isLoading) {
       if (forceRefresh) _pendingForceRefresh = true;
-      return _products;
+      return _inFlightFetch ?? Future.value(_products);
     }
     if (_hasLoadedFromApi && !forceRefresh) return _products;
 
     _isLoading = true;
     _errorMessage = null;
+    final future = _executeFetchProducts(client: client);
+    _inFlightFetch = future;
+    return future;
+  }
+
+  Future<List<ProductItem>> _executeFetchProducts({http.Client? client}) async {
 
     final httpClient = client ?? http.Client();
     final shouldCloseClient = client == null;
@@ -152,6 +159,7 @@ class ProductController extends ChangeNotifier {
         httpClient.close();
       }
       _isLoading = false;
+      _inFlightFetch = null;
       notifyListeners();
       if (_pendingForceRefresh) {
         _pendingForceRefresh = false;

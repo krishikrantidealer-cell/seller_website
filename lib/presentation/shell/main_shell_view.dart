@@ -15,6 +15,7 @@ import '../sell_with_us/sell_with_us_view.dart';
 import '../technical/technical_search_view.dart';
 import '../widgets/auth_modal.dart';
 import '../widgets/mobile_bottom_nav.dart';
+import '../widgets/shimmer_skeleton.dart';
 import '../wishlist/wishlist_view.dart';
 
 /// Controls the active mobile bottom-navigation tab from anywhere in the app.
@@ -330,11 +331,10 @@ class _MainShellViewState extends State<MainShellView> {
   @override
   Widget build(BuildContext context) {
     if (_resolvingInitialDeepLink) {
-      return const Scaffold(
-        backgroundColor: Color(0xFFFDFBF7),
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
+      final isMobile = MediaQuery.sizeOf(context).width < 650;
+      return Scaffold(
+        backgroundColor: const Color(0xFFFDFBF7),
+        body: HomeLoadingSkeleton(isMobile: isMobile),
       );
     }
     final isDesktop = MediaQuery.sizeOf(context).width >= 768;
