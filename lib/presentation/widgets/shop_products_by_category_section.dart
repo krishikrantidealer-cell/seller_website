@@ -135,7 +135,10 @@ class ShopProductsByCategorySection extends StatelessWidget {
   Widget _buildMobileLayout() {
     return Column(
       children: [
-        _buildMobileFeaturedCard(),
+        _MobileFeaturedCard(
+          imageUrl: '$_gcsBase/insecticides.png$_v',
+          onTap: () => _openTarget(['insecticide'], 'Insecticides'),
+        ),
         const SizedBox(height: 8),
         IntrinsicHeight(
           child: Row(
@@ -146,7 +149,6 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   title: 'Fungicides',
                   subtitle: 'Fungal Disease Control',
                   imageUrl: '$_gcsBase/fungicides.png$_v',
-                  imageScale: 1.18,
                   gradient: const [Color(0xFFF3F8FF), Color(0xFFDCEBFC)],
                   borderColor: const Color(0xFFCDE0FA),
                   onTap: () => _openTarget(['fungicide'], 'Fungicides'),
@@ -241,6 +243,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                           badgeIcon: Icons.shield_outlined,
                           badgeColor: const Color(0xFF15803D),
                           imageUrl: '$_gcsBase/fungicides.png$_v',
+                          imageScale: 1.18,
                           gradient: const [
                             Color(0xFFF5FBF6),
                             Color(0xFFE0F3E3),
@@ -332,109 +335,212 @@ class ShopProductsByCategorySection extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildMobileFeaturedCard() {
+class _MobileFeaturedCard extends StatefulWidget {
+  final String imageUrl;
+  final VoidCallback onTap;
+
+  const _MobileFeaturedCard({
+    required this.imageUrl,
+    required this.onTap,
+  });
+
+  @override
+  State<_MobileFeaturedCard> createState() => _MobileFeaturedCardState();
+}
+
+class _MobileFeaturedCardState extends State<_MobileFeaturedCard>
+    with SingleTickerProviderStateMixin {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  late final AnimationController _pulseCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => _openTarget(['insecticide'], 'Insecticides'),
+      onTap: widget.onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0xFFF3CAC5)),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFFFF5F4), Color(0xFFFADCD9)],
+            colors: [Color(0xFFFFF8F7), Color(0xFFFADCD9)],
           ),
+          boxShadow: [
+            BoxShadow(
+              color: _brandRed.withValues(alpha: 0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        child: Row(
+        child: Stack(
           children: [
-            Expanded(
-              flex: 5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            Positioned(
+              top: 8,
+              right: 10,
+              width: 88,
+              height: 88,
+              child: CustomPaint(
+                painter: _BentoDotGridPainter(
+                  color: _brandRed.withValues(alpha: 0.09),
+                  spacing: 11,
+                  radius: 1.2,
+                ),
+              ),
+            ),
+            AnimatedBuilder(
+              animation: _pulseCtrl,
+              builder: (context, _) {
+                final t = _pulseCtrl.value;
+                return Positioned(
+                  right: -20,
+                  bottom: -24,
+                  child: Container(
+                    width: 170 + (t * 14),
+                    height: 170 + (t * 14),
                     decoration: BoxDecoration(
-                      color: _brandRed,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      'FEATURED CATEGORY',
-                      style: GoogleFonts.mukta(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0.55 + (t * 0.2)),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Insecticides',
-                    style: GoogleFonts.mukta(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF1C1917),
-                      height: 1.12,
-                    ),
+                );
+              },
+            ),
+            Positioned(
+              right: -26,
+              bottom: -20,
+              child: Container(
+                width: 155,
+                height: 155,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.50),
+                    width: 1.0,
                   ),
-                  const SizedBox(height: 1),
-                  Text(
-                    'Insect Pest Control',
-                    style: GoogleFonts.mukta(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF57534E),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: _brandRed,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          'Shop Insecticides',
-                          style: GoogleFonts.mukta(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _brandRed,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'FEATURED CATEGORY',
+                            style: GoogleFonts.mukta(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 13.5,
-                          color: Colors.white,
+                        const SizedBox(height: 6),
+                        Text(
+                          'Insecticides',
+                          style: GoogleFonts.mukta(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1C1917),
+                            height: 1.12,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          'Insect Pest Control',
+                          style: GoogleFonts.mukta(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF57534E),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _brandRed,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Shop Insecticides',
+                                style: GoogleFonts.mukta(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 13.5,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 2),
-            Expanded(
-              flex: 7,
-              child: SizedBox(
-                height: 122,
-                child: Transform.scale(
-                  scale: 1.15,
-                  child: AppProductImage(
-                    imageUrl: '$_gcsBase/insecticides.png$_v',
-                    fit: BoxFit.contain,
+                  const SizedBox(width: 6),
+                  Expanded(
+                    flex: 6,
+                    child: Center(
+                      child: SizedBox(
+                        height: 98,
+                        child: AppProductImage(
+                          imageUrl: widget.imageUrl,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -792,12 +898,12 @@ class _DesktopFeaturedInsecticidesCardState
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
                           child: AnimatedScale(
-                            scale: _hovered ? 1.06 : 1.0,
+                            scale: (_hovered ? 1.06 : 1.0) * 1.15,
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutCubic,
                             child: SizedBox(
                               width: double.infinity,
-                              height: 265,
+                              height: 280,
                               child: AppProductImage(
                                 imageUrl: widget.imageUrl,
                                 fit: BoxFit.contain,
@@ -824,6 +930,7 @@ class _DesktopCategoryCard extends StatefulWidget {
   final IconData badgeIcon;
   final Color badgeColor;
   final String imageUrl;
+  final double imageScale;
   final List<Color> gradient;
   final Color borderColor;
   final VoidCallback onTap;
@@ -834,6 +941,7 @@ class _DesktopCategoryCard extends StatefulWidget {
     required this.badgeIcon,
     required this.badgeColor,
     required this.imageUrl,
+    this.imageScale = 1.0,
     required this.gradient,
     required this.borderColor,
     required this.onTap,
@@ -1022,7 +1130,7 @@ class _DesktopCategoryCardState extends State<_DesktopCategoryCard> {
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutCubic,
                   child: AnimatedScale(
-                    scale: _hovered ? 1.08 : 1.0,
+                    scale: (_hovered ? 1.08 : 1.0) * widget.imageScale,
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     child: SizedBox(
@@ -1282,7 +1390,6 @@ class _HoverCategoryTile extends StatefulWidget {
   final String title;
   final String subtitle;
   final String imageUrl;
-  final double imageScale;
   final List<Color> gradient;
   final Color borderColor;
   final VoidCallback onTap;
@@ -1291,7 +1398,6 @@ class _HoverCategoryTile extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.imageUrl,
-    this.imageScale = 1.0,
     required this.gradient,
     required this.borderColor,
     required this.onTap,
@@ -1315,8 +1421,10 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
         onTap: widget.onTap,
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
@@ -1330,28 +1438,73 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
               end: Alignment.bottomRight,
               colors: widget.gradient,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: _hovered ? 0.07 : 0.025),
+                blurRadius: _hovered ? 12 : 6,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: Stack(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Center(
-                    child: AnimatedScale(
-                      scale: (_hovered ? 1.05 : 1.0) * widget.imageScale,
-                      duration: const Duration(milliseconds: 160),
-                      child: SizedBox(
-                        height: 92,
-                        width: double.infinity,
-                        child: AppProductImage(
-                          imageUrl: widget.imageUrl,
-                          fit: BoxFit.contain,
-                        ),
+              Positioned(
+                top: 6,
+                left: 8,
+                width: 68,
+                height: 54,
+                child: CustomPaint(
+                  painter: _BentoDotGridPainter(
+                    color: Colors.black.withValues(alpha: 0.045),
+                    spacing: 10,
+                    radius: 1.1,
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Align(
+                  alignment: const Alignment(0, -0.25),
+                  child: Container(
+                    width: 104,
+                    height: 104,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0.72),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 9),
+                child: Stack(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+                          child: Center(
+                            child: AnimatedScale(
+                              scale: _hovered ? 1.05 : 1.0,
+                              duration: const Duration(milliseconds: 160),
+                              child: SizedBox(
+                                height: 78,
+                                width: double.infinity,
+                                child: AppProductImage(
+                                  imageUrl: widget.imageUrl,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1399,12 +1552,15 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 15,
-                    color: _hovered ? Colors.white : _brandRed,
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 15,
+                      color: _hovered ? Colors.white : _brandRed,
+                    ),
                   ),
                 ),
+              ],
+            ),
               ),
             ],
           ),
@@ -1441,8 +1597,10 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
         onTap: widget.onTap,
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
@@ -1456,21 +1614,62 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
               end: Alignment.bottomRight,
               colors: [Color(0xFFFEF7EE), Color(0xFFFBE7D0)],
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: _hovered ? 0.07 : 0.025),
+                blurRadius: _hovered ? 12 : 6,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-          child: Row(
+          child: Stack(
             children: [
-              AnimatedScale(
-                scale: _hovered ? 1.05 : 1.0,
-                duration: const Duration(milliseconds: 160),
-                child: SizedBox(
-                  width: 132,
-                  height: 74,
-                  child: AppProductImage(
-                    imageUrl: widget.imageUrl,
-                    fit: BoxFit.contain,
+              Positioned(
+                top: 6,
+                right: 12,
+                width: 96,
+                height: 54,
+                child: CustomPaint(
+                  painter: _BentoDotGridPainter(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.09),
+                    spacing: 10,
+                    radius: 1.1,
                   ),
                 ),
               ),
+              Positioned(
+                left: 16,
+                top: -10,
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.72),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
+                  children: [
+                    AnimatedScale(
+                      scale: _hovered ? 1.05 : 1.0,
+                      duration: const Duration(milliseconds: 160),
+                      child: SizedBox(
+                        width: 110,
+                        height: 64,
+                        child: AppProductImage(
+                          imageUrl: widget.imageUrl,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1512,11 +1711,14 @@ class _HoverWideBottomTileState extends State<_HoverWideBottomTile> {
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 15,
-                  color: _hovered ? Colors.white : _brandRed,
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 15,
+                    color: _hovered ? Colors.white : _brandRed,
+                  ),
                 ),
+            ],
+          ),
               ),
             ],
           ),
