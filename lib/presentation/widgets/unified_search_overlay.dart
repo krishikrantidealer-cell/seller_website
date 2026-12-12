@@ -13,7 +13,6 @@ import '../../data/services/search_service.dart';
 import '../category/category_detail_view.dart';
 import '../product_detail/product_detail_view.dart';
 import '../search/search_results_view.dart';
-import '../technical/technical_search_view.dart';
 import 'app_product_image.dart';
 
 /// Full-screen mobile search experience matching Figma design (`media_1797078850073_9f55a91f.png`).
@@ -68,17 +67,14 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
     if (mounted) setState(() => _recentSearches = list);
   }
 
-  void _submit(String raw) {
+  Future<void> _submit(String raw) async {
     final q = raw.trim();
     if (q.isEmpty) return;
-    ProductSearchService.addRecentSearch(q);
+    await ProductSearchService.addRecentSearch(q);
+    if (!mounted) return;
     Navigator.of(context).pop();
     if (widget.onSubmitQuery != null) {
       widget.onSubmitQuery!(q);
-    } else if (_isTechnical) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const TechnicalSearchView()),
-      );
     } else {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => SearchResultsView(initialQuery: q)),
@@ -136,7 +132,12 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                               ),
                               decoration: InputDecoration(
                                 isCollapsed: true,
+                                filled: true,
+                                fillColor: Colors.transparent,
                                 border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
                                 hintText: _isTechnical
                                     ? 'Search active ingredient, e.g. Imidacloprid...'
                                     : 'Search products, crops, brands...',
@@ -305,10 +306,16 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
                                       color: const Color(0xFF1C1917),
                                     ),
                                   ),
-                                  trailing: const Icon(
-                                    Icons.north_east_rounded,
-                                    size: 16,
-                                    color: Color(0xFF78716C),
+                                  trailing: IconButton(
+                                    icon: const Icon(
+                                      Icons.north_east_rounded,
+                                      size: 16,
+                                      color: Color(0xFF78716C),
+                                    ),
+                                    tooltip: 'Fill search',
+                                    onPressed: () {
+                                      setState(() => _ctrl.text = term);
+                                    },
                                   ),
                                   onTap: () => _submit(term),
                                 ),
@@ -522,17 +529,14 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
     if (mounted) setState(() => _recentSearches = list);
   }
 
-  void _submit(String raw) {
+  Future<void> _submit(String raw) async {
     final q = raw.trim();
     if (q.isEmpty) return;
-    ProductSearchService.addRecentSearch(q);
+    await ProductSearchService.addRecentSearch(q);
+    if (!mounted) return;
     Navigator.of(context).pop();
     if (widget.onSubmitQuery != null) {
       widget.onSubmitQuery!(q);
-    } else if (_isTechnical) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const TechnicalSearchView()),
-      );
     } else {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => SearchResultsView(initialQuery: q)),
@@ -590,12 +594,15 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: _brandRed, width: 1.8),
+                            border: Border.all(
+                              color: const Color(0xFFE5E1DA),
+                              width: 1.2,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: _brandRed.withValues(alpha: 0.08),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
                               ),
                             ],
                           ),
@@ -617,7 +624,12 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                   ),
                                   decoration: InputDecoration(
                                     isCollapsed: true,
+                                    filled: true,
+                                    fillColor: Colors.transparent,
                                     border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    disabledBorder: InputBorder.none,
                                     hintText: _isTechnical
                                         ? 'Search active ingredient, e.g. Imidacloprid, Buprofezin...'
                                         : 'Search products, brands or crop problems...',

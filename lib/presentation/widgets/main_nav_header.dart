@@ -211,36 +211,35 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Top row: Brand logo + Quick Icons
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              if (widget.onMenuTap != null) ...[
-                                IconButton(
-                                  icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary, size: 22),
-                                  tooltip: 'Categories Menu',
-                                  padding: const EdgeInsets.all(4),
-                                  constraints: const BoxConstraints(),
-                                  onPressed: widget.onMenuTap,
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: _buildLogo(
-                                    isCompact: constraints.maxWidth < 600,
-                                    isSmallMobile: constraints.maxWidth < 420,
-                                  ),
-                                ),
+                    // Top row: Menu (left) + Centered Brand Logo + Quick Icons (right)
+                    SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (widget.onMenuTap != null)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: IconButton(
+                                icon: const Icon(Icons.menu_rounded,
+                                    color: AppColors.textPrimary, size: 22),
+                                tooltip: 'Categories Menu',
+                                padding: const EdgeInsets.all(4),
+                                constraints: const BoxConstraints(),
+                                onPressed: widget.onMenuTap,
                               ),
-                            ],
+                            ),
+                          Center(
+                            child: _buildLogo(
+                              isCompact: constraints.maxWidth < 600,
+                              isSmallMobile: constraints.maxWidth < 420,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
                         // On mobile, Home / Cart / Wishlist / Profile live in MobileBottomNavBar,
                         // keeping the top bar clean with Menu + Logo + Support call icon.
                         if (widget.showCartOnMobile) ...[
@@ -317,7 +316,11 @@ class _MainNavHeaderState extends State<MainNavHeader> {
                             ),
                           ),
                         ),
-                      ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
 
