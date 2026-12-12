@@ -545,15 +545,56 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
   }
 
   List<String> _extractTopBrands() {
-    final counts = <String, int>{};
+    final byKey = <String, ({String display, int count})>{};
     for (final p in widget.allProducts) {
       final b = (p.brandName.isNotEmpty ? p.brandName : p.vendor).trim();
       if (b.isEmpty) continue;
-      counts[b] = (counts[b] ?? 0) + 1;
+      final key = b.toLowerCase();
+      final prev = byKey[key];
+      if (prev == null) {
+        byKey[key] = (display: b, count: 1);
+      } else {
+        // Prefer mixed-case display over ALL-CAPS (e.g., "Anand Agro Care" over "ANAND AGRO CARE")
+        final prevIsUpper = prev.display == prev.display.toUpperCase();
+        final currIsUpper = b == b.toUpperCase();
+        final bestDisplay =
+            (prevIsUpper && !currIsUpper) ? b : prev.display;
+        byKey[key] = (display: bestDisplay, count: prev.count + 1);
+      }
     }
-    final sorted = counts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    return sorted.take(6).map((e) => e.key).toList();
+    final sorted = byKey.values.toList()
+      ..sort((a, b) => b.count.compareTo(a.count));
+    return sorted.take(8).map((e) => e.display).toList();
+  }
+
+  ({IconData icon, Color fg, Color bg}) _categoryStyle(String name) {
+    final n = name.toLowerCase();
+    if (n.contains('protection')) {
+      return (
+        icon: Icons.shield_outlined,
+        fg: _brandRed,
+        bg: const Color(0xFFFEE2E2),
+      );
+    }
+    if (n.contains('nutrition')) {
+      return (
+        icon: Icons.spa_outlined,
+        fg: const Color(0xFFB45309),
+        bg: const Color(0xFFFEF3C7),
+      );
+    }
+    if (n.contains('fertilizer')) {
+      return (
+        icon: Icons.water_drop_outlined,
+        fg: const Color(0xFF1D4ED8),
+        bg: const Color(0xFFDBEAFE),
+      );
+    }
+    return (
+      icon: Icons.eco_outlined,
+      fg: const Color(0xFF15803D),
+      bg: const Color(0xFFDCFCE7),
+    );
   }
 
   @override
@@ -1153,36 +1194,9 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                             spacing: 8,
                                             runSpacing: 8,
                                             children: topBrands.map((b) {
-                                              return InkWell(
+                                              return _HoverPillChip(
+                                                label: b,
                                                 onTap: () => _submit(b),
-                                                borderRadius:
-                                                    BorderRadius.circular(999),
-                                                child: Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 12,
-                                                      vertical: 5),
-                                                  decoration: BoxDecoration(
-                                                    color:
-                                                        const Color(0xFFFAF8F5),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            999),
-                                                    border: Border.all(
-                                                        color: const Color(
-                                                            0xFFE7E2DA)),
-                                                  ),
-                                                  child: Text(
-                                                    b,
-                                                    style: GoogleFonts.mukta(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: const Color(
-                                                          0xFF1C1917),
-                                                    ),
-                                                  ),
-                                                ),
                                               );
                                             }).toList(),
                                           ),
@@ -1230,7 +1244,13 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                           ),
                                           const SizedBox(height: 10),
                                           ...rootCategories.map((cat) {
-                                            return InkWell(
+                                            final style =
+                                                _categoryStyle(cat.name);
+                                            return _HoverCategoryRow(
+                                              title: cat.name,
+                                              icon: style.icon,
+                                              iconColor: style.fg,
+                                              iconBg: style.bg,
                                               onTap: () {
                                                 Navigator.of(context).pop();
                                                 Navigator.of(context).push(
@@ -1242,53 +1262,6 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
                                                   ),
                                                 );
                                               },
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 7),
-                                                child: Row(
-                                                  children: [
-                                                    Container(
-                                                      width: 28,
-                                                      height: 28,
-                                                      decoration: BoxDecoration(
-                                                        color: const Color(
-                                                            0xFFF5F3EF),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(8),
-                                                      ),
-                                                      child: const Icon(
-                                                        Icons.eco_outlined,
-                                                        size: 16,
-                                                        color: Color(0xFF15803D),
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 10),
-                                                    Expanded(
-                                                      child: Text(
-                                                        cat.name,
-                                                        style:
-                                                            GoogleFonts.mukta(
-                                                          fontSize: 13.5,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: const Color(
-                                                              0xFF1C1917),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    const Icon(
-                                                      Icons
-                                                          .chevron_right_rounded,
-                                                      size: 18,
-                                                      color: Color(0xFF78716C),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
                                             );
                                           }),
                                         ],
@@ -1760,7 +1733,128 @@ class _DesktopModeTab extends StatelessWidget {
   }
 }
 
-class _SearchProductTile extends StatelessWidget {
+class _HoverPillChip extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _HoverPillChip({required this.label, required this.onTap});
+
+  @override
+  State<_HoverPillChip> createState() => _HoverPillChipState();
+}
+
+class _HoverPillChipState extends State<_HoverPillChip> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: _hovered ? const Color(0xFFFFF5F5) : const Color(0xFFFAF8F5),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : const Color(0xFFE7E2DA),
+            ),
+          ),
+          child: Text(
+            widget.label,
+            style: GoogleFonts.mukta(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: _hovered ? _brandRed : const Color(0xFF1C1917),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HoverCategoryRow extends StatefulWidget {
+  final String title;
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final VoidCallback onTap;
+
+  const _HoverCategoryRow({
+    required this.title,
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.onTap,
+  });
+
+  @override
+  State<_HoverCategoryRow> createState() => _HoverCategoryRowState();
+}
+
+class _HoverCategoryRowState extends State<_HoverCategoryRow> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: BoxDecoration(
+            color: _hovered ? const Color(0xFFFAF7F2) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: widget.iconBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(widget.icon, size: 16, color: widget.iconColor),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: GoogleFonts.mukta(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: _hovered ? _brandRed : const Color(0xFF1C1917),
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: _hovered ? _brandRed : const Color(0xFF78716C),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchProductTile extends StatefulWidget {
   final ProductItem product;
   final VoidCallback onTap;
 
@@ -1770,84 +1864,128 @@ class _SearchProductTile extends StatelessWidget {
   });
 
   @override
+  State<_SearchProductTile> createState() => _SearchProductTileState();
+}
+
+class _SearchProductTileState extends State<_SearchProductTile> {
+  static const Color _brandRed = Color(0xFFC81E1E);
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final product = widget.product;
     final brand = product.brandName.isNotEmpty
         ? product.brandName
         : (product.vendor.isNotEmpty ? product.vendor : product.category);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFECE6DE)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAF8F5),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: AppProductImage(
-                imageUrl: product.imageUrl,
-                fit: BoxFit.contain,
-              ),
+    final price = (product.variants.isNotEmpty
+            ? product.variants.first.displayRate
+            : product.displayRate)
+        .round();
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: _hovered
+                  ? _brandRed.withValues(alpha: 0.45)
+                  : const Color(0xFFECE6DE),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    product.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.mukta(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF1C1917),
-                      height: 1.15,
+            boxShadow: _hovered
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAF8F5),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: AppProductImage(
+                  imageUrl: product.imageUrl,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      product.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.mukta(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: _hovered ? _brandRed : const Color(0xFF1C1917),
+                        height: 1.15,
+                      ),
+                    ),
+                    if (product.technicalName.isNotEmpty)
+                      Text(
+                        product.technicalName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF57534E),
+                          height: 1.15,
+                        ),
+                      ),
+                    if (brand.isNotEmpty)
+                      Text(
+                        brand,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.mukta(
+                          fontSize: 11,
+                          color: const Color(0xFF78716C),
+                          height: 1.15,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (price > 0) ...[
+                const SizedBox(width: 8),
+                Text(
+                  '₹$price',
+                  style: GoogleFonts.mukta(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF1C1917),
                   ),
-                  if (product.technicalName.isNotEmpty)
-                    Text(
-                      product.technicalName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.mukta(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF57534E),
-                        height: 1.15,
-                      ),
-                    ),
-                  if (brand.isNotEmpty)
-                    Text(
-                      brand,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.mukta(
-                        fontSize: 11,
-                        color: const Color(0xFF78716C),
-                        height: 1.15,
-                      ),
-                    ),
-                ],
+                ),
+              ],
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: _hovered ? _brandRed : const Color(0xFF78716C),
               ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: Color(0xFF78716C),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
