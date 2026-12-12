@@ -530,7 +530,9 @@ class _DesktopFeaturedInsecticidesCardState
         onTap: widget.onTap,
         borderRadius: BorderRadius.circular(20),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
@@ -547,15 +549,49 @@ class _DesktopFeaturedInsecticidesCardState
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: _hovered ? 0.08 : 0.04),
-                blurRadius: _hovered ? 18 : 10,
-                offset: const Offset(0, 6),
+                color: const Color(0xFFD97706)
+                    .withValues(alpha: _hovered ? 0.16 : 0.06),
+                blurRadius: _hovered ? 24 : 12,
+                offset: Offset(0, _hovered ? 10 : 6),
               ),
             ],
           ),
           child: Stack(
             children: [
-              // Subtle concentric arc background accent matching Figma
+              // Subtle dot-grid pattern in upper-right matching Figma
+              Positioned(
+                top: 20,
+                right: 18,
+                width: 140,
+                height: 140,
+                child: CustomPaint(
+                  painter: _BentoDotGridPainter(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.14),
+                    spacing: 14,
+                    radius: 1.5,
+                  ),
+                ),
+              ),
+              // Warm radial spotlight behind the product bottles
+              Positioned(
+                right: -30,
+                bottom: -30,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  width: _hovered ? 340 : 300,
+                  height: _hovered ? 340 : 300,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: _hovered ? 0.65 : 0.45),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              // Subtle concentric arc rings matching Figma
               Positioned(
                 right: -60,
                 bottom: 40,
@@ -565,8 +601,23 @@ class _DesktopFeaturedInsecticidesCardState
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: Colors.white.withValues(alpha: 0.52),
                       width: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -20,
+                bottom: 80,
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      width: 1.0,
                     ),
                   ),
                 ),
@@ -620,24 +671,30 @@ class _DesktopFeaturedInsecticidesCardState
                             ],
                           ),
                         ),
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.06),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.bug_report_outlined,
-                            color: _brandRed,
-                            size: 24,
+                        AnimatedScale(
+                          scale: _hovered ? 1.08 : 1.0,
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: _hovered ? _brandRed : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.08),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.bug_report_outlined,
+                              color: _hovered ? Colors.white : _brandRed,
+                              size: 24,
+                            ),
                           ),
                         ),
                       ],
@@ -730,15 +787,21 @@ class _DesktopFeaturedInsecticidesCardState
                     const SizedBox(height: 16),
                     Expanded(
                       child: Center(
-                        child: AnimatedScale(
-                          scale: _hovered ? 1.03 : 1.0,
-                          duration: const Duration(milliseconds: 180),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 265,
-                            child: AppProductImage(
-                              imageUrl: widget.imageUrl,
-                              fit: BoxFit.contain,
+                        child: AnimatedSlide(
+                          offset: Offset(0, _hovered ? -0.03 : 0),
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedScale(
+                            scale: _hovered ? 1.06 : 1.0,
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: 265,
+                              child: AppProductImage(
+                                imageUrl: widget.imageUrl,
+                                fit: BoxFit.contain,
+                              ),
                             ),
                           ),
                         ),
@@ -794,8 +857,10 @@ class _DesktopCategoryCardState extends State<_DesktopCategoryCard> {
         onTap: widget.onTap,
         borderRadius: BorderRadius.circular(18),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.fromLTRB(22, 18, 16, 16),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
@@ -811,14 +876,49 @@ class _DesktopCategoryCardState extends State<_DesktopCategoryCard> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: _hovered ? 0.07 : 0.03),
-                blurRadius: _hovered ? 14 : 8,
-                offset: const Offset(0, 4),
+                color: Colors.black.withValues(alpha: _hovered ? 0.09 : 0.035),
+                blurRadius: _hovered ? 18 : 8,
+                offset: Offset(0, _hovered ? 8 : 4),
               ),
             ],
           ),
-          child: Row(
+          child: Stack(
             children: [
+              // Subtle dot pattern & radial glow behind product image
+              Positioned(
+                top: 10,
+                right: 12,
+                width: 96,
+                height: 84,
+                child: CustomPaint(
+                  painter: _BentoDotGridPainter(
+                    color: widget.badgeColor.withValues(alpha: 0.10),
+                    spacing: 12,
+                    radius: 1.25,
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -28,
+                bottom: -28,
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.60),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 16, 16),
+                child: Row(
+                  children: [
               Expanded(
                 flex: 11,
                 child: Column(
@@ -917,17 +1017,26 @@ class _DesktopCategoryCardState extends State<_DesktopCategoryCard> {
               const SizedBox(width: 8),
               Expanded(
                 flex: 9,
-                child: AnimatedScale(
-                  scale: _hovered ? 1.05 : 1.0,
-                  duration: const Duration(milliseconds: 160),
-                  child: SizedBox(
-                    height: 126,
-                    child: AppProductImage(
-                      imageUrl: widget.imageUrl,
-                      fit: BoxFit.contain,
+                child: AnimatedSlide(
+                  offset: Offset(0, _hovered ? -0.04 : 0),
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedScale(
+                    scale: _hovered ? 1.08 : 1.0,
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    child: SizedBox(
+                      height: 126,
+                      child: AppProductImage(
+                        imageUrl: widget.imageUrl,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),
+              ),
+            ],
+          ),
               ),
             ],
           ),
@@ -964,8 +1073,10 @@ class _DesktopWideBottomCardState extends State<_DesktopWideBottomCard> {
         onTap: widget.onTap,
         borderRadius: BorderRadius.circular(18),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
@@ -981,15 +1092,49 @@ class _DesktopWideBottomCardState extends State<_DesktopWideBottomCard> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: _hovered ? 0.07 : 0.03),
-                blurRadius: _hovered ? 14 : 8,
-                offset: const Offset(0, 4),
+                color: Colors.black.withValues(alpha: _hovered ? 0.09 : 0.035),
+                blurRadius: _hovered ? 18 : 8,
+                offset: Offset(0, _hovered ? 8 : 4),
               ),
             ],
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Stack(
             children: [
+              Positioned(
+                top: 10,
+                right: 16,
+                width: 180,
+                height: 90,
+                child: CustomPaint(
+                  painter: _BentoDotGridPainter(
+                    color: const Color(0xFF1D4ED8).withValues(alpha: 0.09),
+                    spacing: 13,
+                    radius: 1.25,
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 40,
+                bottom: -35,
+                child: Container(
+                  width: 220,
+                  height: 170,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.65),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1075,23 +1220,61 @@ class _DesktopWideBottomCardState extends State<_DesktopWideBottomCard> {
                   ),
                 ],
               ),
-              AnimatedScale(
-                scale: _hovered ? 1.04 : 1.0,
-                duration: const Duration(milliseconds: 160),
-                child: SizedBox(
-                  width: 260,
-                  height: 128,
-                  child: AppProductImage(
-                    imageUrl: widget.imageUrl,
-                    fit: BoxFit.contain,
+              AnimatedSlide(
+                offset: Offset(0, _hovered ? -0.04 : 0),
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: AnimatedScale(
+                  scale: _hovered ? 1.07 : 1.0,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  child: SizedBox(
+                    width: 260,
+                    height: 128,
+                    child: AppProductImage(
+                      imageUrl: widget.imageUrl,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
+              ),
+            ],
+          ),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+class _BentoDotGridPainter extends CustomPainter {
+  final Color color;
+  final double spacing;
+  final double radius;
+
+  const _BentoDotGridPainter({
+    required this.color,
+    required this.spacing,
+    required this.radius,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (double y = radius; y < size.height; y += spacing) {
+      for (double x = radius; x < size.width; x += spacing) {
+        canvas.drawCircle(Offset(x, y), radius, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BentoDotGridPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.spacing != spacing ||
+        oldDelegate.radius != radius;
   }
 }
 
