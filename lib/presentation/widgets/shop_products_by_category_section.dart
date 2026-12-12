@@ -149,6 +149,7 @@ class ShopProductsByCategorySection extends StatelessWidget {
                   title: 'Fungicides',
                   subtitle: 'Fungal Disease Control',
                   imageUrl: '$_gcsBase/fungicides.png$_v',
+                  imageScale: 1.12,
                   gradient: const [Color(0xFFF3F8FF), Color(0xFFDCEBFC)],
                   borderColor: const Color(0xFFCDE0FA),
                   onTap: () => _openTarget(['fungicide'], 'Fungicides'),
@@ -447,8 +448,9 @@ class _MobileFeaturedCardState extends State<_MobileFeaturedCard>
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+              padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     flex: 5,
@@ -527,12 +529,12 @@ class _MobileFeaturedCardState extends State<_MobileFeaturedCard>
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   Expanded(
-                    flex: 6,
+                    flex: 7,
                     child: Center(
                       child: SizedBox(
-                        height: 98,
+                        height: 118,
                         child: AppProductImage(
                           imageUrl: widget.imageUrl,
                           fit: BoxFit.contain,
@@ -1390,6 +1392,7 @@ class _HoverCategoryTile extends StatefulWidget {
   final String title;
   final String subtitle;
   final String imageUrl;
+  final double imageScale;
   final List<Color> gradient;
   final Color borderColor;
   final VoidCallback onTap;
@@ -1398,6 +1401,7 @@ class _HoverCategoryTile extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.imageUrl,
+    this.imageScale = 1.0,
     required this.gradient,
     required this.borderColor,
     required this.onTap,
@@ -1488,13 +1492,15 @@ class _HoverCategoryTileState extends State<_HoverCategoryTile> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
-                          child: Center(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
                             child: AnimatedScale(
-                              scale: _hovered ? 1.05 : 1.0,
+                              scale: (_hovered ? 1.05 : 1.0) * widget.imageScale,
+                              alignment: Alignment.bottomCenter,
                               duration: const Duration(milliseconds: 160),
                               child: SizedBox(
-                                height: 78,
+                                height: 84,
                                 width: double.infinity,
                                 child: AppProductImage(
                                   imageUrl: widget.imageUrl,
