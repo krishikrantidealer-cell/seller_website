@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/injection_container.dart';
 import '../../core/utils/web_url_helper.dart';
 import '../../data/models/auth_state.dart';
+import '../../data/services/product_api_service.dart';
 import '../be_a_partner/be_a_partner_view.dart';
 import '../cart/cart_view.dart';
 import '../category/category_detail_view.dart';
@@ -91,7 +92,11 @@ class _MainShellViewState extends State<MainShellView> {
       final productId = hexMatch != null ? hexMatch.group(1)! : rawSeg;
       if (productId.isNotEmpty) {
         try {
-          final product = await InjectionContainer.instance.productRepository.getProductById(productId);
+          final inMemory = ProductController.instance.products
+              .where((p) => p.id == productId)
+              .firstOrNull;
+          final product = inMemory ??
+              await InjectionContainer.instance.productRepository.getProductById(productId);
           if (mounted) {
             Navigator.push(
               context,

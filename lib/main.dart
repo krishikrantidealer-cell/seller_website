@@ -27,9 +27,11 @@ void main() async {
   WebUrlHelper.attachNavigator(SellerWebsiteApp.rootNavigatorKey);
   WidgetsFlutterBinding.ensureInitialized();
   await InjectionContainer.instance.init();
-  await ConsentService.instance.init();
-  await AttributionService.instance.init();
-  await LanguageController.instance.init();
+  await Future.wait([
+    ConsentService.instance.init(),
+    AttributionService.instance.init(),
+    LanguageController.instance.init(),
+  ]);
   MerchandisingController.instance.init();
   runApp(const SellerWebsiteApp());
 }
