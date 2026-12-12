@@ -276,11 +276,16 @@ class CategoryController extends ChangeNotifier {
             )
             .toList();
 
+        final displayName =
+            l1.name.trim().toLowerCase() == 'bio fertlizer'
+                ? 'Bio Fertilizers'
+                : l1.name;
+
         groups.add(
           CategoryGroup(
             id: l1.id,
             slug: l1.slug,
-            name: l1.name,
+            name: displayName,
             icon: null,
             iconUrl: l1.iconUrl,
             categoryImageUrl: l1.categoryImageUrl,

@@ -992,6 +992,48 @@ class CategoryItem {
     return null;
   }
 
+  static const List<Set<String>> _equivalentCategoryGroups = [
+    {
+      '6b0548d62cecfa2048e5f985',
+      '6ab4f6f619ec643fd9bf3625',
+      'bio fertilizer',
+      'bio fertilizers',
+      'bio fertlizer',
+      'bio-fertilizer',
+      'bio-fertilizers',
+      'bio-fertlizer',
+    },
+    {
+      '6b0198b0c6d4ee12c506d946',
+      '6ab4f6f619ec643fd9bf362d',
+      '6ad88d8f38cf9aaaf1f555dc',
+      'fertilizer',
+      'fertilizers',
+    },
+    {
+      '6b17ad304363a56fd0ac0062',
+      '6b1932fb3d3af201f16a1b71',
+      'organic fertilizer',
+      'organic fertilizers',
+      'organic-fertilizer',
+    },
+  ];
+
+  static Set<String> _expandEquivalentKeys(Iterable<String> keys) {
+    final expanded = <String>{};
+    for (final raw in keys) {
+      final k = raw.trim().toLowerCase();
+      if (k.isEmpty) continue;
+      expanded.add(k);
+      for (final group in _equivalentCategoryGroups) {
+        if (group.contains(k)) {
+          expanded.addAll(group);
+        }
+      }
+    }
+    return expanded;
+  }
+
   /// Returns true if [product] belongs to this Level 0 category or any of its Level 1 / Level 2 descendants.
   bool matchesProduct(ProductItem product) {
     final cId = id.trim().toLowerCase();
@@ -1013,14 +1055,18 @@ class CategoryItem {
         product.categoryId!.trim().toLowerCase(),
       ...product.subCategoryIds.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty),
     };
+    final cKeys = _expandEquivalentKeys([cId, cSlug, cBackendId, cName]);
     for (final pCatId in pCatIds) {
-      if (pCatId == cId || pCatId == cSlug || (cBackendId.isNotEmpty && pCatId == cBackendId)) {
+      if (cKeys.contains(pCatId)) {
         return true;
       }
       for (final group in groups) {
-        final gId = group.id?.trim().toLowerCase() ?? '';
-        final gSlug = group.slug?.trim().toLowerCase() ?? '';
-        if ((gId.isNotEmpty && pCatId == gId) || (gSlug.isNotEmpty && pCatId == gSlug)) {
+        final gKeys = _expandEquivalentKeys([
+          group.name,
+          group.id ?? '',
+          group.slug ?? '',
+        ]);
+        if (gKeys.contains(pCatId)) {
           return true;
         }
         for (final subItem in group.subcategoryItems) {
@@ -1048,8 +1094,8 @@ class CategoryItem {
     for (final group in groups) {
       final gName = group.name.trim().toLowerCase();
       final gSlug = group.slug?.trim().toLowerCase() ?? '';
-      if (pCat == gName ||
-          (gSlug.isNotEmpty && pCat == gSlug) ||
+      final gKeys = _expandEquivalentKeys([gName, group.id ?? '', gSlug]);
+      if (gKeys.contains(pCat) ||
           pCat == '${gName}s' ||
           '${pCat}s' == gName) {
         return true;
@@ -1082,9 +1128,10 @@ class CategoryItem {
       final gSlug = group.slug?.trim().toLowerCase() ?? '';
 
       // If filtering by this Level 1 group
-      if (target == gName || (gId.isNotEmpty && target == gId) || (gSlug.isNotEmpty && target == gSlug)) {
+      final gKeys = _expandEquivalentKeys([gName, gId, gSlug]);
+      if (gKeys.contains(target)) {
         for (final pCatId in pCatIds) {
-          if ((gId.isNotEmpty && pCatId == gId) || (gSlug.isNotEmpty && pCatId == gSlug)) {
+          if (gKeys.contains(pCatId)) {
             return true;
           }
           for (final subItem in group.subcategoryItems) {
@@ -1095,7 +1142,7 @@ class CategoryItem {
           }
         }
         final pCat = product.category.trim().toLowerCase();
-        return pCat == gName ||
+        return gKeys.contains(pCat) ||
             group.subcategories.any((s) => s.trim().toLowerCase() == pCat);
       }
 
