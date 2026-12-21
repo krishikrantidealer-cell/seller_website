@@ -86,9 +86,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
   String _productRoute(ProductItem p) {
     final id = Uri.encodeComponent(p.id.trim());
-    // Admin-set URL handle wins over the title so links match what Google indexes.
+    // Admin-set URL handle gives a clean Shopify-style link: /product/<handle>.
     final handle = p.seo?.urlHandle.trim() ?? '';
-    final slug = (handle.isNotEmpty ? handle : p.title)
+    if (handle.isNotEmpty) return '/product/${Uri.encodeComponent(handle)}';
+    final slug = p.title
         .trim()
         .toLowerCase()
         .replaceAll('&', 'and')

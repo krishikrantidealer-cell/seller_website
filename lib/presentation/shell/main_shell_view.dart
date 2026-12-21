@@ -93,7 +93,7 @@ class _MainShellViewState extends State<MainShellView> {
       if (productId.isNotEmpty) {
         try {
           final inMemory = ProductController.instance.products
-              .where((p) => p.id == productId)
+              .where((p) => p.id == productId || (p.seo?.urlHandle ?? '') == productId.toLowerCase())
               .firstOrNull;
           final product = inMemory ??
               await InjectionContainer.instance.productRepository.getProductById(productId);
