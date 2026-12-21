@@ -24,6 +24,7 @@ class AttributionService {
   bool _visitLogged = false;
   Timer? _heartbeatTimer;
   Timer? _routePingDebounce;
+  final Set<String> _trackedPurchaseIds = <String>{};
 
   TouchPointData? get firstTouch => _firstTouch;
   TouchPointData? get lastTouch => _lastTouch;
@@ -94,15 +95,25 @@ class AttributionService {
     final sanitizedUrl = AttributionConfig.sanitizeLandingUrl(rawUrl);
     final nowIso = DateTime.now().toUtc().toIso8601String();
 
+    final fbclidVal = _opt(params['fbclid']);
+    final resolvedUtmSource = _opt(params['utm_source']) ??
+        ((fbclidVal != null || (cleanRef != null && cleanRef.toLowerCase().contains('facebook.com/ads/library')))
+            ? 'facebook'
+            : null);
+    final resolvedUtmMedium = _opt(params['utm_medium']) ??
+        ((fbclidVal != null || (cleanRef != null && cleanRef.toLowerCase().contains('facebook.com/ads/library')))
+            ? 'paid_social'
+            : null);
+
     final touch = TouchPointData(
       channel: channel,
-      utmSource: _opt(params['utm_source']),
-      utmMedium: _opt(params['utm_medium']),
+      utmSource: resolvedUtmSource,
+      utmMedium: resolvedUtmMedium,
       utmCampaign: _opt(params['utm_campaign']),
       utmTerm: _opt(params['utm_term']),
       utmContent: _opt(params['utm_content']),
       utmId: _opt(params['utm_id']),
-      fbclid: _opt(params['fbclid']),
+      fbclid: fbclidVal,
       gclid: _opt(params['gclid']),
       gbraid: _opt(params['gbraid']),
       wbraid: _opt(params['wbraid']),
@@ -127,7 +138,11 @@ class AttributionService {
       );
     }
 
-    // Last touch: update on new session if missing, or whenever campaign params / external referrer arrive
+    // Last touch (Shopify-style Last Non-Direct Click + current session entry URL):
+    // - If first visit or campaign/external referrer arrives, replace full lastTouch.
+    // - If a new direct session starts while a prior non-direct lastTouch exists,
+    //   preserve the non-direct channel/UTMs/click IDs and update landingPageUrl + visitedAt
+    //   to the current session's actual entry URL.
     if (_lastTouch == null || hasCampaign || hasExtRef) {
       _lastTouch = touch;
       await _writeTouch(
@@ -135,6 +150,34 @@ class AttributionService {
         _ltFallbackKey,
         AttributionConfig.lastTouchDays,
         touch,
+        store,
+      );
+    } else if (isNewSession && sanitizedUrl.isNotEmpty) {
+      final prev = _lastTouch!;
+      final refreshed = TouchPointData(
+        channel: prev.channel,
+        utmSource: prev.utmSource,
+        utmMedium: prev.utmMedium,
+        utmCampaign: prev.utmCampaign,
+        utmTerm: prev.utmTerm,
+        utmContent: prev.utmContent,
+        utmId: prev.utmId,
+        fbclid: prev.fbclid,
+        gclid: prev.gclid,
+        gbraid: prev.gbraid,
+        wbraid: prev.wbraid,
+        srsltid: prev.srsltid,
+        msclkid: prev.msclkid,
+        referrer: prev.referrer,
+        landingPageUrl: sanitizedUrl,
+        visitedAt: nowIso,
+      );
+      _lastTouch = refreshed;
+      await _writeTouch(
+        AttributionConfig.lastTouchCookieName,
+        _ltFallbackKey,
+        AttributionConfig.lastTouchDays,
+        refreshed,
         store,
       );
     }
@@ -151,6 +194,8 @@ class AttributionService {
     final fbc = consentGranted ? readBrowserCookie('_fbc') : null;
     final gaRaw = consentGranted ? readBrowserCookie('_ga') : null;
     final gaClientId = _parseGaClientId(gaRaw);
+    final gaSessionRaw = consentGranted ? readBrowserCookie('_ga_N9L7EN9BYK') : null;
+    final gaSessionId = _parseGaSessionId(gaSessionRaw);
 
     return {
       if (_sessionId != null) 'sessionId': _sessionId,
@@ -160,6 +205,7 @@ class AttributionService {
       if (fbp != null && fbp.isNotEmpty) 'fbp': fbp,
       if (fbc != null && fbc.isNotEmpty) 'fbc': fbc,
       if (gaClientId != null && gaClientId.isNotEmpty) 'gaClientId': gaClientId,
+      if (gaSessionId != null && gaSessionId.isNotEmpty) 'gaSessionId': gaSessionId,
       if (_firstTouch != null) 'firstTouch': _firstTouch!.toJson(),
       if (_lastTouch != null) 'lastTouch': _lastTouch!.toJson(),
     };
@@ -356,6 +402,49 @@ class AttributionService {
     });
   }
 
+  void trackPurchase({
+    required String transactionId,
+    required double value,
+    List<Map<String, dynamic>> items = const [],
+    String? eventId,
+  }) {
+    final txId = transactionId.trim();
+    if (txId.isEmpty || !ConsentService.instance.isMarketingGranted) return;
+    if (!_trackedPurchaseIds.add(txId)) return;
+
+    final eid = (eventId != null && eventId.isNotEmpty) ? eventId : generateEventId('pur');
+    final contentIds = items
+        .map((e) => (e['item_id'] ?? e['variantId'] ?? e['productId'] ?? '').toString().trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final numItems = items.fold<int>(
+      0,
+      (sum, e) => sum + (int.tryParse('${e['quantity'] ?? 1}') ?? 1),
+    );
+
+    trackMetaPixelEvent('Purchase', {
+      if (contentIds.isNotEmpty) 'content_ids': contentIds,
+      'content_type': 'product',
+      'num_items': numItems > 0 ? numItems : 1,
+      'value': value,
+      'currency': 'INR',
+      'order_id': txId,
+    }, eid);
+
+    final gaParams = <String, dynamic>{
+      'transaction_id': txId,
+      'currency': 'INR',
+      'value': value,
+      if (items.isNotEmpty) 'items': items,
+    };
+    trackGaEvent('purchase', gaParams);
+    pushDataLayerEvent({
+      'event': 'purchase',
+      'ecommerce': gaParams,
+    });
+  }
+
   Future<void> logClick({required String clickType, String target = ''}) async {
     trackContact(clickType: clickType, target: target);
     try {
@@ -481,6 +570,21 @@ class AttributionService {
       return '${parts[2]}.${parts[3]}';
     }
     return gaCookie;
+  }
+
+  static String? _parseGaSessionId(String? gaSessionCookie) {
+    if (gaSessionCookie == null || gaSessionCookie.isEmpty) return null;
+    // Format: GS1.1.<session_id>.<count>.<engaged>.<ts>... or GS2.1.s<session_id>$o...
+    if (gaSessionCookie.startsWith('GS1.')) {
+      final parts = gaSessionCookie.split('.');
+      if (parts.length >= 3 && int.tryParse(parts[2]) != null) {
+        return parts[2];
+      }
+    } else if (gaSessionCookie.startsWith('GS2.')) {
+      final match = RegExp(r's(\d+)').firstMatch(gaSessionCookie);
+      if (match != null) return match.group(1);
+    }
+    return null;
   }
 
   static String? _opt(String? v) {

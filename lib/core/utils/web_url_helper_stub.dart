@@ -12,4 +12,5 @@ class WebUrlHelper {
   static void replaceCurrentRoute(String route) {}
   static void popRoute(String route) {}
   static void clearQueryParams() {}
+  static void dismissLoadingShell() {}
 }

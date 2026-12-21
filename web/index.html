@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <base href="$FLUTTER_BASE_HREF">
   <link rel="preconnect" href="https://ebs-biocrop-backend-925275374871.asia-south1.run.app" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preload" href="/flutter_bootstrap.js" as="script">
   <link rel="preload" href="/main.dart.js" as="script">
-  <link rel="preload" href="/canvaskit/canvaskit.wasm" as="fetch" crossorigin>
 
   <!-- Pre-boot Attribution Capture (must run before Flutter/history.replaceState) -->
   <script>
@@ -93,13 +95,14 @@
       } catch (e) {}
     };
   </script>
-  <!-- Google tag (gtag.js - GA4 G-N9L7EN9BYK) -->
+  <!-- Google tag (gtag.js - GA4 G-N9L7EN9BYK & Google Ads AW-18420116225) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-N9L7EN9BYK"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-N9L7EN9BYK');
+    gtag('config', 'AW-18420116225');
   </script>
   <!-- Google Tag Manager (GTM-MDW5BLJJ) -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -209,20 +212,379 @@
   <title>EBS Krishi Dukaan | Essential BioCrop Science</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Razorpay Web Checkout SDK (deferred so it never blocks Flutter boot) -->
-  <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
-  <!-- Fastrr (Shiprocket 1-Click Checkout) Web SDK (non-blocking) -->
-  <link rel="preload" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css"></noscript>
+  <!-- Razorpay & Fastrr Checkout SDKs: loaded lazily on demand / idle so they NEVER compete with initial ad landing paint -->
   <style>
     #fastrr-main-container, #headless-container, .headless-modal {
       z-index: 2147483647 !important;
     }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #FFF8F6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #ebs-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #FFF8F6;
+      overflow: hidden;
+      transition: opacity 0.14s ease-out;
+    }
+    #ebs-shell.ebs-hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ebs-sk {
+      background: #EFE8E4;
+      border-radius: 10px;
+      animation: ebsPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes ebsPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.58; }
+    }
+    .ebs-topbar {
+      height: 32px;
+      background: #C81E1E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+    }
+    .ebs-topbar-pill {
+      width: 240px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .ebs-nav {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E7D8D5;
+      padding: 10px 16px;
+    }
+    .ebs-nav-row {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .ebs-nav-menu-btn {
+      display: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+    .ebs-nav-logo {
+      width: 148px;
+      height: 36px;
+      border-radius: 8px;
+    }
+    .ebs-nav-search-desktop {
+      flex: 1;
+      max-width: 560px;
+      height: 40px;
+      border-radius: 10px;
+    }
+    .ebs-nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .ebs-nav-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+    }
+    .ebs-nav-search-mobile {
+      display: none;
+      margin-top: 10px;
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+    }
+    .ebs-subnav {
+      max-width: 1440px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 14px;
+      padding-top: 8px;
+      border-top: 1px solid #F3EAE6;
+    }
+    .ebs-subnav-pill {
+      width: 78px;
+      height: 14px;
+      border-radius: 6px;
+    }
+    .ebs-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .ebs-hero {
+      width: 100%;
+      height: clamp(200px, 27vw, 370px);
+      border-radius: 16px;
+      margin-bottom: 22px;
+    }
+    .ebs-sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .ebs-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .ebs-card {
+      background: #FFFFFF;
+      border: 1px solid #EAE6DF;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .ebs-card-img {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #FBF1EE;
+    }
+    .ebs-card-line {
+      height: 11px;
+      margin-bottom: 7px;
+      border-radius: 6px;
+    }
+    .ebs-card-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ebs-card-btn {
+      height: 32px;
+      border-radius: 8px;
+    }
+    .ebs-pdp-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .ebs-pdp-crumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .ebs-pdp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .ebs-pdp-gallery {
+      background: #FFFFFF;
+      border: 1px solid #EAE6DF;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .ebs-pdp-img-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .ebs-pdp-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .ebs-pdp-thumbs {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ebs-pdp-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      border: 1px solid #EAE6DF;
+      padding: 4px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ebs-pdp-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .ebs-pdp-info {
+      background: #FFFFFF;
+      border: 1px solid #EAE6DF;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ebs-pdp-mobile-bar {
+      display: none;
+    }
+    #ebs-reload-btn {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10001;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid #C81E1E;
+      background: #C81E1E;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+      cursor: pointer;
+    }
+    @media (max-width: 1100px) {
+      .ebs-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 768px) {
+      .ebs-topbar {
+        height: 28px;
+      }
+      .ebs-topbar-pill {
+        width: 170px;
+        height: 8px;
+      }
+      .ebs-nav {
+        padding: 10px 12px;
+      }
+      .ebs-nav-menu-btn {
+        display: block;
+      }
+      .ebs-nav-logo {
+        width: 124px;
+        height: 30px;
+      }
+      .ebs-nav-search-desktop, .ebs-subnav, .ebs-hide-sm {
+        display: none;
+      }
+      .ebs-nav-search-mobile {
+        display: block;
+      }
+      .ebs-wrap {
+        padding: 12px;
+      }
+      .ebs-hero {
+        height: 175px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+      .ebs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .ebs-pdp-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .ebs-pdp-wrap {
+        padding: 12px 12px 84px 12px;
+      }
+      .ebs-pdp-gallery {
+        padding: 10px;
+      }
+      .ebs-pdp-img-box {
+        aspect-ratio: 1 / 1;
+        max-height: 290px;
+      }
+      .ebs-pdp-mobile-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 64px;
+        background: #FFFFFF;
+        border-top: 1px solid #E7D8D5;
+        padding: 10px 14px;
+        box-sizing: border-box;
+        align-items: center;
+        gap: 10px;
+        z-index: 10000;
+      }
+    }
   </style>
-  <script defer id="fastrr-checkout-sdk" src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/custom.js"></script>
+  <script>
+    // Pre-warm backend catalog endpoints in parallel while Flutter JS/WASM downloads
+    (function() {
+      var apiBase = 'https://ebs-biocrop-backend-925275374871.asia-south1.run.app';
+      try {
+        fetch(apiBase + '/api/v1/categories', { mode: 'cors', credentials: 'omit' }).catch(function(){});
+        fetch(apiBase + '/api/v1/banners', { mode: 'cors', credentials: 'omit' }).catch(function(){});
+      } catch (e) {}
+    })();
+
+    // Lazy script/style loaders for Razorpay and Fastrr so ad landing pages load faster
+    window.__ebsEnsureRazorpay = function() {
+      if (window.Razorpay) return Promise.resolve();
+      if (window.__ebsRzpPromise) return window.__ebsRzpPromise;
+      window.__ebsRzpPromise = new Promise(function(resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return window.__ebsRzpPromise;
+    };
+
+    window.__ebsEnsureFastrr = function() {
+      if (window.HeadlessCheckout || window.fastrr || window.FastrrCheckout) return Promise.resolve();
+      if (window.__ebsFastrrPromise) return window.__ebsFastrrPromise;
+      window.__ebsFastrrPromise = new Promise(function(resolve, reject) {
+        if (!document.getElementById('fastrr-shopify-css')) {
+          var l = document.createElement('link');
+          l.id = 'fastrr-shopify-css';
+          l.rel = 'stylesheet';
+          l.href = 'https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css';
+          document.head.appendChild(l);
+        }
+        var s = document.createElement('script');
+        s.id = 'fastrr-checkout-sdk';
+        s.src = 'https://fastrr-boost-ui.pickrr.com/assets/js/channels/custom.js';
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return window.__ebsFastrrPromise;
+    };
+
+    // Warm checkout SDKs quietly after page is idle (5s after load) so Checkout clicks are instant
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        window.__ebsEnsureFastrr().catch(function(){});
+        window.__ebsEnsureRazorpay().catch(function(){});
+      }, 5000);
+    });
+  </script>
   <script>
     window.launchFastrrCheckout = function(optionsJson, onOrderSuccess, onDismiss, onFailure) {
+      window.__ebsEnsureFastrr().then(function() {
       try {
         var options = typeof optionsJson === 'string' ? JSON.parse(optionsJson) : optionsJson;
         console.log('Opening Fastrr (Shiprocket Checkout)...', options);
@@ -254,7 +616,7 @@
               observer.disconnect();
               var st = resp && resp.status ? String(resp.status).toLowerCase() : '';
               var ost = resp && resp.ost ? String(resp.ost).toLowerCase() : '';
-              var hasOrderId = !!(resp && (resp.order_id || resp.orderId || (resp.data && (resp.data.order_id || resp.data.orderId))));
+              var hasOrderId = !!(resp && (resp.order_id || resp.orderId || resp.cart_id || resp.cartId || (resp.data && (resp.data.order_id || resp.data.orderId || resp.data.cart_id || resp.data.cartId))));
               if (resp && (st === 'success' || ost === 'success' || hasOrderId)) {
                 if (onOrderSuccess) onOrderSuccess(typeof resp === 'string' ? resp : JSON.stringify(resp));
               } else {
@@ -304,9 +666,13 @@
         console.error('Fastrr launch error:', err);
         if (onFailure) onFailure(err.toString());
       }
+      }).catch(function(err) {
+        if (onFailure) onFailure('Failed to load checkout SDK: ' + (err ? err.toString() : 'network error'));
+      });
     };
 
     window.launchRazorpayCheckout = function(optionsJson, onPaymentSuccess, onPaymentDismiss, onPaymentFailure) {
+      window.__ebsEnsureRazorpay().then(function() {
       try {
         var options = typeof optionsJson === 'string' ? JSON.parse(optionsJson) : optionsJson;
         options.handler = function(response) {
@@ -334,6 +700,9 @@
           onPaymentFailure(err.toString());
         }
       }
+      }).catch(function(err) {
+        if (onPaymentFailure) onPaymentFailure('Failed to load payment SDK: ' + (err ? err.toString() : 'network error'));
+      });
     };
   </script>
 
@@ -372,6 +741,175 @@
   <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=29141587538874409&ev=PageView&noscript=1"
   /></noscript>
+  <!-- Industry-standard responsive Desktop & Mobile Skeleton (warm tone, zero harsh shimmer; never dismisses to blank) -->
+  <div id="ebs-shell" aria-hidden="true">
+    <div class="ebs-topbar"><div class="ebs-topbar-pill"></div></div>
+    <div class="ebs-nav">
+      <div class="ebs-nav-row">
+        <div class="ebs-sk ebs-nav-menu-btn"></div>
+        <div class="ebs-sk ebs-nav-logo"></div>
+        <div class="ebs-sk ebs-nav-search-desktop"></div>
+        <div class="ebs-nav-actions">
+          <div class="ebs-sk ebs-nav-icon ebs-hide-sm"></div>
+          <div class="ebs-sk ebs-nav-icon ebs-hide-sm"></div>
+          <div class="ebs-sk ebs-nav-icon"></div>
+        </div>
+      </div>
+      <div class="ebs-sk ebs-nav-search-mobile"></div>
+      <div class="ebs-subnav">
+        <div class="ebs-sk ebs-subnav-pill"></div>
+        <div class="ebs-sk ebs-subnav-pill" style="width:105px;"></div>
+        <div class="ebs-sk ebs-subnav-pill" style="width:74px;"></div>
+        <div class="ebs-sk ebs-subnav-pill" style="width:88px;"></div>
+        <div class="ebs-sk ebs-subnav-pill" style="width:68px;"></div>
+      </div>
+    </div>
+    <div class="ebs-wrap" id="ebs-shell-body">
+      <div class="ebs-sk ebs-hero"></div>
+      <div class="ebs-sec-hdr">
+        <div class="ebs-sk" style="width:190px;height:22px;border-radius:7px;"></div>
+        <div class="ebs-sk" style="width:92px;height:30px;border-radius:999px;"></div>
+      </div>
+      <div class="ebs-grid">
+        <div class="ebs-card"><div class="ebs-sk ebs-card-img"></div><div class="ebs-sk ebs-card-line" style="width:82%;"></div><div class="ebs-sk ebs-card-line" style="width:52%;"></div><div class="ebs-card-btns"><div class="ebs-sk ebs-card-btn"></div><div class="ebs-sk ebs-card-btn"></div></div></div>
+        <div class="ebs-card"><div class="ebs-sk ebs-card-img"></div><div class="ebs-sk ebs-card-line" style="width:76%;"></div><div class="ebs-sk ebs-card-line" style="width:48%;"></div><div class="ebs-card-btns"><div class="ebs-sk ebs-card-btn"></div><div class="ebs-sk ebs-card-btn"></div></div></div>
+        <div class="ebs-card"><div class="ebs-sk ebs-card-img"></div><div class="ebs-sk ebs-card-line" style="width:85%;"></div><div class="ebs-sk ebs-card-line" style="width:44%;"></div><div class="ebs-card-btns"><div class="ebs-sk ebs-card-btn"></div><div class="ebs-sk ebs-card-btn"></div></div></div>
+        <div class="ebs-card"><div class="ebs-sk ebs-card-img"></div><div class="ebs-sk ebs-card-line" style="width:72%;"></div><div class="ebs-sk ebs-card-line" style="width:55%;"></div><div class="ebs-card-btns"><div class="ebs-sk ebs-card-btn"></div><div class="ebs-sk ebs-card-btn"></div></div></div>
+        <div class="ebs-card ebs-hide-sm"><div class="ebs-sk ebs-card-img"></div><div class="ebs-sk ebs-card-line" style="width:80%;"></div><div class="ebs-sk ebs-card-line" style="width:46%;"></div><div class="ebs-card-btns"><div class="ebs-sk ebs-card-btn"></div><div class="ebs-sk ebs-card-btn"></div></div></div>
+        <div class="ebs-card ebs-hide-sm"><div class="ebs-sk ebs-card-img"></div><div class="ebs-sk ebs-card-line" style="width:78%;"></div><div class="ebs-sk ebs-card-line" style="width:50%;"></div><div class="ebs-card-btns"><div class="ebs-sk ebs-card-btn"></div><div class="ebs-sk ebs-card-btn"></div></div></div>
+      </div>
+    </div>
+    <button id="ebs-reload-btn" type="button" onclick="window.location.reload()">
+      Taking longer than usual — Tap to Reload
+    </button>
+  </div>
+  <script>
+    (function() {
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      var isProductRoute = window.location.pathname && window.location.pathname.indexOf('/product/') === 0;
+      try {
+        if (isProductRoute) {
+          var shellBody = document.getElementById('ebs-shell-body');
+          if (shellBody) {
+            shellBody.className = 'ebs-pdp-wrap';
+            shellBody.innerHTML =
+              '<div class="ebs-pdp-crumb">' +
+                '<div class="ebs-sk" style="width:66px;height:28px;border-radius:8px;"></div>' +
+                '<div class="ebs-sk" style="width:180px;height:14px;border-radius:6px;"></div>' +
+              '</div>' +
+              '<div class="ebs-pdp-grid">' +
+                '<div class="ebs-pdp-gallery">' +
+                  '<div class="ebs-pdp-img-box" id="ebs-pdp-img-slot"><div class="ebs-sk" style="width:100%;height:100%;"></div></div>' +
+                  '<div class="ebs-pdp-thumbs" id="ebs-pdp-thumbs-slot">' +
+                    '<div class="ebs-pdp-thumb"><div class="ebs-sk" style="width:100%;height:100%;border-radius:6px;"></div></div>' +
+                    '<div class="ebs-pdp-thumb"><div class="ebs-sk" style="width:100%;height:100%;border-radius:6px;"></div></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ebs-pdp-info">' +
+                  '<div class="ebs-sk" style="width:95px;height:22px;border-radius:6px;"></div>' +
+                  '<div class="ebs-sk" style="width:68%;height:24px;border-radius:8px;"></div>' +
+                  '<div class="ebs-sk" style="width:94%;height:20px;border-radius:6px;"></div>' +
+                  '<div class="ebs-sk" style="width:72%;height:18px;border-radius:6px;"></div>' +
+                  '<div class="ebs-sk" style="width:42%;height:30px;border-radius:8px;margin-top:4px;"></div>' +
+                  '<div style="display:flex;gap:8px;margin-top:6px;">' +
+                    '<div class="ebs-sk" style="width:92px;height:36px;border-radius:8px;"></div>' +
+                    '<div class="ebs-sk" style="width:92px;height:36px;border-radius:8px;"></div>' +
+                  '</div>' +
+                  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">' +
+                    '<div class="ebs-sk" style="height:44px;border-radius:10px;"></div>' +
+                    '<div class="ebs-sk" style="height:44px;border-radius:10px;"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            var shell = document.getElementById('ebs-shell');
+            if (shell) {
+              var bar = document.createElement('div');
+              bar.className = 'ebs-pdp-mobile-bar';
+              bar.innerHTML =
+                '<div style="display:flex;flex-direction:column;gap:4px;">' +
+                  '<div class="ebs-sk" style="width:68px;height:20px;border-radius:6px;"></div>' +
+                  '<div class="ebs-sk" style="width:90px;height:10px;border-radius:4px;"></div>' +
+                '</div>' +
+                '<div class="ebs-sk" style="flex:1;height:42px;border-radius:10px;"></div>' +
+                '<div class="ebs-sk" style="flex:1;height:42px;border-radius:10px;"></div>';
+              shell.appendChild(bar);
+            }
+          }
+          var seg = decodeURIComponent(window.location.pathname.slice('/product/'.length).split('?')[0]);
+          var m = seg.match(/([a-fA-F0-9]{24})$/);
+          var pid = m ? m[1] : seg;
+          if (pid) {
+            fetch('https://ebs-biocrop-backend-925275374871.asia-south1.run.app/api/v1/products/' + encodeURIComponent(pid), { mode: 'cors', credentials: 'omit' })
+              .then(function(r){ return r.json(); })
+              .then(function(json) {
+                if (!json || !json.data || !document.getElementById('ebs-shell')) return;
+                var imgs = Array.isArray(json.data.productImages) ? json.data.productImages : [];
+                var mainUrl = imgs.length ? (imgs[0].midUrl || imgs[0].largeUrl || imgs[0].thumbUrl || imgs[0].imageUrl || '') : '';
+                var imgSlot = document.getElementById('ebs-pdp-img-slot');
+                if (imgSlot && mainUrl) {
+                  imgSlot.innerHTML = '<img src="' + esc(mainUrl) + '" alt="">';
+                }
+                var thumbsSlot = document.getElementById('ebs-pdp-thumbs-slot');
+                if (thumbsSlot && imgs.length > 0) {
+                  thumbsSlot.innerHTML = imgs.slice(0, 4).map(function(im, idx) {
+                    var u = im.thumbUrl || im.midUrl || im.imageUrl || '';
+                    return '<div class="ebs-pdp-thumb" style="' + (idx === 0 ? 'border-color:#C81E1E;' : '') + '">' +
+                      (u ? '<img src="' + esc(u) + '" alt="">' : '') +
+                    '</div>';
+                  }).join('');
+                }
+              })
+              .catch(function(){});
+          }
+        }
+      } catch (e) {}
+      var removed = false;
+      function hasFlutterView() {
+        return !!document.querySelector('flutter-view, flt-glass-pane');
+      }
+      function dismissShell(force) {
+        if (removed) return;
+        if (!force && !hasFlutterView()) return;
+        removed = true;
+        var el = document.getElementById('ebs-shell');
+        if (!el) return;
+        el.classList.add('ebs-hide');
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 160);
+      }
+      window.ebsDismissShell = function() { dismissShell(true); };
+
+      if (!isProductRoute) {
+        window.addEventListener('flutter-first-frame', function() {
+          setTimeout(function() { dismissShell(false); }, 40);
+        });
+        var mo = new MutationObserver(function() {
+          if (hasFlutterView()) {
+            setTimeout(function() { dismissShell(false); }, 60);
+            mo.disconnect();
+          }
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+        var iv = setInterval(function() {
+          if (removed) { clearInterval(iv); return; }
+          if (hasFlutterView()) {
+            clearInterval(iv);
+            setTimeout(function() { dismissShell(false); }, 60);
+          }
+        }, 250);
+      }
+      // Never reveal a blank screen: only dismiss if Flutter actually mounted; otherwise offer reload after 30s
+      setTimeout(function() {
+        if (hasFlutterView()) {
+          dismissShell(true);
+        } else {
+          var btn = document.getElementById('ebs-reload-btn');
+          if (btn) btn.style.display = 'inline-block';
+        }
+      }, 30000);
+    })();
+  </script>
   <input type="hidden" id="sellerDomain" value="ebskrishidukaan.com">
   <script src="flutter_bootstrap.js" async></script>
 </body>

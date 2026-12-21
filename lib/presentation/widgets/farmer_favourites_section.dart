@@ -186,64 +186,98 @@ class _FarmerFavouritesSectionState extends State<FarmerFavouritesSection> {
             ),
             SizedBox(height: widget.isMobile ? 12 : 16),
 
-            // Horizontal Carousel fitting 6 full cards on desktop with smooth < > scroll
-            SizedBox(
-              height: cardHeight,
-              child: NotificationListener<ScrollMetricsNotification>(
-                onNotification: (notification) {
-                  if (!widget.isMobile) {
-                    WidgetsBinding.instance
-                        .addPostFrameCallback((_) => _updateScrollArrows());
-                  }
-                  return false;
-                },
-                child: Stack(
-                  clipBehavior: widget.isMobile ? Clip.none : Clip.hardEdge,
-                  children: [
-                    ListView.separated(
+            // Mobile: 2-row horizontal grid; Desktop: single-row horizontal carousel with < > arrows
+            if (widget.isMobile)
+              Builder(
+                builder: (context) {
+                  final rowCount = products.length > 2 ? 2 : 1;
+                  final mobileHeight = rowCount == 2
+                      ? (cardHeight * 2 + gap + 8)
+                      : (cardHeight + 8);
+                  return SizedBox(
+                    height: mobileHeight,
+                    child: GridView.builder(
                       controller: _scrollController,
                       scrollDirection: Axis.horizontal,
-                      clipBehavior: widget.isMobile ? Clip.none : Clip.hardEdge,
+                      clipBehavior: Clip.none,
                       physics: const ClampingScrollPhysics(),
                       padding: const EdgeInsets.symmetric(vertical: 4),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: rowCount,
+                        mainAxisSpacing: gap,
+                        crossAxisSpacing: gap,
+                        mainAxisExtent: cardWidth,
+                      ),
                       itemCount: products.length,
-                      separatorBuilder: (context, index) =>
-                          SizedBox(width: gap),
                       itemBuilder: (context, index) {
                         final product = products[index];
-                        return SizedBox(
-                          width: cardWidth,
-                          child: ProductCard(
-                            product: product,
-                            onTap: () => widget.onProductTap(product),
-                            onAddToCart: widget.onAddToCart,
-                            onBuyNow: widget.onBuyNow,
-                          ),
+                        return ProductCard(
+                          product: product,
+                          onTap: () => widget.onProductTap(product),
+                          onAddToCart: widget.onAddToCart,
+                          onBuyNow: widget.onBuyNow,
                         );
                       },
                     ),
-                    if (!widget.isMobile && _canScrollLeft)
-                      Positioned(
-                        left: -14,
-                        top: (cardHeight - 38) / 2,
-                        child: _buildArrowButton(
-                          icon: Icons.chevron_left_rounded,
-                          onTap: () => _scrollBy(-(cardWidth + gap) * 2),
-                        ),
+                  );
+                },
+              )
+            else
+              SizedBox(
+                height: cardHeight,
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (notification) {
+                    WidgetsBinding.instance
+                        .addPostFrameCallback((_) => _updateScrollArrows());
+                    return false;
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      ListView.separated(
+                        controller: _scrollController,
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.hardEdge,
+                        physics: const ClampingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        itemCount: products.length,
+                        separatorBuilder: (context, index) =>
+                            SizedBox(width: gap),
+                        itemBuilder: (context, index) {
+                          final product = products[index];
+                          return SizedBox(
+                            width: cardWidth,
+                            child: ProductCard(
+                              product: product,
+                              onTap: () => widget.onProductTap(product),
+                              onAddToCart: widget.onAddToCart,
+                              onBuyNow: widget.onBuyNow,
+                            ),
+                          );
+                        },
                       ),
-                    if (!widget.isMobile && _canScrollRight)
-                      Positioned(
-                        right: -14,
-                        top: (cardHeight - 38) / 2,
-                        child: _buildArrowButton(
-                          icon: Icons.chevron_right_rounded,
-                          onTap: () => _scrollBy((cardWidth + gap) * 2),
+                      if (_canScrollLeft)
+                        Positioned(
+                          left: -14,
+                          top: (cardHeight - 38) / 2,
+                          child: _buildArrowButton(
+                            icon: Icons.chevron_left_rounded,
+                            onTap: () => _scrollBy(-(cardWidth + gap) * 2),
+                          ),
                         ),
-                      ),
-                  ],
+                      if (_canScrollRight)
+                        Positioned(
+                          right: -14,
+                          top: (cardHeight - 38) / 2,
+                          child: _buildArrowButton(
+                            icon: Icons.chevron_right_rounded,
+                            onTap: () => _scrollBy((cardWidth + gap) * 2),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             if (widget.isMobile) ...[
               const SizedBox(height: 14),
               Center(

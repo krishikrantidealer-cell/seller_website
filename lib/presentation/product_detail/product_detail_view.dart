@@ -987,7 +987,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) => SearchResultsView(
-                                  initialQuery: brandQuery,
+                                  initialQuery: 'brand:$rawBrand',
                                 ),
                               ),
                             );

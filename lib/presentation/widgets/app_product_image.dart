@@ -8,6 +8,8 @@ import '../../core/theme/app_colors.dart';
 /// and automatically falls back across [fallbackUrls] (`midUrl`, `lowUrl`, `originalUrl`).
 class AppProductImage extends StatefulWidget {
   static Route<dynamic>? topNonPopupRoute;
+  static Route<dynamic>? transitioningBehindRoute;
+  static final ValueNotifier<int> routeSyncTick = ValueNotifier<int>(0);
   static final NavigatorObserver routeObserver = _AppImageRouteObserver();
 
   final String imageUrl;
@@ -103,17 +105,28 @@ class _AppProductImageState extends State<AppProductImage> {
 
     // Prevent Flutter Web HTML <img> platform views on background routes from
     // compositing above active modal dialogs / page routes, while keeping
-    // images visible when a PopupRoute (e.g. variant dropdown) is open.
+    // images visible when a PopupRoute (e.g. variant dropdown) is open or
+    // while the foreground PageRoute is still animating in.
     final myRoute = ModalRoute.of(context);
-    final isVisibleRoute = myRoute == null ||
-        myRoute.isCurrent ||
-        identical(AppProductImage.topNonPopupRoute, myRoute);
-    if (!isVisibleRoute) {
-      return SizedBox(
-        width: widget.width,
-        height: widget.height,
-      );
-    }
+    return ValueListenableBuilder<int>(
+      valueListenable: AppProductImage.routeSyncTick,
+      builder: (context, _, _) {
+        final isVisibleRoute = myRoute == null ||
+            myRoute.isCurrent ||
+            identical(AppProductImage.topNonPopupRoute, myRoute) ||
+            identical(AppProductImage.transitioningBehindRoute, myRoute);
+        if (!isVisibleRoute) {
+          return SizedBox(
+            width: widget.width,
+            height: widget.height,
+          );
+        }
+        return _buildImageContent(activeUrl);
+      },
+    );
+  }
+
+  Widget _buildImageContent(String activeUrl) {
 
     Widget img = Image.network(
       activeUrl,
@@ -173,16 +186,38 @@ class _AppProductImageState extends State<AppProductImage> {
 class _AppImageRouteObserver extends NavigatorObserver {
   final List<Route<dynamic>> _nonPopupStack = [];
 
-  void _syncTop() {
+  void _syncTop({Route<dynamic>? transitioningBehind}) {
     AppProductImage.topNonPopupRoute =
         _nonPopupStack.isNotEmpty ? _nonPopupStack.last : null;
+    AppProductImage.transitioningBehindRoute = transitioningBehind;
+    AppProductImage.routeSyncTick.value++;
   }
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (route is! PopupRoute) {
+      final prevNonPopup =
+          _nonPopupStack.isNotEmpty ? _nonPopupStack.last : previousRoute;
       _nonPopupStack.add(route);
-      _syncTop();
+      if (route is TransitionRoute &&
+          route.animation != null &&
+          !route.animation!.isCompleted &&
+          prevNonPopup != null) {
+        _syncTop(transitioningBehind: prevNonPopup);
+        void onStatus(AnimationStatus status) {
+          if (status == AnimationStatus.completed ||
+              status == AnimationStatus.dismissed) {
+            route.animation?.removeStatusListener(onStatus);
+            if (identical(
+                AppProductImage.transitioningBehindRoute, prevNonPopup)) {
+              _syncTop(transitioningBehind: null);
+            }
+          }
+        }
+        route.animation!.addStatusListener(onStatus);
+      } else {
+        _syncTop();
+      }
     }
   }
 
@@ -235,26 +270,10 @@ class _ShimmerBoxState extends State<_ShimmerBox>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final t = _controller.value;
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment(-1.4 + (t * 2.8), -0.3),
-              end: Alignment(-0.4 + (t * 2.8), 0.3),
-              colors: const [
-                Color(0xFFF1F5F9),
-                Color(0xFFE2E8F0),
-                Color(0xFFF1F5F9),
-              ],
-            ),
-          ),
-        );
-      },
+    return Container(
+      width: widget.width,
+      height: widget.height,
+      color: const Color(0xFFFAF7F2),
     );
   }
 }

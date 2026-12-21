@@ -195,8 +195,16 @@ class AttributionConfig {
     if (gclid.isNotEmpty || gbraid.isNotEmpty || wbraid.isNotEmpty || (source == 'google' && medium == 'cpc')) {
       return 'Google Ads';
     }
-    // 2. Meta Ads
-    if (_metaSources.contains(source) && _paidMediums.contains(medium)) {
+    // 2. Meta Ads (including fbclid, Meta numeric ad/adset/campaign IDs in utm_medium, or wa placement with Meta ID)
+    final isNumericMetaId = RegExp(r'^\d{10,}$').hasMatch(medium);
+    if ((_metaSources.contains(source) &&
+            (_paidMediums.contains(medium) ||
+                isNumericMetaId ||
+                campaign.isNotEmpty ||
+                fbclid.isNotEmpty)) ||
+        (source == 'wa' && (isNumericMetaId || fbclid.isNotEmpty)) ||
+        fbclid.isNotEmpty ||
+        cleanRef.contains('facebook.com/ads/library')) {
       return 'Meta Ads';
     }
     // 3. Microsoft Ads

@@ -222,11 +222,25 @@ class CheckoutService {
     final checkoutGroupId = (data['checkoutGroupId'] ?? '').toString();
     final ordersList = data['orders'] as List<dynamic>? ?? [];
 
-    return ordersList
+    final results = ordersList
         .whereType<Map>()
         .map((o) => OrderConfirmationResult.fromOrderJson(
             checkoutGroupId, Map<String, dynamic>.from(o)))
         .toList();
+
+    final txId = checkoutGroupId.isNotEmpty
+        ? checkoutGroupId
+        : (results.isNotEmpty ? results.first.orderNumber : '');
+    final totalVal = results.fold<double>(0.0, (sum, r) => sum + r.totalAmount);
+    if (txId.isNotEmpty) {
+      AttributionService.instance.trackPurchase(
+        transactionId: txId,
+        value: totalVal,
+        eventId: eventId,
+      );
+    }
+
+    return results;
   }
 
   /// Fetch live Shiprocket tracking

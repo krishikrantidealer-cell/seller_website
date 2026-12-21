@@ -46,6 +46,9 @@ class _SearchResultsViewState extends State<SearchResultsView> {
   late String _query;
   String _selectedCategory = 'All';
   _SearchSortMode _sortMode = _SearchSortMode.relevance;
+  List<ProductItem>? _remoteMatches;
+  bool _remoteLoading = false;
+  int _remoteSeq = 0;
 
   bool get _isBrandFilter => _query.toLowerCase().startsWith('brand:');
   String get _displayQuery => _isBrandFilter ? _query.substring(6).trim() : _query;
@@ -58,7 +61,24 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     if (_query.isNotEmpty && !_isBrandFilter) {
       ProductSearchService.addRecentSearch(_query);
       AttributionService.instance.trackSearch(searchString: _query);
+      _fetchRemoteSearch(_query);
     }
+  }
+
+  Future<void> _fetchRemoteSearch(String q) async {
+    final trimmed = q.trim();
+    if (trimmed.length < 2 || trimmed.toLowerCase().startsWith('brand:')) return;
+    final seq = ++_remoteSeq;
+    setState(() {
+      _remoteLoading = true;
+      _remoteMatches = null;
+    });
+    final res = await ProductSearchService.searchRemote(trimmed, size: 60);
+    if (!mounted || seq != _remoteSeq) return;
+    setState(() {
+      _remoteLoading = false;
+      _remoteMatches = res;
+    });
   }
 
   @override
@@ -82,7 +102,11 @@ class _SearchResultsViewState extends State<SearchResultsView> {
     setState(() {
       _query = trimmed;
       _selectedCategory = 'All';
+      _remoteMatches = null;
     });
+    if (!trimmed.toLowerCase().startsWith('brand:')) {
+      _fetchRemoteSearch(trimmed);
+    }
   }
 
   void _openCategoryDetail(String catId, String? sub) {
@@ -155,7 +179,8 @@ class _SearchResultsViewState extends State<SearchResultsView> {
         builder: (context, prodState) {
           final allProducts = prodState.products;
           final isLoading =
-              prodState.status == ProductStatus.loading && allProducts.isEmpty;
+              (prodState.status == ProductStatus.loading && allProducts.isEmpty) ||
+                  (_remoteLoading && allProducts.isEmpty);
           final List<ProductItem> rawMatches;
           if (_isBrandFilter) {
             final targetSlug = MerchandisingController.normalizeBrandSlug(_displayQuery);
@@ -167,7 +192,8 @@ class _SearchResultsViewState extends State<SearchResultsView> {
               return MerchandisingController.normalizeBrandSlug(rawBrand) == targetSlug;
             }).toList();
           } else {
-            rawMatches = ProductSearchService.search(allProducts, _query);
+            final localMatches = ProductSearchService.search(allProducts, _query);
+            rawMatches = ProductSearchService.mergeResults(_remoteMatches, localMatches);
           }
 
           final categorySet = <String>{'All'};

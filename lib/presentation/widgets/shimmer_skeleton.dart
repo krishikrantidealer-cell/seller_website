@@ -107,30 +107,13 @@ class _ShimmerBoxState extends State<ShimmerBox>
 
   @override
   Widget build(BuildContext context) {
-    final anim = _resolveAnimation(context);
-    return AnimatedBuilder(
-      animation: anim,
-      builder: (context, _) {
-        final t = anim.value;
-        final beginX = -1.5 + (t * 3.0);
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            gradient: LinearGradient(
-              colors: [
-                widget.baseColor,
-                widget.highlightColor,
-                widget.baseColor,
-              ],
-              stops: const [0.15, 0.5, 0.85],
-              begin: Alignment(beginX, -0.2),
-              end: Alignment(beginX + 1.2, 0.2),
-            ),
-          ),
-        );
-      },
+    return Container(
+      width: widget.width,
+      height: widget.height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAF7F2),
+        borderRadius: BorderRadius.circular(widget.borderRadius),
+      ),
     );
   }
 }

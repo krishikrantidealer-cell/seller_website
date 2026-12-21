@@ -10,6 +10,9 @@ external void _historyPushState(JSAny? data, String unused, String url);
 @JS('window.addEventListener')
 external void _addWindowListener(String type, JSFunction listener);
 
+@JS('window.ebsDismissShell')
+external JSFunction? get _ebsDismissShellFn;
+
 class WebUrlHelper {
   static VoidCallback? onRouteChanged;
   static final List<String> _routeStack = ['/'];
@@ -83,7 +86,7 @@ class WebUrlHelper {
       _routeStack[0] = norm;
     }
     if (_routeStack.length == 1) {
-      _applyUrl(norm);
+      _applyUrl(norm, preserveQuery: true);
     }
   }
 
@@ -102,7 +105,7 @@ class WebUrlHelper {
     } else {
       _routeStack[_routeStack.length - 1] = norm;
     }
-    _applyUrl(norm, push: false);
+    _applyUrl(norm, push: false, preserveQuery: true);
   }
 
   static void popRoute(String route) {
@@ -122,14 +125,28 @@ class WebUrlHelper {
     _applyUrl('/');
   }
 
+  static void dismissLoadingShell() {
+    try {
+      _ebsDismissShellFn?.callAsFunction();
+    } catch (_) {}
+  }
+
   static String _normalize(String route) {
     final clean = route.trim();
     if (clean.isEmpty || clean == '/') return '/';
     return clean.startsWith('/') ? clean : '/$clean';
   }
 
-  static void _applyUrl(String route, {bool push = false}) {
-    final target = route == '/' ? '/' : route;
+  static void _applyUrl(String route, {bool push = false, bool preserveQuery = false}) {
+    var target = route == '/' ? '/' : route;
+    if (preserveQuery && !target.contains('?')) {
+      final q = Uri.base.query;
+      if (q.isNotEmpty &&
+          !Uri.base.queryParameters.containsKey('oid') &&
+          !Uri.base.queryParameters.containsKey('ost')) {
+        target = '$target?$q';
+      }
+    }
     try {
       if (push) {
         _historyPushState(null, '', target);

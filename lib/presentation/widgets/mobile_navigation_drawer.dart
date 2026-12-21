@@ -14,6 +14,7 @@ import '../../logic/category/category_bloc.dart';
 import '../../logic/category/category_state.dart';
 import 'app_product_image.dart';
 import 'auth_modal.dart';
+import 'partner_brands_section.dart';
 import '../profile/farmer_profile_view.dart';
 import '../orders/my_orders_view.dart';
 import '../search/search_results_view.dart';
@@ -588,25 +589,27 @@ class MobileNavigationDrawer extends StatelessWidget {
   }
 
   Widget _buildShopByBrandsSection(BuildContext context) {
-    final byKey = <String, ({String display, int count})>{};
-    for (final p in ProductController.instance.products) {
-      final b = (p.brandName.isNotEmpty ? p.brandName : p.vendor).trim();
-      if (b.isEmpty) continue;
-      final key = b.toLowerCase();
-      final prev = byKey[key];
-      if (prev == null) {
-        byKey[key] = (display: b, count: 1);
-      } else {
-        final prevIsUpper = prev.display == prev.display.toUpperCase();
-        final currIsUpper = b == b.toUpperCase();
-        final bestDisplay = (prevIsUpper && !currIsUpper) ? b : prev.display;
-        byKey[key] = (display: bestDisplay, count: prev.count + 1);
-      }
-    }
-    final brands = byKey.values.toList()
-      ..sort((a, b) => b.count.compareTo(a.count));
-    final topBrands = brands.take(10).toList();
-    if (topBrands.isEmpty) return const SizedBox.shrink();
+    PartnerBrandController.instance.ensureLoaded();
+    return ListenableBuilder(
+      listenable: PartnerBrandController.instance,
+      builder: (context, _) {
+        final merged = PartnerBrandController.instance
+            .buildMergedBrands(ProductController.instance.products);
+        final topBrands = merged
+            .take(10)
+            .map((b) => (display: b.displayName, count: b.productCount))
+            .toList();
+        if (topBrands.isEmpty) return const SizedBox.shrink();
+
+        return _buildShopByBrandsCard(context, topBrands);
+      },
+    );
+  }
+
+  Widget _buildShopByBrandsCard(
+    BuildContext context,
+    List<({String display, int count})> topBrands,
+  ) {
 
     return Card(
       elevation: 0,

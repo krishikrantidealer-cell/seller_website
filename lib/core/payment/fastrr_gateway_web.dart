@@ -42,6 +42,7 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
     String? confirmToken;
     String? apiKey;
     String? storeUrl;
+    String? eventId;
     final authToken = await TokenStorage().getAccessToken();
     final reqHeaders = <String, String>{
       'Content-Type': 'application/json',
@@ -57,7 +58,7 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
         'quantity': e['quantity'] ?? 1,
       }).toList();
 
-      final eventId = AttributionService.instance.generateEventId('pur');
+      eventId = AttributionService.instance.generateEventId('pur');
       final icIds = items
           .map((e) => (e['productId'] ?? e['id'] ?? '').toString())
           .where((id) => id.isNotEmpty)
@@ -70,6 +71,7 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
       final requestBody = jsonEncode({
         'items': tokenReqItems,
         'attribution': AttributionService.instance.getAttributionPayload(eventId: eventId),
+        if (customerPhone != null && customerPhone.isNotEmpty) 'phone': customerPhone,
         if (Uri.base.hasAuthority &&
             (Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1'))
           'redirectUrl': Uri.base.origin,
@@ -166,10 +168,14 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
             orderId = (confirmPayload['order_id'] ??
                     confirmPayload['orderId'] ??
                     confirmPayload['fastrr_order_id'] ??
+                    confirmPayload['cart_id'] ??
+                    confirmPayload['cartId'] ??
                     confirmPayload['id'] ??
                     nestedData?['order_id'] ??
                     nestedData?['orderId'] ??
                     nestedData?['fastrr_order_id'] ??
+                    nestedData?['cart_id'] ??
+                    nestedData?['cartId'] ??
                     nestedData?['id'])
                 ?.toString();
             if (confirmPayload['items'] == null && confirmPayload['line_items'] == null) {
@@ -195,6 +201,8 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
               confirmPayload['confirmToken'] = confirmToken;
               confirmPayload['fastrrToken'] = checkoutToken;
             }
+            confirmPayload['attribution'] =
+                AttributionService.instance.getAttributionPayload(eventId: eventId);
             if (orderId == null || orderId.isEmpty) {
               finish(FastrrCheckoutResult(
                 success: false,
@@ -220,6 +228,37 @@ class WebFastrrCheckoutGateway implements FastrrCheckoutGateway {
               ));
               return;
             }
+            try {
+              String txId = orderId;
+              double txValue = totalAmount;
+              final confirmJson = jsonDecode(confirmResp.body);
+              if (confirmJson is Map) {
+                final data = confirmJson['data'] is Map ? confirmJson['data'] as Map : confirmJson;
+                final cgId = (data['checkoutGroupId'] ?? '').toString().trim();
+                final ordNum = (data['orderNumber'] ?? '').toString().trim();
+                if (ordNum.isNotEmpty) {
+                  txId = ordNum;
+                } else if (cgId.isNotEmpty) {
+                  txId = cgId;
+                }
+                final parsedTotal = double.tryParse('${data['totalAmount'] ?? ''}');
+                if (parsedTotal != null && parsedTotal > 0) txValue = parsedTotal;
+              }
+              final gaItems = items
+                  .map((e) => <String, dynamic>{
+                        'item_id': (e['variantId'] ?? e['productId'] ?? e['id'] ?? '').toString(),
+                        if (e['title'] != null) 'item_name': e['title'].toString(),
+                        'quantity': int.tryParse('${e['quantity'] ?? 1}') ?? 1,
+                        if (e['price'] != null) 'price': double.tryParse('${e['price']}') ?? 0.0,
+                      })
+                  .toList();
+              AttributionService.instance.trackPurchase(
+                transactionId: txId,
+                value: txValue,
+                items: gaItems,
+                eventId: eventId,
+              );
+            } catch (_) {}
           } catch (e) {
             finish(FastrrCheckoutResult(
               success: false,

@@ -30,6 +30,7 @@ class WebSocketService {
   final math.Random _random = math.Random();
 
   final _productUpdatesController = StreamController<Map<String, dynamic>>.broadcast();
+  final _brandUpdatesController = StreamController<Map<String, dynamic>>.broadcast();
   final _categoryUpdatesController = StreamController<Map<String, dynamic>>.broadcast();
   final _collectionUpdatesController = StreamController<Map<String, dynamic>>.broadcast();
   final _merchandisingUpdatesController = StreamController<Map<String, dynamic>>.broadcast();
@@ -39,6 +40,7 @@ class WebSocketService {
   final _connectionStateController = StreamController<bool>.broadcast();
 
   Stream<Map<String, dynamic>> get productUpdates => _productUpdatesController.stream;
+  Stream<Map<String, dynamic>> get brandUpdates => _brandUpdatesController.stream;
   Stream<Map<String, dynamic>> get categoryUpdates => _categoryUpdatesController.stream;
   Stream<Map<String, dynamic>> get collectionUpdates => _collectionUpdatesController.stream;
   Stream<Map<String, dynamic>> get merchandisingUpdates => _merchandisingUpdatesController.stream;
@@ -257,6 +259,8 @@ class WebSocketService {
           _merchandisingUpdatesController.add(decoded);
         } else if (event.startsWith('banners:')) {
           _bannerUpdatesController.add(decoded);
+        } else if (event.startsWith('brands:')) {
+          _brandUpdatesController.add(decoded);
         } else if (event.startsWith('orders:')) {
           _orderUpdatesController.add(decoded);
         } else if (event == 'auth:session_revoked') {

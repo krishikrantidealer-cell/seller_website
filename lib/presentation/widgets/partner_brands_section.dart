@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import '../../core/constants/app_constants.dart';
+import '../../core/network/websocket_service.dart';
 import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/models/catalog_models.dart';
@@ -35,7 +36,10 @@ class PartnerBrandEntry {
 /// from `GET /api/v1/products/brands` for both the home carousel and nav menu.
 class PartnerBrandController extends ChangeNotifier {
   static final PartnerBrandController instance = PartnerBrandController._();
-  PartnerBrandController._();
+  PartnerBrandController._() {
+    WebSocketService().brandUpdates.listen((_) => refresh());
+    WebSocketService().productUpdates.listen((_) => refresh());
+  }
 
   List<_ApiBrandRecord> _apiBrands = const [];
   bool _isLoading = false;
@@ -43,11 +47,18 @@ class PartnerBrandController extends ChangeNotifier {
 
   bool get isLoading => _isLoading || !_loaded;
 
+  Future<void> refresh() async {
+    _loaded = false;
+    await ensureLoaded();
+  }
+
   Future<void> ensureLoaded() async {
     if (_loaded || _isLoading) return;
     _isLoading = true;
     try {
-      final uri = Uri.parse('${AppConstants.apiBaseUrl}/products/brands');
+      final uri = Uri.parse(
+        '${AppConstants.apiBaseUrl}/products/brands?_t=${DateTime.now().millisecondsSinceEpoch}',
+      );
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode >= 200 && res.statusCode < 300) {
         final decoded = jsonDecode(res.body);
@@ -64,11 +75,9 @@ class PartnerBrandController extends ChangeNotifier {
               )
               .where((b) => b.name.isNotEmpty)
               .toList();
-          if (parsed.isNotEmpty) {
-            _apiBrands = parsed;
-            _loaded = true;
-            notifyListeners();
-          }
+          _apiBrands = parsed;
+          _loaded = true;
+          notifyListeners();
         }
       }
     } catch (_) {
@@ -76,6 +85,12 @@ class PartnerBrandController extends ChangeNotifier {
     } finally {
       _isLoading = false;
     }
+  }
+
+  bool isBrandVisible(String rawBrand) {
+    if (!_loaded) return true;
+    final key = _normalizeKey(rawBrand);
+    return _apiBrands.any((b) => _normalizeKey(b.name) == key);
   }
 
   String _normalizeKey(String raw) {
@@ -265,9 +280,8 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
       if (max <= 0) return;
 
       final next = _scrollController.offset + 0.9;
-      final half = max / 2;
-      if (next >= half && half > 0) {
-        _scrollController.jumpTo(next - half);
+      if (next >= max) {
+        _scrollController.jumpTo(0.0);
       } else {
         _scrollController.jumpTo(next);
       }
@@ -430,13 +444,14 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
       return const SizedBox.shrink();
     }
 
-    final trackBrands = <PartnerBrandEntry>[];
-    final repeatCount = brands.length < 6 ? 4 : 2;
-    for (int i = 0; i < repeatCount; i++) {
-      trackBrands.addAll(brands);
-    }
-
+    final trackBrands = brands;
     final horizontalPad = widget.isMobile ? 12.0 : 32.0;
+    final cardW = widget.isMobile ? 162.0 : 200.0;
+    final gapW = widget.isMobile ? 12.0 : 18.0;
+    final totalTrackWidth = (brands.length * cardW) +
+        ((brands.length - 1).clamp(0, 999) * gapW) +
+        (horizontalPad * 2);
+    final shouldScroll = totalTrackWidth > MediaQuery.sizeOf(context).width;
 
     return Container(
       width: double.infinity,
@@ -627,7 +642,7 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                             );
                           },
                         ),
-                        if (!widget.isMobile) ...[
+                        if (!widget.isMobile && shouldScroll) ...[
                           Positioned(
                             left: 0,
                             top: 0,
@@ -676,62 +691,64 @@ class _PartnerBrandsSectionState extends State<PartnerBrandsSection> {
                   ),
                 ),
               ),
-              SizedBox(height: widget.isMobile ? 8 : 18),
+              if (shouldScroll) ...[
+                SizedBox(height: widget.isMobile ? 8 : 18),
 
-              // Bottom Dots + Prev/Next Controls
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-                child: Row(
-                  mainAxisAlignment: widget.isMobile
-                      ? MainAxisAlignment.center
-                      : MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: List.generate(
-                            brands.length > 12 ? 12 : brands.length,
-                            (idx) {
-                              final active = idx == (_activeDotIndex % 12);
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 220),
-                                margin: const EdgeInsets.only(right: 5),
-                                width: active
-                                    ? (widget.isMobile ? 18 : 24)
-                                    : (widget.isMobile ? 5.5 : 7),
-                                height: widget.isMobile ? 5.5 : 7,
-                                decoration: BoxDecoration(
-                                  color: active
-                                      ? _brandRed
-                                      : const Color(0xFFCBD5E1),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                              );
-                            },
+                // Bottom Dots + Prev/Next Controls
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                  child: Row(
+                    mainAxisAlignment: widget.isMobile
+                        ? MainAxisAlignment.center
+                        : MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: List.generate(
+                              brands.length > 12 ? 12 : brands.length,
+                              (idx) {
+                                final active = idx == (_activeDotIndex % 12);
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  margin: const EdgeInsets.only(right: 5),
+                                  width: active
+                                      ? (widget.isMobile ? 18 : 24)
+                                      : (widget.isMobile ? 5.5 : 7),
+                                  height: widget.isMobile ? 5.5 : 7,
+                                  decoration: BoxDecoration(
+                                    color: active
+                                        ? _brandRed
+                                        : const Color(0xFFCBD5E1),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    if (!widget.isMobile) ...[
-                      const SizedBox(width: 12),
-                      Row(
-                        children: [
-                          _CarouselNavButton(
-                            icon: Icons.chevron_left_rounded,
-                            onTap: () => _scrollBy(-260),
-                          ),
-                          const SizedBox(width: 8),
-                          _CarouselNavButton(
-                            icon: Icons.chevron_right_rounded,
-                            onTap: () => _scrollBy(260),
-                          ),
-                        ],
-                      ),
+                      if (!widget.isMobile) ...[
+                        const SizedBox(width: 12),
+                        Row(
+                          children: [
+                            _CarouselNavButton(
+                              icon: Icons.chevron_left_rounded,
+                              onTap: () => _scrollBy(-260),
+                            ),
+                            const SizedBox(width: 8),
+                            _CarouselNavButton(
+                              icon: Icons.chevron_right_rounded,
+                              onTap: () => _scrollBy(260),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
+              ],
               if (widget.isMobile) ...[
                 const SizedBox(height: 14),
                 Center(

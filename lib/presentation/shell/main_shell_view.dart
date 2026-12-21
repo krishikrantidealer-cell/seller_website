@@ -106,10 +106,18 @@ class _MainShellViewState extends State<MainShellView> {
                 reverseTransitionDuration: const Duration(milliseconds: 200),
               ),
             );
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              WebUrlHelper.dismissLoadingShell();
+            });
+          } else {
+            WebUrlHelper.dismissLoadingShell();
           }
         } catch (_) {
           WebUrlHelper.setBaseRoute('/');
+          WebUrlHelper.dismissLoadingShell();
         }
+      } else {
+        WebUrlHelper.dismissLoadingShell();
       }
       return;
     }
@@ -122,6 +130,7 @@ class _MainShellViewState extends State<MainShellView> {
           MaterialPageRoute(builder: (_) => MyOrdersView(initialOrderId: orderId)),
         );
       }
+      WebUrlHelper.dismissLoadingShell();
       return;
     }
 
@@ -154,6 +163,23 @@ class _MainShellViewState extends State<MainShellView> {
               initialCategoryId: catId,
               initialSubcategory: subId,
             ),
+          ),
+        );
+      }
+      return;
+    }
+
+    if (initialPath.startsWith('/collections/') || initialPath.startsWith('/collection/')) {
+      final prefix = initialPath.startsWith('/collections/') ? '/collections/' : '/collection/';
+      final slug = Uri.decodeComponent(
+        initialPath.substring(prefix.length).split('?').first.split('/').first.trim(),
+      );
+      if (slug.isNotEmpty && mounted) {
+        final targetId = slug.toLowerCase() == 'all' ? 'all' : slug;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CategoryDetailView(initialCategoryId: targetId),
           ),
         );
       }

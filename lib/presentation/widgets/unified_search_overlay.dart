@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,6 +15,7 @@ import '../category/category_detail_view.dart';
 import '../product_detail/product_detail_view.dart';
 import '../search/search_results_view.dart';
 import 'app_product_image.dart';
+import 'partner_brands_section.dart';
 
 /// Full-screen mobile search experience matching Figma design (`media_1797078850073_9f55a91f.png`).
 class MobileSearchScreen extends StatefulWidget {
@@ -43,6 +45,9 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
   final FocusNode _focusNode = FocusNode();
   late bool _isTechnical;
   List<String> _recentSearches = const [];
+  Timer? _debounce;
+  List<ProductItem>? _remoteMatches;
+  String _lastRemoteQuery = '';
 
   @override
   void initState() {
@@ -50,6 +55,10 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
     _ctrl = TextEditingController(text: widget.initialQuery);
     _isTechnical = widget.initialTechnicalMode;
     _loadRecent();
+    _ctrl.addListener(_scheduleRemoteSearch);
+    if (widget.initialQuery.trim().length >= 2) {
+      _scheduleRemoteSearch();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
@@ -57,9 +66,31 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _ctrl.removeListener(_scheduleRemoteSearch);
     _ctrl.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _scheduleRemoteSearch() {
+    final q = _ctrl.text.trim();
+    final key = '$q|$_isTechnical';
+    if (key == _lastRemoteQuery) return;
+    _debounce?.cancel();
+    if (q.length < 2) {
+      _lastRemoteQuery = key;
+      if (_remoteMatches != null && mounted) {
+        setState(() => _remoteMatches = null);
+      }
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 220), () async {
+      _lastRemoteQuery = key;
+      final res = await ProductSearchService.searchRemote(q, technicalOnly: _isTechnical, size: 12);
+      if (!mounted || _lastRemoteQuery != key) return;
+      setState(() => _remoteMatches = res);
+    });
   }
 
   Future<void> _loadRecent() async {
@@ -85,11 +116,14 @@ class _MobileSearchScreenState extends State<MobileSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final query = _ctrl.text.trim();
-    final matches = query.isEmpty
+    final localMatches = query.isEmpty
         ? const <ProductItem>[]
         : (_isTechnical
             ? ProductSearchService.searchByTechnical(widget.allProducts, query)
             : ProductSearchService.search(widget.allProducts, query));
+    final matches = query.isEmpty
+        ? const <ProductItem>[]
+        : ProductSearchService.mergeResults(_remoteMatches, localMatches);
 
     return Scaffold(
       backgroundColor: _creamBg,
@@ -505,6 +539,9 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
   final FocusNode _focusNode = FocusNode();
   late bool _isTechnical;
   List<String> _recentSearches = const [];
+  Timer? _debounce;
+  List<ProductItem>? _remoteMatches;
+  String _lastRemoteQuery = '';
 
   @override
   void initState() {
@@ -512,6 +549,10 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
     _ctrl = TextEditingController(text: widget.initialQuery);
     _isTechnical = widget.initialTechnicalMode;
     _loadRecent();
+    _ctrl.addListener(_scheduleRemoteSearch);
+    if (widget.initialQuery.trim().length >= 2) {
+      _scheduleRemoteSearch();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
@@ -519,9 +560,31 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _ctrl.removeListener(_scheduleRemoteSearch);
     _ctrl.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _scheduleRemoteSearch() {
+    final q = _ctrl.text.trim();
+    final key = '$q|$_isTechnical';
+    if (key == _lastRemoteQuery) return;
+    _debounce?.cancel();
+    if (q.length < 2) {
+      _lastRemoteQuery = key;
+      if (_remoteMatches != null && mounted) {
+        setState(() => _remoteMatches = null);
+      }
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 220), () async {
+      _lastRemoteQuery = key;
+      final res = await ProductSearchService.searchRemote(q, technicalOnly: _isTechnical, size: 12);
+      if (!mounted || _lastRemoteQuery != key) return;
+      setState(() => _remoteMatches = res);
+    });
   }
 
   Future<void> _loadRecent() async {
@@ -545,10 +608,17 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
   }
 
   List<String> _extractTopBrands() {
+    PartnerBrandController.instance.ensureLoaded();
+    final merged = PartnerBrandController.instance
+        .buildMergedBrands(widget.allProducts);
+    if (merged.isNotEmpty) {
+      return merged.take(8).map((b) => b.displayName).toList();
+    }
     final byKey = <String, ({String display, int count})>{};
     for (final p in widget.allProducts) {
       final b = (p.brandName.isNotEmpty ? p.brandName : p.vendor).trim();
       if (b.isEmpty) continue;
+      if (!PartnerBrandController.instance.isBrandVisible(b)) continue;
       final key = b.toLowerCase();
       final prev = byKey[key];
       if (prev == null) {
@@ -600,11 +670,14 @@ class _DesktopSearchOverlayState extends State<DesktopSearchOverlay> {
   @override
   Widget build(BuildContext context) {
     final query = _ctrl.text.trim();
-    final matches = query.isEmpty
+    final localMatches = query.isEmpty
         ? widget.allProducts.take(6).toList()
         : (_isTechnical
             ? ProductSearchService.searchByTechnical(widget.allProducts, query)
             : ProductSearchService.search(widget.allProducts, query));
+    final matches = query.isEmpty
+        ? localMatches
+        : ProductSearchService.mergeResults(_remoteMatches, localMatches);
     final topBrands = _extractTopBrands();
     final rootCategories = CategoryController.instance.categories.take(4).toList();
 
