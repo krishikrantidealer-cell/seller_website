@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,6 +22,7 @@ import '../../data/services/product_api_service.dart';
 import '../../logic/product/product_bloc.dart';
 import '../../core/payment/fastrr_checkout_gateway.dart';
 import '../widgets/app_product_image.dart';
+import 'product_seo_sections.dart';
 import '../widgets/top_info_bar.dart';
 import '../widgets/main_nav_header.dart';
 import '../widgets/cart_drawer.dart';
@@ -84,7 +86,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
   String _productRoute(ProductItem p) {
     final id = Uri.encodeComponent(p.id.trim());
-    final slug = p.title
+    // Admin-set URL handle wins over the title so links match what Google indexes.
+    final handle = p.seo?.urlHandle.trim() ?? '';
+    final slug = (handle.isNotEmpty ? handle : p.title)
         .trim()
         .toLowerCase()
         .replaceAll('&', 'and')
@@ -105,6 +109,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     if (widget.product.id.trim().isNotEmpty) {
       WebUrlHelper.pushRoute(_productRoute(widget.product));
     }
+    _applyTabTitle(widget.product);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       RecentlyViewedController.instance.recordView(widget.product);
       final v = _selectedVariant;
@@ -130,6 +135,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       if (oldWidget.product.id.trim().isNotEmpty) {
         WebUrlHelper.popRoute(_productRoute(oldWidget.product));
       }
+      _applyTabTitle(widget.product);
       if (widget.product.id.trim().isNotEmpty) {
         WebUrlHelper.pushRoute(_productRoute(widget.product));
         final v = widget.product.defaultVariant;
@@ -158,11 +164,33 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     _reviews = [];
   }
 
+  static const String _defaultTabTitle = 'EBS Krishi Dukaan | Essential BioCrop Science';
+
+  /// Browser tab title: the admin page title, else the product title plus the store name.
+  void _applyTabTitle(ProductItem p) {
+    final metaTitle = p.seo?.metaTitle.trim() ?? '';
+    final label = metaTitle.isNotEmpty
+        ? metaTitle
+        : (p.title.trim().isNotEmpty ? '${p.title.trim()} | EBS Krishi Dukaan' : _defaultTabTitle);
+    SystemChrome.setApplicationSwitcherDescription(
+      ApplicationSwitcherDescription(label: label, primaryColor: AppColors.primaryCrimson.toARGB32()),
+    );
+  }
+
+  void _restoreTabTitle() {
+    SystemChrome.setApplicationSwitcherDescription(
+      ApplicationSwitcherDescription(label: _defaultTabTitle, primaryColor: AppColors.primaryCrimson.toARGB32()),
+    );
+  }
+
+  List<ProductFaqItem> get _structuredFaqs => _product.seo?.faqs ?? const [];
+
   @override
   void dispose() {
     if (widget.product.id.trim().isNotEmpty) {
       WebUrlHelper.popRoute(_productRoute(widget.product));
     }
+    _restoreTabTitle();
     ProductController.instance.removeListener(_onCatalogUpdated);
     _tabsScrollController.dispose();
     _reviewAuthorController.dispose();
@@ -1658,7 +1686,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         ),
 
         // 2. FAQs Accordion Card (shown when product description includes FAQs)
-        if (_splitDescriptionAndFaq(_product.description?.trim() ?? '').faq.isNotEmpty)
+        if (_structuredFaqs.isNotEmpty ||
+            _splitDescriptionAndFaq(_product.description?.trim() ?? '').faq.isNotEmpty)
           _buildAccordionCard(
             index: 2,
             icon: Icons.quiz_outlined,
@@ -1944,7 +1973,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     final split = _splitDescriptionAndFaq(_product.description?.trim() ?? '');
     final rawDescription = split.description;
     final rawFaq = split.faq;
-    final hasFaq = rawFaq.isNotEmpty;
+    final hasFaq = rawFaq.isNotEmpty || _structuredFaqs.isNotEmpty;
+    final overview = _product.seo?.overview.trim() ?? '';
+    final videoId = (_product.seo?.hasVideo ?? false) ? _product.seo!.youtubeVideoId : '';
     final effectiveTabIndex = (!hasFaq && _desktopDetailTabIndex == 2) ? 0 : _desktopDetailTabIndex;
 
     final descriptionSection = Column(
@@ -1978,6 +2009,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           const SizedBox(height: 12),
         ],
 
+        if (overview.isNotEmpty) ProductOverviewBox(overview: overview, isMobile: isMobile),
+
         // Rich Product Description Content
         if (rawDescription.isNotEmpty)
           _buildRichDescription(rawDescription, isMobile: isMobile)
@@ -1999,6 +2032,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               ),
             ),
           ),
+        if (videoId.isNotEmpty)
+          ProductVideoCard(videoId: videoId, productTitle: _product.title, isMobile: isMobile),
       ],
     );
 
@@ -2151,7 +2186,10 @@ class _ProductDetailViewState extends State<ProductDetailView> {
           ),
           const SizedBox(height: 12),
         ],
-        _buildRichDescription(rawFaq, isMobile: isMobile, collapsible: false),
+        if (_structuredFaqs.isNotEmpty)
+          ProductFaqList(faqs: _structuredFaqs, isMobile: isMobile)
+        else
+          _buildRichDescription(rawFaq, isMobile: isMobile, collapsible: false),
       ],
     );
   }

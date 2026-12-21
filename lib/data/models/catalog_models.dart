@@ -160,6 +160,71 @@ class ProductVariant {
   }
 }
 
+/// One FAQ entered in the admin panel.
+class ProductFaqItem {
+  final String question;
+  final String answer;
+
+  const ProductFaqItem({required this.question, required this.answer});
+
+  Map<String, dynamic> toJson() => {'question': question, 'answer': answer};
+}
+
+/// Search listing extras managed in the admin panel (backend `seo` block).
+class ProductSeoInfo {
+  final String metaTitle;
+  final String metaDescription;
+  final String urlHandle;
+  final String overview;
+  final List<ProductFaqItem> faqs;
+  final String youtubeVideoId;
+
+  const ProductSeoInfo({
+    this.metaTitle = '',
+    this.metaDescription = '',
+    this.urlHandle = '',
+    this.overview = '',
+    this.faqs = const [],
+    this.youtubeVideoId = '',
+  });
+
+  static final RegExp _youtubeId = RegExp(r'^[A-Za-z0-9_-]{11}$');
+
+  bool get hasVideo => _youtubeId.hasMatch(youtubeVideoId);
+
+  static ProductSeoInfo? fromJsonOrNull(dynamic raw) {
+    if (raw is! Map) return null;
+    String str(dynamic v) => (v ?? '').toString().trim();
+    final faqs = <ProductFaqItem>[];
+    final rawFaqs = raw['faqs'];
+    if (rawFaqs is List) {
+      for (final f in rawFaqs) {
+        if (f is! Map) continue;
+        final q = str(f['question']);
+        final a = str(f['answer']);
+        if (q.isNotEmpty && a.isNotEmpty) faqs.add(ProductFaqItem(question: q, answer: a));
+      }
+    }
+    return ProductSeoInfo(
+      metaTitle: str(raw['metaTitle']),
+      metaDescription: str(raw['metaDescription']),
+      urlHandle: str(raw['urlHandle']),
+      overview: str(raw['overview']),
+      faqs: faqs,
+      youtubeVideoId: str(raw['youtubeVideoId']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'metaTitle': metaTitle,
+        'metaDescription': metaDescription,
+        'urlHandle': urlHandle,
+        'overview': overview,
+        'faqs': faqs.map((f) => f.toJson()).toList(),
+        'youtubeVideoId': youtubeVideoId,
+      };
+}
+
 class ProductItem {
   final String id;
   final String? sellerId;
@@ -194,6 +259,9 @@ class ProductItem {
   final String? productWeightUnit;
   final List<ProductVariant> variants;
 
+  /// Admin-managed search listing extras (overview, FAQs, YouTube video, URL handle).
+  final ProductSeoInfo? seo;
+
   const ProductItem({
     required this.id,
     this.sellerId,
@@ -227,6 +295,7 @@ class ProductItem {
     this.productWeight,
     this.productWeightUnit,
     this.variants = const [],
+    this.seo,
   });
 
   bool get isInStock {
@@ -324,6 +393,7 @@ class ProductItem {
       productWeight: productWeight,
       productWeightUnit: productWeightUnit,
       variants: variants,
+      seo: seo,
     );
   }
 
@@ -496,6 +566,7 @@ class ProductItem {
       productWeight: json['productWeight'] is num ? (json['productWeight'] as num).toDouble() : null,
       productWeightUnit: json['productWeightUnit']?.toString(),
       variants: parsedVariants,
+      seo: ProductSeoInfo.fromJsonOrNull(json['seo']),
     );
   }
 
@@ -533,6 +604,7 @@ class ProductItem {
       'productWeight': productWeight,
       'productWeightUnit': productWeightUnit,
       'variants': variants.map((v) => v.toJson()).toList(),
+      if (seo != null) 'seo': seo!.toJson(),
     };
   }
 
