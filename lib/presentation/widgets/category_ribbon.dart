@@ -19,6 +19,8 @@ import 'app_product_image.dart';
 import 'category_icon_badge.dart';
 import 'main_nav_header.dart';
 import 'partner_brands_section.dart';
+import 'media_image.dart';
+import '../../core/utils/media_url.dart';
 
 class CategoryRibbon extends StatefulWidget {
   /// Global callback to cleanly dismiss any active category hover dropdown overlay (e.g. on page scroll).
@@ -2127,8 +2129,9 @@ class _BrandGridCardState extends State<_BrandGridCard> {
                 ),
                 child: Center(
                   child: hasLogo
-                      ? Image.network(
+                      ? MediaImage(
                           widget.logoUrl!,
+                          variant: MediaVariant.card,
                           fit: BoxFit.contain,
                           filterQuality: FilterQuality.high,
                           webHtmlElementStrategy:

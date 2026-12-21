@@ -94,8 +94,11 @@ class MerchandisingController extends ChangeNotifier {
     if (_isFetching && !forceRefresh) return;
     _isFetching = true;
     try {
+      // Cache-bust only on an explicit refresh; normal loads may use the 60 s browser cache.
       final uri = Uri.parse(
-        '${ApiEndpoints.baseUrl}${ApiEndpoints.merchandisingManifest}?_t=${DateTime.now().millisecondsSinceEpoch}',
+        forceRefresh
+            ? '${ApiEndpoints.baseUrl}${ApiEndpoints.merchandisingManifest}?_t=${DateTime.now().millisecondsSinceEpoch}'
+            : '${ApiEndpoints.baseUrl}${ApiEndpoints.merchandisingManifest}',
       );
       final response = await http
           .get(uri, headers: const {'Accept': 'application/json'})

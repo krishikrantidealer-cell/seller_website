@@ -1,11 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/media_url.dart';
 
 /// Resilient Product & Category Image Widget for Flutter Web & Mobile.
 /// Uses `WebHtmlElementStrategy.prefer` so Google Cloud Storage signed URLs
 /// (`https://storage.googleapis.com/...`) render without CanvasKit CORS errors,
 /// and automatically falls back across [fallbackUrls] (`midUrl`, `lowUrl`, `originalUrl`).
+///
+/// Media-bucket PNG/JPEG URLs are first tried as their small WebP copy ([variant]); if that
+/// copy does not exist yet the widget falls back to the original URL.
 class AppProductImage extends StatefulWidget {
   static Route<dynamic>? topNonPopupRoute;
   static Route<dynamic>? transitioningBehindRoute;
@@ -21,6 +25,12 @@ class AppProductImage extends StatefulWidget {
   final IconData fallbackIcon;
   final double fallbackIconSize;
 
+  /// Which WebP copy to try first. [MediaVariant.auto] picks from the laid-out size.
+  final MediaVariant variant;
+
+  /// Shown instead of [fallbackIcon] when every candidate URL fails.
+  final Widget? errorWidget;
+
   const AppProductImage({
     super.key,
     required this.imageUrl,
@@ -31,6 +41,8 @@ class AppProductImage extends StatefulWidget {
     this.borderRadius = 0,
     this.fallbackIcon = Icons.inventory_2_outlined,
     this.fallbackIconSize = 42,
+    this.variant = MediaVariant.auto,
+    this.errorWidget,
   });
 
   @override
@@ -40,6 +52,7 @@ class AppProductImage extends StatefulWidget {
 class _AppProductImageState extends State<AppProductImage> {
   int _candidateIndex = 0;
   List<String> _candidates = const [];
+  bool _variantResolved = false;
 
   @override
   void initState() {
@@ -51,6 +64,7 @@ class _AppProductImageState extends State<AppProductImage> {
   void didUpdateWidget(covariant AppProductImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.imageUrl != widget.imageUrl ||
+        oldWidget.variant != widget.variant ||
         !listEquals(oldWidget.fallbackUrls, widget.fallbackUrls)) {
       _recomputeCandidates();
     }
@@ -79,6 +93,32 @@ class _AppProductImageState extends State<AppProductImage> {
     }
     _candidates = list;
     _candidateIndex = 0;
+    _variantResolved = false;
+  }
+
+  /// Puts the WebP copy of the first media-bucket URL in front of the originals, once,
+  /// using the laid-out box size to choose 400px or 1600px.
+  void _resolveVariant(BoxConstraints constraints) {
+    if (_variantResolved) return;
+    _variantResolved = true;
+    if (widget.variant == MediaVariant.original || _candidates.isEmpty) return;
+    double? box;
+    for (final v in [widget.width, widget.height, constraints.maxWidth, constraints.maxHeight]) {
+      if (v != null && v.isFinite && v > 0) {
+        box = box == null ? v : (v > box ? v : box);
+      }
+    }
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final width = MediaUrl.widthFor(widget.variant, logicalSize: box, devicePixelRatio: dpr);
+    for (final url in _candidates) {
+      final variantUrl = MediaUrl.variantFor(url, width);
+      if (variantUrl != null) {
+        if (!_candidates.contains(variantUrl)) {
+          _candidates = [variantUrl, ..._candidates];
+        }
+        return;
+      }
+    }
   }
 
   String? get _currentUrl {
@@ -121,7 +161,12 @@ class _AppProductImageState extends State<AppProductImage> {
             height: widget.height,
           );
         }
-        return _buildImageContent(activeUrl);
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            _resolveVariant(constraints);
+            return _buildImageContent(_currentUrl ?? activeUrl);
+          },
+        );
       },
     );
   }
@@ -169,6 +214,9 @@ class _AppProductImageState extends State<AppProductImage> {
   }
 
   Widget _buildFallback() {
+    if (widget.errorWidget != null) {
+      return SizedBox(width: widget.width, height: widget.height, child: widget.errorWidget);
+    }
     return Container(
       width: widget.width,
       height: widget.height,

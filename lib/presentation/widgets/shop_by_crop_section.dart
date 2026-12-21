@@ -6,6 +6,8 @@ import '../../core/localization/dynamic_translation_service.dart';
 import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
+import 'media_image.dart';
+import '../../core/utils/media_url.dart';
 
 class ShopByCropSection extends StatefulWidget {
   final StoreCollection collection;
@@ -146,15 +148,14 @@ class _ShopByCropSectionState extends State<ShopByCropSection>
         children: [
           // Background Layer: Full-section Sunny Farm Horizon artwork (no hazy wash over horizon)
           Positioned.fill(
-            child: Image.network(
+            child: MediaImage(
               _farmHorizonUrl,
+              variant: MediaVariant.large,
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
               alignment: Alignment.bottomCenter,
               filterQuality: FilterQuality.low,
-              gaplessPlayback: true,
-              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),

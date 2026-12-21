@@ -101,10 +101,9 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
 
   @override
   Future<List<ProductItem>> getProducts() {
-    return _fetchAllPages(
-      ApiEndpoints.products,
-      extraQuery: {'_t': '${DateTime.now().millisecondsSinceEpoch}'},
-    );
+    // No cache-buster: the backend sends `public, max-age=60, stale-while-revalidate=300`
+    // so repeat visits within a minute reuse the browser's copy.
+    return _fetchAllPages(ApiEndpoints.products);
   }
 
   @override

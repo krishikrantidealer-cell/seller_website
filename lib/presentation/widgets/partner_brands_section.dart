@@ -11,6 +11,8 @@ import '../../data/models/catalog_models.dart';
 import '../../data/services/merchandising_service.dart';
 import 'shimmer_skeleton.dart';
 import 'view_all_pill_button.dart';
+import 'media_image.dart';
+import '../../core/utils/media_url.dart';
 
 /// Represents a partner brand merged from the Seller Directory (logos) and
 /// live product catalog (product counts & fallback imagery).
@@ -57,7 +59,7 @@ class PartnerBrandController extends ChangeNotifier {
     _isLoading = true;
     try {
       final uri = Uri.parse(
-        '${AppConstants.apiBaseUrl}/products/brands?_t=${DateTime.now().millisecondsSinceEpoch}',
+        '${AppConstants.apiBaseUrl}/products/brands',
       );
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode >= 200 && res.statusCode < 300) {
@@ -847,13 +849,11 @@ class _BrandCardState extends State<_BrandCard> {
               child: Padding(
                 padding: EdgeInsets.all(widget.isMobile ? 10 : 16),
                 child: (displayImage != null && displayImage.isNotEmpty)
-                    ? Image.network(
+                    ? MediaImage(
                         displayImage,
+                        variant: MediaVariant.card,
                         fit: BoxFit.contain,
                         filterQuality: FilterQuality.low,
-                        gaplessPlayback: true,
-                        webHtmlElementStrategy:
-                            WebHtmlElementStrategy.fallback,
                         errorBuilder: (_, _, _) => _BrandMonogram(
                           name: widget.brand.displayName,
                         ),

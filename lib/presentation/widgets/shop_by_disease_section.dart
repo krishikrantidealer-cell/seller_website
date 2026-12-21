@@ -7,6 +7,8 @@ import '../../core/localization/language_controller.dart';
 import '../../data/services/collection_api_service.dart';
 import 'app_product_image.dart';
 import 'view_all_pill_button.dart';
+import 'media_image.dart';
+import '../../core/utils/media_url.dart';
 
 class ShopByDiseaseSection extends StatefulWidget {
   final StoreCollection collection;
@@ -309,12 +311,11 @@ class _ShopByDiseaseSectionState extends State<ShopByDiseaseSection> {
         children: [
           // Expert Guidance Background Artwork (transparent PNG, no box/shadow behind)
           Positioned.fill(
-            child: Image.network(
+            child: MediaImage(
               _expertCardBgUrl,
+              variant: MediaVariant.large,
               fit: BoxFit.fill,
               filterQuality: FilterQuality.low,
-              gaplessPlayback: true,
-              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               errorBuilder: (_, _, _) => Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
